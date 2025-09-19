@@ -10,7 +10,8 @@ export type AppEvent = {
 export type User = {
   id: string;
   name:string;
-  rollNo: string;
+  rollNo: string; // This will be used as the Unique ID
+  class: string;
   paymentStatus: 'Paid' | 'Unpaid';
   eventId: string;
   email?: string;
@@ -24,7 +25,7 @@ export type User = {
 export type EntryLog = {
   id: string;
   userName: string;
-  rollNo: string;
+  rollNo: string; // This is the Unique ID
   entryTime: string;
   exitTime?: string;
   eventId: string;

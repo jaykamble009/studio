@@ -1,13 +1,12 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useEffect, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { getPassAction } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { QrPassView } from '../admin/qr-pass-view';
-import { useEffect, useState } from 'react';
 import { AlertCircle } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 
@@ -46,7 +45,7 @@ export function GetPassForm() {
   return (
     <form action={formAction} className="space-y-4">
       <div className="space-y-2">
-        <Label htmlFor="rollNo">Roll Number</Label>
+        <Label htmlFor="rollNo">Unique ID</Label>
         <Input id="rollNo" name="rollNo" placeholder="e.g., R101" required />
         {state?.errors?.rollNo && <p className="text-sm text-destructive">{state.errors.rollNo}</p>}
       </div>

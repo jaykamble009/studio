@@ -17,7 +17,7 @@ export default function Home() {
             <QrCode className="w-12 h-12 text-primary" />
           </div>
           <CardTitle className="text-2xl font-headline">EventPass</CardTitle>
-          <CardDescription>Enter your Roll Number to get your event pass.</CardDescription>
+          <CardDescription>Enter your Unique ID to get your event pass.</CardDescription>
         </CardHeader>
         <CardContent>
           <GetPassForm />

@@ -15,7 +15,7 @@ export function LogsTable({ logs }: { logs: EntryLog[] }) {
         <TableHeader>
           <TableRow>
             <TableHead>User Name</TableHead>
-            <TableHead>Roll No.</TableHead>
+            <TableHead>Unique ID</TableHead>
             <TableHead>Entry Time</TableHead>
             <TableHead>Exit Time</TableHead>
           </TableRow>
