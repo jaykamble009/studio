@@ -15,7 +15,7 @@ export type User = {
   paymentStatus: 'Paid' | 'Unpaid';
   eventId: string;
   email?: string;
-  phoneNumber?: string;
+  phoneNumber?: string; // This will be used as Contact Number
   whatsappNumber?: string;
   entered: boolean;
   entryTime?: string;

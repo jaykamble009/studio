@@ -1,0 +1,106 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useFormStatus, useActionState } from 'react-dom';
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogClose
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { addUserAction } from '@/lib/actions';
+import { useToast } from '@/hooks/use-toast';
+import { Loader2 } from 'lucide-react';
+
+function SubmitButton() {
+  const { pending } = useFormStatus();
+  return (
+    <Button type="submit" disabled={pending}>
+      {pending ? (
+        <>
+          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          Adding...
+        </>
+      ) : (
+        'Add User'
+      )}
+    </Button>
+  );
+}
+
+export function AddUserDialog({ children, eventId }: { children: React.ReactNode, eventId: string }) {
+  const [open, setOpen] = useState(false);
+  const { toast } = useToast();
+  const [state, formAction] = useActionState(addUserAction, null);
+
+  useEffect(() => {
+    if (state?.message) {
+        if(state.success) {
+            toast({
+                title: "Success",
+                description: state.message,
+            });
+            setOpen(false);
+        } else {
+             toast({
+                variant: "destructive",
+                title: "Error",
+                description: state.message,
+            });
+        }
+    }
+  }, [state, toast]);
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>{children}</DialogTrigger>
+      <DialogContent className="sm:max-w-[425px]">
+        <DialogHeader>
+          <DialogTitle>Add New User</DialogTitle>
+          <DialogDescription>
+            Fill in the student's details. A QR pass will be generated upon adding.
+          </DialogDescription>
+        </DialogHeader>
+        <form action={formAction} className="space-y-4">
+          <input type="hidden" name="eventId" value={eventId} />
+          <div className="space-y-2">
+            <Label htmlFor="name">Full Name</Label>
+            <Input id="name" name="name" />
+            {state?.errors?.name && <p className="text-xs text-destructive">{state.errors.name}</p>}
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="rollNo">Unique ID</Label>
+            <Input id="rollNo" name="rollNo" />
+             {state?.errors?.rollNo && <p className="text-xs text-destructive">{state.errors.rollNo}</p>}
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="class">Class</Label>
+            <Input id="class" name="class" />
+            {state?.errors?.class && <p className="text-xs text-destructive">{state.errors.class}</p>}
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="phoneNumber">Contact Number (Optional)</Label>
+            <Input id="phoneNumber" name="phoneNumber" type="tel" />
+          </div>
+           <div className="space-y-2">
+            <Label htmlFor="email">Email (Optional)</Label>
+            <Input id="email" name="email" type="email" />
+          </div>
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button type="button" variant="outline">Cancel</Button>
+            </DialogClose>
+            <SubmitButton />
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

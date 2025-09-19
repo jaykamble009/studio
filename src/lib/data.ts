@@ -19,7 +19,7 @@ export const mockEvents: AppEvent[] = [
   },
 ];
 
-export const mockUsers: User[] = [
+export let mockUsers: User[] = [
   {
     id: 'usr-101',
     name: 'Alice Johnson',
@@ -28,6 +28,7 @@ export const mockUsers: User[] = [
     paymentStatus: 'Paid',
     eventId: 'evt-1',
     email: 'alice@example.com',
+    phoneNumber: '1112223333',
     whatsappNumber: '1112223333',
     entered: false,
   },

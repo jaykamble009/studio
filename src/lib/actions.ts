@@ -136,6 +136,57 @@ export async function createEventAction(prevState: any, formData: FormData) {
   };
 }
 
+const addUserSchema = z.object({
+  name: z.string().min(1, "Name is required"),
+  rollNo: z.string().min(1, "Unique ID is required"),
+  class: z.string().optional(),
+  phoneNumber: z.string().optional(),
+  email: z.string().email().optional(),
+  eventId: z.string(),
+});
+
+export async function addUserAction(prevState: any, formData: FormData) {
+  const validatedFields = addUserSchema.safeParse(Object.fromEntries(formData.entries()));
+
+  if (!validatedFields.success) {
+    return {
+      errors: validatedFields.error.flatten().fieldErrors,
+      message: 'Failed to add user. Please check the fields.',
+    };
+  }
+
+  const { name, rollNo, eventId, ...otherData } = validatedFields.data;
+  
+  const existingUser = mockUsers.find(u => u.rollNo.toLowerCase() === rollNo.toLowerCase() && u.eventId === eventId);
+  if (existingUser) {
+    return {
+      errors: { rollNo: ["A user with this Unique ID already exists for this event."] },
+      message: 'A user with this Unique ID already exists.',
+    };
+  }
+
+  const newUser: User = {
+    id: `usr-${Date.now()}`,
+    name,
+    rollNo,
+    eventId,
+    class: otherData.class || '',
+    email: otherData.email,
+    phoneNumber: otherData.phoneNumber,
+    paymentStatus: 'Paid',
+    entered: false,
+  };
+
+  mockUsers.push(newUser);
+  revalidatePath('/admin/users');
+
+  return {
+    success: true,
+    message: `Successfully added ${name}.`,
+    user: newUser
+  };
+}
+
 const csvUserSchema = z.object({
     name: z.string(),
     rollNo: z.string(),
@@ -161,7 +212,7 @@ export async function addUsersFromCsvAction(prevState: any, formData: FormData) 
         id: `usr-${Date.now()}-${Math.random()}`,
         ...u,
         eventId,
-        paymentStatus: 'Unpaid',
+        paymentStatus: 'Paid',
         entered: false,
     }));
 

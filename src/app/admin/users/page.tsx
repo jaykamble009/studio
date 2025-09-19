@@ -10,6 +10,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { UploadCsvDialog } from "@/components/admin/upload-csv-dialog";
+import { AddUserDialog } from "@/components/admin/add-user-dialog";
 
 export default function UsersPage() {
   const eventId = mockEvents[0].id;
@@ -28,9 +29,11 @@ export default function UsersPage() {
               <Upload className="mr-2 h-4 w-4" /> Upload CSV
             </Button>
           </UploadCsvDialog>
-          <Button>
-            <PlusCircle className="mr-2 h-4 w-4" /> Add User
-          </Button>
+          <AddUserDialog eventId={eventId}>
+            <Button>
+              <PlusCircle className="mr-2 h-4 w-4" /> Add User
+            </Button>
+          </AddUserDialog>
         </div>
       </div>
       
