@@ -1,6 +1,6 @@
 import type { AppEvent, User, EntryLog } from '@/lib/definitions';
 
-export const mockEvents: AppEvent[] = [
+export let mockEvents: AppEvent[] = [
   {
     id: 'evt-1',
     name: 'Freshers Party 2024',
@@ -79,5 +79,16 @@ export function deleteUser(userId: string) {
   const index = mockUsers.findIndex(u => u.id === userId);
   if (index > -1) {
     mockUsers.splice(index, 1);
+  }
+}
+
+export function deleteEvent(eventId: string) {
+  const eventIndex = mockEvents.findIndex(e => e.id === eventId);
+  if (eventIndex > -1) {
+    mockEvents.splice(eventIndex, 1);
+    // Also remove users associated with this event
+    mockUsers = mockUsers.filter(u => u.eventId !== eventId);
+  } else {
+    throw new Error('Event not found');
   }
 }

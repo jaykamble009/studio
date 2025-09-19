@@ -1,7 +1,10 @@
+'use client';
+
+import { useState } from 'react';
 import { UsersTable } from "@/components/admin/users-table";
 import { Button } from "@/components/ui/button";
 import { mockEvents, mockUsers } from "@/lib/data";
-import { PlusCircle, Upload } from "lucide-react";
+import { PlusCircle, Upload, Trash2 } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -11,26 +14,34 @@ import {
 } from "@/components/ui/select";
 import { UploadCsvDialog } from "@/components/admin/upload-csv-dialog";
 import { AddUserDialog } from "@/components/admin/add-user-dialog";
+import { RemoveEventDialog } from "@/components/admin/remove-event-dialog";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 
 export default function UsersPage() {
-  const eventId = mockEvents[0].id;
-  const selectedEvent = mockEvents.find(e => e.id === eventId);
-  const users = mockUsers.filter(u => u.eventId === eventId);
+  const [selectedEventId, setSelectedEventId] = useState<string | undefined>(mockEvents[0]?.id);
   
+  const selectedEvent = mockEvents.find(e => e.id === selectedEventId);
+  const users = selectedEventId ? mockUsers.filter(u => u.eventId === selectedEventId) : [];
+
+  const handleEventRemoved = () => {
+    // Select the first available event or nothing if no events are left
+    setSelectedEventId(mockEvents.length > 0 ? mockEvents[0].id : undefined);
+  };
+
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div>
-          <h2 className="text-3xl font-bold tracking-tight font-headline">Users & Passes</h2>
+          <h2 className="text-3xl font-bold tracking-tight font-headline">Users &amp; Passes</h2>
           <p className="text-muted-foreground">Manage attendees for your events.</p>
         </div>
         <div className="flex items-center space-x-2">
-           <Select defaultValue={eventId}>
+           <Select value={selectedEventId} onValueChange={setSelectedEventId}>
             <SelectTrigger className="w-[280px]">
               <SelectValue placeholder="Select an event" />
             </SelectTrigger>
             <SelectContent>
+               {mockEvents.length === 0 && <SelectItem value="no-events" disabled>No events found</SelectItem>}
               {mockEvents.map(event => (
                 <SelectItem key={event.id} value={event.id}>
                   {event.name}
@@ -38,6 +49,13 @@ export default function UsersPage() {
               ))}
             </SelectContent>
           </Select>
+          {selectedEventId && (
+             <RemoveEventDialog eventId={selectedEventId} onEventRemoved={handleEventRemoved}>
+                <Button variant="destructive" size="icon">
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+            </RemoveEventDialog>
+          )}
         </div>
       </div>
       
@@ -51,12 +69,12 @@ export default function UsersPage() {
               </CardDescription>
             </div>
             <div className="flex items-center space-x-2">
-              <UploadCsvDialog eventId={eventId}>
+              <UploadCsvDialog eventId={selectedEvent.id}>
                 <Button variant="outline">
                   <Upload className="mr-2 h-4 w-4" /> Upload CSV
                 </Button>
               </UploadCsvDialog>
-              <AddUserDialog eventId={eventId}>
+              <AddUserDialog eventId={selectedEvent.id}>
                 <Button>
                   <PlusCircle className="mr-2 h-4 w-4" /> Add User
                 </Button>
@@ -68,8 +86,9 @@ export default function UsersPage() {
           </CardContent>
         </Card>
       ) : (
-         <div className="flex items-center justify-center h-48 border border-dashed rounded-lg">
-            <p className="text-muted-foreground">Select an event to manage users.</p>
+         <div className="flex flex-col items-center justify-center h-48 border border-dashed rounded-lg text-center p-4">
+            <p className="text-muted-foreground font-semibold">No event selected or available.</p>
+            <p className="text-muted-foreground text-sm">Please create an event from the dashboard to begin managing users.</p>
          </div>
       )}
 

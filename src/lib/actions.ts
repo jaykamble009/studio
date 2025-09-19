@@ -3,7 +3,7 @@
 import { z } from 'zod';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
-import { mockUsers, mockEvents, deleteUser } from './data';
+import { mockUsers, mockEvents, deleteUser, deleteEvent } from './data';
 import type { User, AppEvent } from './definitions';
 
 // Dummy state for demonstration
@@ -273,6 +273,40 @@ export async function removeUserAction(prevState: any, formData: FormData) {
     return {
       success: false,
       message: 'Failed to remove user.',
+    };
+  }
+}
+
+const removeEventSchema = z.object({
+  eventId: z.string(),
+});
+
+export async function removeEventAction(prevState: any, formData: FormData) {
+  const validatedFields = removeEventSchema.safeParse(Object.fromEntries(formData.entries()));
+
+  if (!validatedFields.success) {
+    return {
+      success: false,
+      message: 'Invalid event ID.',
+    };
+  }
+
+  const { eventId } = validatedFields.data;
+
+  try {
+    deleteEvent(eventId);
+    revalidatePath('/admin/users');
+    revalidatePath('/admin');
+    revalidatePath('/admin/logs');
+
+    return {
+      success: true,
+      message: 'Event and all its users removed successfully.',
+    };
+  } catch (error) {
+    return {
+      success: false,
+      message: 'Failed to remove event.',
     };
   }
 }
