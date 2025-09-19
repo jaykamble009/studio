@@ -10,7 +10,6 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Download, Share2, MoreHorizontal, Trash } from 'lucide-react';
-import QRCode from 'qrcode.react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -37,12 +36,14 @@ export function UsersTable({ users }: { users: User[] }) {
           </TableRow>
         </TableHeader>
         <TableBody>
+           {users.length === 0 && (
+            <TableRow>
+              <TableCell colSpan={6} className="h-24 text-center">
+                No users found.
+              </TableCell>
+            </TableRow>
+          )}
           {users.map((user) => {
-            const qrData = JSON.stringify({
-              userId: user.id,
-              eventId: user.eventId,
-              secretKey: 'supersecretkey123', // From event data in real app
-            });
             return (
               <TableRow key={user.id}>
                 <TableCell className="font-medium">{user.name}</TableCell>

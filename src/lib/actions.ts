@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { mockUsers, mockEvents, deleteUser } from './data';
-import type { User, QrData, AppEvent } from './definitions';
+import type { User, QrData } from './definitions';
 
 // Dummy state for demonstration
 const userDB = [...mockUsers];
@@ -66,39 +66,27 @@ export async function getPassAction(prevState: any, formData: FormData) {
   return { user, event, message: null, errors: null };
 }
 
-export async function validateQrAction(qrDataString: string): Promise<{ status: 'success' | 'duplicate' | 'invalid', message: string, user?: User }> {
-  let qrData: QrData;
+export async function validateQrAction(qrDataString: string): Promise<{ status: 'success' | 'invalid', message: string, user?: User }> {
+  let qrData: Partial<QrData>;
   try {
     qrData = JSON.parse(qrDataString);
   } catch (error) {
     return { status: 'invalid', message: 'Invalid QR Code format.' };
   }
 
-  const { userId, eventId, secretKey } = qrData;
+  const { userId } = qrData;
 
-  const event = mockEvents.find((e) => e.id === eventId);
-  if (!event || event.secretKey !== secretKey) {
-    return { status: 'invalid', message: 'Not Registered for this event. Invalid event key.' };
+  if (!userId) {
+     return { status: 'invalid', message: 'QR Code does not contain a User ID.' };
   }
   
-  const userIndex = mockUsers.findIndex((u) => u.id === userId && u.eventId === eventId);
+  const user = mockUsers.find((u) => u.id === userId);
 
-  if (userIndex === -1) {
-    return { status: 'invalid', message: 'User not found or not registered for this event.' };
+  if (!user) {
+    return { status: 'invalid', message: 'User not found.' };
   }
 
-  const user = mockUsers[userIndex];
-
-  if (user.entered) {
-    return { status: 'duplicate', message: `Duplicate Entry. ${user.name} already entered at ${new Date(user.entryTime!).toLocaleTimeString()}.` };
-  }
-
-  // Mark user as entered
-  mockUsers[userIndex] = { ...user, entered: true, entryTime: new Date().toISOString() };
-  revalidatePath('/admin');
-  revalidatePath('/admin/logs');
-
-  return { status: 'success', message: `Welcome, ${user.name}! Entry successful.`, user };
+  return { status: 'success', message: `User details found.`, user };
 }
 
 const createEventSchema = z.object({

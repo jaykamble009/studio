@@ -12,8 +12,6 @@ export function QrPassView({ user, event }: { user: User; event: AppEvent }) {
   const passRef = useRef<HTMLDivElement>(null);
   const qrData = JSON.stringify({
     userId: user.id,
-    eventId: event.id,
-    secretKey: event.secretKey,
   });
 
   const handleDownload = () => {

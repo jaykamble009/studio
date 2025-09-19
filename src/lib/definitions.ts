@@ -33,6 +33,6 @@ export type EntryLog = {
 
 export type QrData = {
   userId: string;
-  eventId: string;
-  secretKey: string;
+  eventId?: string;
+  secretKey?: string;
 };
