@@ -145,7 +145,6 @@ export async function createEventAction(prevState: any, formData: FormData) {
 const addUserSchema = z.object({
   name: z.string().min(1, "Name is required"),
   rollNo: z.string().optional(),
-  class: z.string().optional(),
   phoneNumber: z.string().optional(),
   email: z.string().email().optional().or(z.literal('')),
   eventId: z.string(),
@@ -181,7 +180,7 @@ export async function addUserAction(prevState: any, formData: FormData) {
     rollNo: finalRollNo,
     name,
     eventId,
-    class: otherData.class || '',
+    class: '',
     email: otherData.email || undefined,
     phoneNumber: otherData.phoneNumber,
     paymentStatus: 'Paid',
@@ -190,6 +189,8 @@ export async function addUserAction(prevState: any, formData: FormData) {
 
   mockUsers.push(newUser);
   revalidatePath('/admin/users');
+  revalidatePath('/admin');
+
 
   return {
     success: true,
@@ -223,6 +224,7 @@ export async function addUsersFromCsvAction(prevState: any, formData: FormData) 
         id: `usr-${Date.now()}-${Math.random()}`,
         rollNo: u.rollNo || `UID-${Date.now()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`,
         ...u,
+        class: u.class || '',
         eventId,
         paymentStatus: 'Paid',
         entered: false,
@@ -232,6 +234,7 @@ export async function addUsersFromCsvAction(prevState: any, formData: FormData) 
     mockUsers.push(...newUsers);
     
     revalidatePath('/admin/users');
+    revalidatePath('/admin');
 
     return { success: true, message: `Successfully added ${newUsers.length} users.`};
 
@@ -240,7 +243,7 @@ export async function addUsersFromCsvAction(prevState: any, formData: FormData) 
     if (error instanceof z.ZodError) {
         return { success: false, message: `CSV validation failed: ${error.errors.map(e => e.message).join(', ')}` };
     }
-    return { success: false, message: 'Failed to process CSV file. Make sure it is formatted correctly with columns: name, class, email, phoneNumber.' };
+    return { success: false, message: 'Failed to process CSV file. Make sure it is formatted correctly with columns: name, contactNumber.' };
   }
 }
 
@@ -263,6 +266,7 @@ export async function removeUserAction(prevState: any, formData: FormData) {
   try {
     deleteUser(userId);
     revalidatePath('/admin/users');
+    revalidatePath('/admin');
     return {
       success: true,
       message: 'User removed successfully.',

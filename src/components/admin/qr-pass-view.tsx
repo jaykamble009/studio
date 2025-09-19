@@ -43,7 +43,7 @@ export function QrPassView({ user, event }: { user: User; event: AppEvent }) {
             <div className="text-center">
             <p className="text-lg font-semibold">{user.name}</p>
             <p className="text-muted-foreground">Unique ID: {user.rollNo}</p>
-            <p className="text-muted-foreground">Class: {user.class}</p>
+            <p className="text-muted-foreground">Contact: {user.phoneNumber || 'N/A'}</p>
             </div>
         </CardContent>
         </Card>

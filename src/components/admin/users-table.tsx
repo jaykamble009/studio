@@ -30,7 +30,7 @@ export function UsersTable({ users }: { users: User[] }) {
           <TableRow>
             <TableHead>Name</TableHead>
             <TableHead>Unique ID</TableHead>
-            <TableHead>Class</TableHead>
+            <TableHead>Contact Number</TableHead>
             <TableHead>Payment</TableHead>
             <TableHead>QR Code</TableHead>
             <TableHead className="text-right">Actions</TableHead>
@@ -47,7 +47,7 @@ export function UsersTable({ users }: { users: User[] }) {
               <TableRow key={user.id}>
                 <TableCell className="font-medium">{user.name}</TableCell>
                 <TableCell>{user.rollNo}</TableCell>
-                <TableCell>{user.class}</TableCell>
+                <TableCell>{user.phoneNumber || 'N/A'}</TableCell>
                 <TableCell>
                   <Badge variant={user.paymentStatus === 'Paid' ? 'default' : 'destructive'}>
                     {user.paymentStatus}

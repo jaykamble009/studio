@@ -65,7 +65,7 @@ export function AddUserDialog({ children, eventId }: { children: React.ReactNode
         <DialogHeader>
           <DialogTitle>Add New User</DialogTitle>
           <DialogDescription>
-            Fill in the student's details. A Unique ID will be generated if not provided.
+            Fill in the user's details. A Unique ID will be generated if not provided.
           </DialogDescription>
         </DialogHeader>
         <form action={formAction} className="space-y-4">
@@ -75,23 +75,18 @@ export function AddUserDialog({ children, eventId }: { children: React.ReactNode
             <Input id="name" name="name" required/>
             {state?.errors?.name && <p className="text-xs text-destructive">{state.errors.name}</p>}
           </div>
-           <div className="space-y-2">
-            <Label htmlFor="rollNo">Unique ID (Optional)</Label>
-            <Input id="rollNo" name="rollNo" />
-            {state?.errors?.rollNo && <p className="text-xs text-destructive">{state.errors.rollNo}</p>}
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="class">Class</Label>
-            <Input id="class" name="class" />
-            {state?.errors?.class && <p className="text-xs text-destructive">{state.errors.class}</p>}
-          </div>
           <div className="space-y-2">
             <Label htmlFor="phoneNumber">Contact Number</Label>
             <Input id="phoneNumber" name="phoneNumber" type="tel" />
              {state?.errors?.phoneNumber && <p className="text-xs text-destructive">{state.errors.phoneNumber}</p>}
           </div>
            <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="rollNo">Unique ID (Optional)</Label>
+            <Input id="rollNo" name="rollNo" />
+            {state?.errors?.rollNo && <p className="text-xs text-destructive">{state.errors.rollNo}</p>}
+          </div>
+           <div className="space-y-2">
+            <Label htmlFor="email">Email (Optional)</Label>
             <Input id="email" name="email" type="email" />
              {state?.errors?.email && <p className="text-xs text-destructive">{state.errors.email}</p>}
           </div>
