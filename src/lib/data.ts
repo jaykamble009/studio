@@ -3,7 +3,7 @@ import type { AppEvent, User, EntryLog } from '@/lib/definitions';
 export let mockEvents: AppEvent[] = [
   {
     id: 'evt-1',
-    name: 'Freshers Party 2024',
+    name: 'Freshers Party 2025-26',
     date: '2024-10-29',
     time: '18:00',
     venue: 'Main Auditorium',
