@@ -16,7 +16,7 @@ import Link from 'next/link';
 import {
   LayoutDashboard,
   Users,
-  BarChart3,
+  Calendar,
   QrCode,
   LogOut,
   Settings,
@@ -46,6 +46,14 @@ export default function AdminLayout({
                 <Link href="/admin">
                   <LayoutDashboard />
                   Dashboard
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+             <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <Link href="/admin/events">
+                  <Calendar />
+                  Events
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>

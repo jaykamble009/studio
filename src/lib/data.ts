@@ -5,7 +5,7 @@ export let mockEvents: AppEvent[] = [
     id: 'evt-1',
     name: 'Freshers Party 2024',
     date: '2024-10-29',
-    time: '06:00 PM',
+    time: '18:00',
     venue: 'Main Auditorium',
     address: '123 University Ave, Cityville',
     contactInfo: 'events@university.edu',
@@ -73,6 +73,16 @@ export function deleteEvent(eventId: string) {
     mockEvents.splice(eventIndex, 1);
     // Also remove users associated with this event
     mockUsers = mockUsers.filter(u => u.eventId !== eventId);
+  } else {
+    throw new Error('Event not found');
+  }
+}
+
+export function updateEvent(eventId: string, updatedData: Partial<Omit<AppEvent, 'id' | 'secretKey'>>) {
+  const eventIndex = mockEvents.findIndex(e => e.id === eventId);
+  if (eventIndex > -1) {
+    mockEvents[eventIndex] = { ...mockEvents[eventIndex], ...updatedData };
+    return mockEvents[eventIndex];
   } else {
     throw new Error('Event not found');
   }

@@ -1,8 +1,7 @@
 import { Analytics } from "@/components/admin/analytics";
 import { AddUserToEventDialog } from "@/components/admin/add-user-to-event-dialog";
-import { CreateEventDialog } from "@/components/admin/create-event-dialog";
 import { Button } from "@/components/ui/button";
-import { PlusCircle, UserPlus, QrCode } from "lucide-react";
+import { UserPlus, QrCode } from "lucide-react";
 import { UsersTable } from "@/components/admin/users-table";
 import { mockUsers } from "@/lib/data";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -24,15 +23,10 @@ export default function AdminDashboardPage() {
             </Link>
           </Button>
            <AddUserToEventDialog>
-             <Button variant="outline">
-                <UserPlus className="mr-2 h-4 w-4" /> Add User
+             <Button>
+                <UserPlus className="mr-2 h-4 w-4" /> Add User to Event
              </Button>
           </AddUserToEventDialog>
-          <CreateEventDialog>
-            <Button>
-              <PlusCircle className="mr-2 h-4 w-4" /> Create Event
-            </Button>
-          </CreateEventDialog>
         </div>
       </div>
       <Analytics />

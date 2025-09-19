@@ -3,7 +3,7 @@
 import { z } from 'zod';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
-import { mockUsers, mockEvents, deleteUser, deleteEvent } from './data';
+import { mockUsers, mockEvents, deleteUser, deleteEvent, updateEvent } from './data';
 import type { User, AppEvent } from './definitions';
 
 const loginSchema = z.object({
@@ -63,19 +63,19 @@ export async function getPassAction(prevState: any, formData: FormData) {
   return { user, event, message: null, errors: null };
 }
 
-export async function validateQrAction(qrDataString: string): Promise<{ status: 'success' | 'invalid', message: string, user?: User, event?: AppEvent }> {
+export async function validateQrAction(qrDataString: string): Promise<{ status: 'success' | 'invalid' | 'error', message: string, user?: User, event?: AppEvent }> {
   let userId: string | undefined;
 
   try {
     const url = new URL(qrDataString);
     const pathParts = url.pathname.split('/');
-    if (pathParts.length === 5 && pathParts[1] === 'admin' && pathParts[2] === 'users' && pathParts[4] === 'pass') {
+    if (pathParts.length >= 5 && pathParts[1] === 'admin' && pathParts[2] === 'users' && pathParts[4] === 'pass') {
       userId = pathParts[3];
     } else {
        return { status: 'invalid', message: 'QR Code contains an invalid URL format.' };
     }
   } catch (error) {
-     return { status: 'invalid', message: 'Invalid QR Code format. Expected a URL.' };
+     return { status: 'error', message: 'Invalid QR Code format. Expected a URL.' };
   }
 
   if (!userId) {
@@ -94,7 +94,6 @@ export async function validateQrAction(qrDataString: string): Promise<{ status: 
     return { status: 'invalid', message: `Event for user ${user.name} not found.` };
   }
   
-  // Mark user as entered
   if(!user.entered) {
     user.entered = true;
     user.entryTime = new Date().toISOString();
@@ -103,7 +102,7 @@ export async function validateQrAction(qrDataString: string): Promise<{ status: 
   return { status: 'success', message: `User validated successfully.`, user, event };
 }
 
-const createEventSchema = z.object({
+const eventSchema = z.object({
   name: z.string().min(1, 'Event name is required'),
   date: z.string().min(1, 'Date is required'),
   time: z.string().min(1, 'Time is required'),
@@ -113,8 +112,9 @@ const createEventSchema = z.object({
   description: z.string().optional(),
 });
 
+
 export async function createEventAction(prevState: any, formData: FormData) {
-  const validatedFields = createEventSchema.safeParse(Object.fromEntries(formData.entries()));
+  const validatedFields = eventSchema.safeParse(Object.fromEntries(formData.entries()));
 
   if (!validatedFields.success) {
     return {
@@ -139,14 +139,49 @@ export async function createEventAction(prevState: any, formData: FormData) {
 
   mockEvents.unshift(newEvent);
 
+  revalidatePath('/admin/events');
   revalidatePath('/admin');
-  revalidatePath('/admin/users');
-  revalidatePath('/admin/logs');
   
   return {
+    success: true,
     message: 'Event created successfully!',
     event: newEvent,
   };
+}
+
+const updateEventSchema = eventSchema.extend({
+  eventId: z.string(),
+});
+
+export async function updateEventAction(prevState: any, formData: FormData) {
+  const validatedFields = updateEventSchema.safeParse(Object.fromEntries(formData.entries()));
+
+  if (!validatedFields.success) {
+    return {
+      errors: validatedFields.error.flatten().fieldErrors,
+      message: 'Failed to update event. Please check the fields.',
+    };
+  }
+  
+  const { eventId, ...eventData } = validatedFields.data;
+
+  try {
+    const updated = updateEvent(eventId, eventData);
+    revalidatePath('/admin/events');
+    revalidatePath('/admin/users');
+    revalidatePath('/admin');
+
+    return {
+      success: true,
+      message: 'Event updated successfully!',
+      event: updated,
+    };
+  } catch (error) {
+     return {
+      success: false,
+      message: 'Failed to update event.',
+    };
+  }
 }
 
 const addUserSchema = z.object({
@@ -309,6 +344,7 @@ export async function removeEventAction(prevState: any, formData: FormData) {
     revalidatePath('/admin/users');
     revalidatePath('/admin');
     revalidatePath('/admin/logs');
+    revalidatePath('/admin/events');
 
     return {
       success: true,
