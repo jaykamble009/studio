@@ -144,7 +144,6 @@ export async function createEventAction(prevState: any, formData: FormData) {
 
 const addUserSchema = z.object({
   name: z.string().min(1, "Name is required"),
-  rollNo: z.string().optional(),
   phoneNumber: z.string().optional(),
   email: z.string().email().optional().or(z.literal('')),
   eventId: z.string(),
@@ -161,20 +160,16 @@ export async function addUserAction(prevState: any, formData: FormData) {
     };
   }
 
-  const { name, eventId, rollNo, ...otherData } = validatedFields.data;
+  const { name, eventId, ...otherData } = validatedFields.data;
   
-  const finalRollNo = rollNo || `UID-${Date.now()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
+  // Find the highest existing numeric rollNo and add 1, or start at 111101
+  const numericRollNos = mockUsers
+    .map(u => parseInt(u.rollNo, 10))
+    .filter(n => !isNaN(n) && n >= 111101);
 
-  const existingUser = mockUsers.find(u => 
-    u.eventId === eventId && u.rollNo.toLowerCase() === finalRollNo.toLowerCase()
-  );
+  const nextRollNo = numericRollNos.length > 0 ? Math.max(...numericRollNos) + 1 : 111101;
+  const finalRollNo = String(nextRollNo);
 
-  if (existingUser) {
-    return {
-      message: 'A user with this Unique ID already exists for this event.',
-    };
-  }
-  
   const newUser: User = {
     id: `usr-${Date.now()}`,
     rollNo: finalRollNo,
@@ -220,9 +215,17 @@ export async function addUsersFromCsvAction(prevState: any, formData: FormData) 
     const jsonData = JSON.parse(csvDataString);
     const usersToInsert = z.array(csvUserSchema).parse(jsonData);
 
-    const newUsers: User[] = usersToInsert.map(u => ({
-        id: `usr-${Date.now()}-${Math.random()}`,
-        rollNo: u.rollNo || `UID-${Date.now()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`,
+    let nextRollNo = 111101;
+    const numericRollNos = mockUsers
+        .map(u => parseInt(u.rollNo, 10))
+        .filter(n => !isNaN(n) && n >= 111101);
+    if(numericRollNos.length > 0) {
+        nextRollNo = Math.max(...numericRollNos) + 1;
+    }
+
+    const newUsers: User[] = usersToInsert.map((u, index) => ({
+        id: `usr-${Date.now()}-${index}`,
+        rollNo: u.rollNo || String(nextRollNo + index),
         ...u,
         class: u.class || '',
         eventId,
