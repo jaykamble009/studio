@@ -205,12 +205,7 @@ export async function addUserAction(prevState: any, formData: FormData) {
 
   const { name, eventId, ...otherData } = validatedFields.data;
   
-  const numericRollNos = mockUsers
-    .map(u => parseInt(u.rollNo, 10))
-    .filter(n => !isNaN(n) && n >= 111101);
-
-  const nextRollNo = numericRollNos.length > 0 ? Math.max(...numericRollNos) + 1 : 111101;
-  const finalRollNo = String(nextRollNo);
+  const finalRollNo = `R1${Math.floor(100000 + Math.random() * 900000)}`;
 
   const newUser: User = {
     id: `usr-${Date.now()}`,
@@ -257,17 +252,9 @@ export async function addUsersFromCsvAction(prevState: any, formData: FormData) 
     const jsonData = JSON.parse(csvDataString);
     const usersToInsert = z.array(csvUserSchema).parse(jsonData);
 
-    let nextRollNo = 111101;
-    const numericRollNos = mockUsers
-        .map(u => parseInt(u.rollNo, 10))
-        .filter(n => !isNaN(n) && n >= 111101);
-    if(numericRollNos.length > 0) {
-        nextRollNo = Math.max(...numericRollNos) + 1;
-    }
-
     const newUsers: User[] = usersToInsert.map((u, index) => ({
         id: `usr-${Date.now()}-${index}`,
-        rollNo: u.rollNo || String(nextRollNo + index),
+        rollNo: u.rollNo || `R1${Math.floor(100000 + Math.random() * 900000)}`,
         ...u,
         location: u.location || '',
         eventId,
