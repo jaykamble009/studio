@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { mockUsers, mockEvents } from './data';
-import type { User, QrData } from './definitions';
+import type { User, QrData, AppEvent } from './definitions';
 
 // Dummy state for demonstration
 const userDB = [...mockUsers];
@@ -93,4 +93,45 @@ export async function validateQrAction(qrDataString: string): Promise<{ status: 
   revalidatePath('/admin/logs');
 
   return { status: 'success', message: `Welcome, ${user.name}! Entry successful.`, user };
+}
+
+const createEventSchema = z.object({
+  name: z.string().min(1, 'Event name is required'),
+  date: z.string().min(1, 'Date is required'),
+  venue: z.string().min(1, 'Venue is required'),
+  description: z.string().optional(),
+});
+
+export async function createEventAction(prevState: any, formData: FormData) {
+  const validatedFields = createEventSchema.safeParse(Object.fromEntries(formData.entries()));
+
+  if (!validatedFields.success) {
+    return {
+      errors: validatedFields.error.flatten().fieldErrors,
+      message: 'Failed to create event. Please check the fields.',
+    };
+  }
+
+  const { name, date, venue, description } = validatedFields.data;
+
+  const newEvent: AppEvent = {
+    id: `evt-${Date.now()}`,
+    name,
+    date,
+    venue,
+    description: description || '',
+    secretKey: `secret-${Math.random().toString(36).substring(2, 10)}`,
+  };
+
+  // In a real app, you'd save this to a database
+  mockEvents.unshift(newEvent);
+
+  revalidatePath('/admin');
+  revalidatePath('/admin/users');
+  revalidatePath('/admin/logs');
+  
+  return {
+    message: 'Event created successfully!',
+    event: newEvent,
+  };
 }
