@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { Html5Qrcode } from 'html5-qrcode';
 import { validateQrAction } from '@/lib/actions';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -12,12 +12,13 @@ import {
   AlertDialogDescription,
   AlertDialogFooter,
 } from '@/components/ui/alert-dialog';
-import { CheckCircle, XCircle, Loader2, User as UserIcon, Calendar, MapPin } from 'lucide-react';
+import { CheckCircle, XCircle, Loader2, User as UserIcon, Calendar, MapPin, AlertTriangle } from 'lucide-react';
 import type { User, AppEvent } from '@/lib/definitions';
 import { Button } from '../ui/button';
+import { Alert, AlertTitle } from '../ui/alert';
 
 type ScanResult = {
-  status: 'success' | 'invalid' | 'idle' | 'scanning';
+  status: 'success' | 'invalid' | 'idle' | 'scanning' | 'error';
   message: string;
   user?: User;
   event?: AppEvent;
@@ -25,13 +26,36 @@ type ScanResult = {
 
 export function QrScanner() {
   const [result, setResult] = useState<ScanResult>({ status: 'idle', message: '' });
-  const [isScanning, setIsScanning] = useState(true);
+  const [isScanning, setIsScanning] = useState(false);
+  const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
+  const scannerRef = useRef<Html5Qrcode | null>(null);
+  const readerRef = useRef<HTMLDivElement>(null);
+
 
   useEffect(() => {
-    if (typeof window === 'undefined' || !isScanning) return;
+    if (typeof window === 'undefined') return;
 
-    const html5QrCode = new Html5Qrcode('qr-reader');
-    let qrboxFunction = function(viewfinderWidth: number, viewfinderHeight: number) {
+    const startScanner = async () => {
+       if (!readerRef.current) {
+        return;
+      }
+
+      try {
+        await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        setHasCameraPermission(true);
+      } catch (error) {
+        console.error('Camera permission denied:', error);
+        setHasCameraPermission(false);
+        setResult({ status: 'error', message: 'Camera access denied. Please enable camera permissions in your browser settings.' });
+        return;
+      }
+      
+      const html5QrCode = new Html5Qrcode(readerRef.current.id);
+      scannerRef.current = html5QrCode;
+      setIsScanning(true);
+      setResult({ status: 'scanning', message: 'Point camera at a QR code' });
+
+      let qrboxFunction = function(viewfinderWidth: number, viewfinderHeight: number) {
         let minEdgePercentage = 0.7; // 70%
         let minEdgeSize = Math.min(viewfinderWidth, viewfinderHeight);
         let qrboxSize = Math.floor(minEdgeSize * minEdgePercentage);
@@ -39,55 +63,70 @@ export function QrScanner() {
             width: qrboxSize,
             height: qrboxSize
         };
-    }
+      }
 
-    const startScanner = () => {
-      setResult({ status: 'scanning', message: 'Initializing scanner...' });
-      
-      Html5Qrcode.getCameras().then(cameras => {
-        if (cameras && cameras.length) {
-            html5QrCode.start(
-                { facingMode: "environment" },
-                {
-                    fps: 10,
-                    qrbox: qrboxFunction,
-                    aspectRatio: 1.0,
-                },
-                async (decodedText) => {
-                   if (html5QrCode.isScanning) {
-                        setIsScanning(false);
-                        try {
-                           await html5QrCode.stop();
-                        } catch(e) {
-                          console.error("Error stopping scanner", e);
-                        }
-                        const validationResult = await validateQrAction(decodedText);
-                        setResult(validationResult);
-                    }
-                },
-                (errorMessage) => {
-                    // handle errors
-                })
-                .then(() => setResult({ status: 'scanning', message: 'Point camera at a QR code' }))
-                .catch(err => setResult({ status: 'invalid', message: 'Failed to start scanner. Check permissions.' }));
+      html5QrCode.start(
+        { facingMode: "environment" },
+        {
+          fps: 10,
+          qrbox: qrboxFunction,
+          aspectRatio: 1.0,
+        },
+        async (decodedText) => {
+          if (scannerRef.current?.isScanning) {
+            setIsScanning(false);
+            try {
+              await scannerRef.current.stop();
+            } catch(e) {
+              console.error("Error stopping scanner", e);
+            }
+            const validationResult = await validateQrAction(decodedText);
+            setResult(validationResult);
+          }
+        },
+        (errorMessage) => {
+          // ignore errors
         }
-      }).catch(err => {
-        setResult({ status: 'invalid', message: 'Cannot access camera. Please grant permission.' })
+      ).catch(err => {
+         setResult({ status: 'error', message: 'Failed to start scanner. Check camera permissions.' });
+         console.error(err);
       });
     };
 
     startScanner();
 
     return () => {
-       if (html5QrCode && html5QrCode.isScanning) {
-        html5QrCode.stop().catch(err => console.error("Failed to stop scanner cleanly", err));
+      if (scannerRef.current && scannerRef.current.isScanning) {
+        scannerRef.current.stop().catch(err => console.error("Failed to stop scanner cleanly", err));
       }
     };
-  }, [isScanning]);
+  }, []);
 
   const handleCloseDialog = () => {
     setResult({ status: 'idle', message: '' });
-    setIsScanning(true);
+    if(scannerRef.current && !scannerRef.current.isScanning) {
+       scannerRef.current.start(
+         { facingMode: "environment" },
+         { fps: 10, qrbox: 250 },
+         async (decodedText) => {
+           if (scannerRef.current?.isScanning) {
+              setIsScanning(false);
+              await scannerRef.current.stop();
+              const validationResult = await validateQrAction(decodedText);
+              setResult(validationResult);
+           }
+         },
+         (errorMessage) => {}
+       ).then(() => {
+          setIsScanning(true);
+          setResult({ status: 'scanning', message: 'Point camera at a QR code' });
+       }).catch(err => {
+         setResult({ status: 'error', message: 'Failed to restart scanner.' });
+       });
+    } else if (!scannerRef.current) {
+        // Re-initialize if scanner is gone
+        window.location.reload();
+    }
   };
   
   const ResultIcon = () => {
@@ -95,6 +134,7 @@ export function QrScanner() {
       case 'success':
         return <CheckCircle className="w-16 h-16 text-green-500" />;
       case 'invalid':
+      case 'error':
         return <XCircle className="w-16 h-16 text-red-500" />;
       default:
         return <Loader2 className="w-16 h-16 animate-spin text-primary" />;
@@ -106,13 +146,23 @@ export function QrScanner() {
       <CardHeader>
         <CardTitle>QR Code Scanner</CardTitle>
         <CardDescription>
-            {result.status === 'scanning' ? result.message : 'Scan result below.'}
+            {isScanning ? 'Point camera at a QR code' : 'Scan result below.'}
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col items-center justify-center">
-        {isScanning && <div id="qr-reader" className="w-full aspect-square max-w-[400px] border rounded-lg overflow-hidden" />}
+        <div id="qr-reader" ref={readerRef} className="w-full aspect-square max-w-[400px] border rounded-lg overflow-hidden" />
         
-        <AlertDialog open={!isScanning && (result.status === 'success' || result.status === 'invalid')} onOpenChange={handleCloseDialog}>
+        {hasCameraPermission === false && (
+           <Alert variant="destructive" className="mt-4">
+              <AlertTriangle className="h-4 w-4" />
+              <AlertTitle>Camera Access Denied</AlertTitle>
+              <AlertDialogDescription>
+                Please enable camera permissions in your browser settings to use the scanner.
+              </AlertDialogDescription>
+            </Alert>
+        )}
+
+        <AlertDialog open={result.status === 'success' || result.status === 'invalid'} onOpenChange={handleCloseDialog}>
           <AlertDialogContent>
             <AlertDialogHeader className="flex flex-col items-center text-center">
               <ResultIcon />
