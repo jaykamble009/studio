@@ -23,6 +23,7 @@ export default function Home() {
           <GetPassForm />
         </CardContent>
       </Card>
+      <p className="mt-4 text-sm text-muted-foreground">Created by Jay Kamble</p>
     </div>
   );
 }
