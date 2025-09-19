@@ -53,11 +53,17 @@ export async function getPassAction(prevState: any, formData: FormData) {
   const user = mockUsers.find((u) => u.rollNo.toLowerCase() === identifier.toLowerCase());
 
   if (!user) {
-    return { message: 'No user found with that Unique ID.' };
+    return { message: 'No user found with that Unique ID. Please check the ID and try again.' };
   }
 
   const event = mockEvents.find((e) => e.id === user.eventId);
-  return { user, event };
+  
+  if (!event) {
+    // This case should ideally not happen if data is consistent
+    return { message: 'Associated event not found.' };
+  }
+
+  return { user, event, message: null, errors: null };
 }
 
 export async function validateQrAction(qrDataString: string): Promise<{ status: 'success' | 'duplicate' | 'invalid', message: string, user?: User }> {
@@ -141,7 +147,7 @@ const addUserSchema = z.object({
   rollNo: z.string().optional(),
   class: z.string().optional(),
   phoneNumber: z.string().optional(),
-  email: z.string().email().optional(),
+  email: z.string().email().optional().or(z.literal('')),
   eventId: z.string(),
 });
 
@@ -158,28 +164,25 @@ export async function addUserAction(prevState: any, formData: FormData) {
 
   const { name, eventId, rollNo, ...otherData } = validatedFields.data;
   
+  const finalRollNo = rollNo || `UID-${Date.now()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
+
   const existingUser = mockUsers.find(u => 
-    u.eventId === eventId && 
-    ( (rollNo && u.rollNo.toLowerCase() === rollNo.toLowerCase()) ||
-    (otherData.email && u.email?.toLowerCase() === otherData.email.toLowerCase()) || 
-     (otherData.phoneNumber && u.phoneNumber === otherData.phoneNumber))
+    u.eventId === eventId && u.rollNo.toLowerCase() === finalRollNo.toLowerCase()
   );
 
   if (existingUser) {
     return {
-      message: 'A user with this Unique ID or contact information already exists for this event.',
+      message: 'A user with this Unique ID already exists for this event.',
     };
   }
   
-  const finalRollNo = rollNo || `UID-${Date.now()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
-
   const newUser: User = {
     id: `usr-${Date.now()}`,
     rollNo: finalRollNo,
     name,
     eventId,
     class: otherData.class || '',
-    email: otherData.email,
+    email: otherData.email || undefined,
     phoneNumber: otherData.phoneNumber,
     paymentStatus: 'Paid',
     entered: false,

@@ -49,7 +49,7 @@ export function GetPassForm() {
         <Input id="identifier" name="identifier" placeholder="Enter your Unique ID" required />
         {state?.errors?.identifier && <p className="text-sm text-destructive">{state.errors.identifier}</p>}
       </div>
-      {state?.message && (
+      {state?.message && !state?.user && (
         <Alert variant="destructive">
           <AlertCircle className="h-4 w-4" />
           <AlertTitle>Error</AlertTitle>
