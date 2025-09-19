@@ -1,3 +1,6 @@
+'use client';
+
+import { useState } from "react";
 import { mockUsers, mockEvents } from "@/lib/data";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Users, UserCheck, UserX } from "lucide-react";
@@ -10,9 +13,9 @@ import {
 } from "@/components/ui/select";
 
 export function Analytics() {
-  // In a real app, this would be dynamic based on the selected event
-  const eventId = mockEvents[0].id;
-  const usersForEvent = mockUsers.filter(user => user.eventId === eventId);
+  const [selectedEventId, setSelectedEventId] = useState<string | undefined>(mockEvents[0]?.id);
+
+  const usersForEvent = selectedEventId ? mockUsers.filter(user => user.eventId === selectedEventId) : [];
   
   const totalUsers = usersForEvent.length;
   const totalEntries = usersForEvent.filter(user => user.entered).length;
@@ -21,7 +24,7 @@ export function Analytics() {
   return (
     <>
       <div className="mb-4">
-        <Select defaultValue={eventId}>
+        <Select value={selectedEventId} onValueChange={setSelectedEventId}>
           <SelectTrigger className="w-[280px]">
             <SelectValue placeholder="Select an event" />
           </SelectTrigger>

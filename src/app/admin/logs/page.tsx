@@ -1,3 +1,6 @@
+'use client';
+
+import { useState } from 'react';
 import { LogsTable } from "@/components/admin/logs-table";
 import { mockEvents, mockLogs } from "@/lib/data";
 import {
@@ -9,8 +12,8 @@ import {
 } from "@/components/ui/select";
 
 export default function LogsPage() {
-  const eventId = mockEvents[0].id;
-  const logs = mockLogs.filter(log => log.eventId === eventId);
+  const [selectedEventId, setSelectedEventId] = useState<string | undefined>(mockEvents[0]?.id);
+  const logs = selectedEventId ? mockLogs.filter(log => log.eventId === selectedEventId) : [];
 
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
@@ -21,7 +24,7 @@ export default function LogsPage() {
         </div>
       </div>
        <div className="mb-4">
-        <Select defaultValue={eventId}>
+        <Select value={selectedEventId} onValueChange={setSelectedEventId}>
           <SelectTrigger className="w-[280px]">
             <SelectValue placeholder="Select an event" />
           </SelectTrigger>
