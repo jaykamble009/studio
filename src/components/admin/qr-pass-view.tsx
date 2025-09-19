@@ -11,11 +11,9 @@ import * as htmlToImage from 'html-to-image';
 export function QrPassView({ user, event }: { user: User; event: AppEvent }) {
   const passRef = useRef<HTMLDivElement>(null);
 
-  // The QR code now contains a URL to the user's pass page
-  const qrData =
-    typeof window !== 'undefined'
-      ? `${window.location.origin}/admin/users/${user.id}/pass`
-      : '';
+  // The QR code contains a relative URL path to the user's pass page.
+  // This is more robust for scanning as it doesn't depend on the domain.
+  const qrData = `/admin/users/${user.id}/pass`;
 
   const handleDownload = () => {
     if (passRef.current) {

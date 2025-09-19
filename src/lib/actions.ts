@@ -67,15 +67,24 @@ export async function validateQrAction(qrDataString: string): Promise<{ status: 
   let userId: string | undefined;
 
   try {
-    const url = new URL(qrDataString);
-    const pathParts = url.pathname.split('/');
-    if (pathParts.length >= 5 && pathParts[1] === 'admin' && pathParts[2] === 'users' && pathParts[4] === 'pass') {
+    // Check if it's a full URL or a relative path
+    let path;
+    if (qrDataString.startsWith('http')) {
+      const url = new URL(qrDataString);
+      path = url.pathname;
+    } else {
+      path = qrDataString;
+    }
+
+    const pathParts = path.split('/');
+    // Expected path: /admin/users/{userId}/pass
+    if (pathParts.length === 5 && pathParts[1] === 'admin' && pathParts[2] === 'users' && pathParts[4] === 'pass') {
       userId = pathParts[3];
     } else {
        return { status: 'invalid', message: 'QR Code contains an invalid URL format.' };
     }
   } catch (error) {
-     return { status: 'error', message: 'Invalid QR Code format. Expected a URL.' };
+     return { status: 'error', message: 'Invalid QR Code format. Expected a URL or a relative path.' };
   }
 
   if (!userId) {
