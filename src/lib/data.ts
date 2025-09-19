@@ -6,7 +6,7 @@ export let mockEvents: AppEvent[] = [
     name: 'Freshers Party 2025-26',
     date: '2024-10-29',
     time: '18:00',
-    venue: 'Main Auditorium',
+    venue: 'Deogiri College',
     address: '123 University Ave, Cityville',
     contactInfo: 'events@university.edu',
     description: 'The annual welcome party for new students.',

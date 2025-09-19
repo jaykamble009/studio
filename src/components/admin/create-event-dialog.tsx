@@ -89,7 +89,7 @@ export function CreateEventDialog({ children }: { children: React.ReactNode }) {
           </div>
           <div className="space-y-2">
             <Label htmlFor="venue">Venue</Label>
-            <Input id="venue" name="venue" />
+            <Input id="venue" name="venue" defaultValue="Deogiri College" />
             {state?.errors?.venue && <p className="text-xs text-destructive">{state.errors.venue}</p>}
           </div>
            <div className="space-y-2">
