@@ -17,7 +17,7 @@ export default function GetPassPage() {
             <QrCode className="w-12 h-12 text-primary" />
           </div>
           <CardTitle className="text-2xl font-headline">EventPass</CardTitle>
-          <CardDescription>Enter your Unique ID to get your event pass.</CardDescription>
+          <CardDescription>Enter your registered Contact Number or Email to get your event pass.</CardDescription>
         </CardHeader>
         <CardContent>
           <GetPassForm />

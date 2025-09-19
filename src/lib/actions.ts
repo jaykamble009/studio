@@ -37,7 +37,7 @@ export async function loginAction(prevState: any, formData: FormData) {
 }
 
 const getPassSchema = z.object({
-  rollNo: z.string().min(1, 'Unique ID is required'),
+  identifier: z.string().min(1, 'Contact Number or Email is required'),
 });
 
 export async function getPassAction(prevState: any, formData: FormData) {
@@ -49,11 +49,11 @@ export async function getPassAction(prevState: any, formData: FormData) {
     };
   }
 
-  const { rollNo } = validatedFields.data;
-  const user = userDB.find((u) => u.rollNo.toLowerCase() === rollNo.toLowerCase());
+  const { identifier } = validatedFields.data;
+  const user = userDB.find((u) => u.email?.toLowerCase() === identifier.toLowerCase() || u.phoneNumber === identifier);
 
   if (!user) {
-    return { message: 'No user found with that Unique ID.' };
+    return { message: 'No user found with that Contact Number or Email.' };
   }
 
   const event = mockEvents.find((e) => e.id === user.eventId);
@@ -138,12 +138,15 @@ export async function createEventAction(prevState: any, formData: FormData) {
 
 const addUserSchema = z.object({
   name: z.string().min(1, "Name is required"),
-  rollNo: z.string().min(1, "Unique ID is required"),
   class: z.string().optional(),
   phoneNumber: z.string().optional(),
   email: z.string().email().optional(),
   eventId: z.string(),
+}).refine(data => data.phoneNumber || data.email, {
+    message: "At least one of Contact Number or Email is required.",
+    path: ["phoneNumber"], // you can use any field here
 });
+
 
 export async function addUserAction(prevState: any, formData: FormData) {
   const validatedFields = addUserSchema.safeParse(Object.fromEntries(formData.entries()));
@@ -155,20 +158,24 @@ export async function addUserAction(prevState: any, formData: FormData) {
     };
   }
 
-  const { name, rollNo, eventId, ...otherData } = validatedFields.data;
+  const { name, eventId, ...otherData } = validatedFields.data;
   
-  const existingUser = mockUsers.find(u => u.rollNo.toLowerCase() === rollNo.toLowerCase() && u.eventId === eventId);
+  const existingUser = mockUsers.find(u => 
+    u.eventId === eventId && 
+    ((otherData.email && u.email?.toLowerCase() === otherData.email.toLowerCase()) || 
+     (otherData.phoneNumber && u.phoneNumber === otherData.phoneNumber))
+  );
+
   if (existingUser) {
     return {
-      errors: { rollNo: ["A user with this Unique ID already exists for this event."] },
-      message: 'A user with this Unique ID already exists.',
+      message: 'A user with this contact information already exists for this event.',
     };
   }
 
   const newUser: User = {
     id: `usr-${Date.now()}`,
+    rollNo: `UID-${Date.now()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`,
     name,
-    rollNo,
     eventId,
     class: otherData.class || '',
     email: otherData.email,
@@ -182,15 +189,14 @@ export async function addUserAction(prevState: any, formData: FormData) {
 
   return {
     success: true,
-    message: `Successfully added ${name}.`,
+    message: `Successfully added ${name}. Their Unique ID is ${newUser.rollNo}.`,
     user: newUser
   };
 }
 
 const csvUserSchema = z.object({
     name: z.string(),
-    rollNo: z.string(),
-    class: z.string(),
+    class: z.string().optional(),
     email: z.string().email().optional(),
     phoneNumber: z.string().optional(),
     whatsappNumber: z.string().optional(),
@@ -210,6 +216,7 @@ export async function addUsersFromCsvAction(prevState: any, formData: FormData) 
 
     const newUsers: User[] = usersToInsert.map(u => ({
         id: `usr-${Date.now()}-${Math.random()}`,
+        rollNo: `UID-${Date.now()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`,
         ...u,
         eventId,
         paymentStatus: 'Paid',
@@ -225,6 +232,9 @@ export async function addUsersFromCsvAction(prevState: any, formData: FormData) 
 
   } catch (error) {
     console.error('CSV processing error:', error);
-    return { success: false, message: 'Failed to process CSV file. Make sure it is formatted correctly.' };
+    if (error instanceof z.ZodError) {
+        return { success: false, message: `CSV validation failed: ${error.errors.map(e => e.message).join(', ')}` };
+    }
+    return { success: false, message: 'Failed to process CSV file. Make sure it is formatted correctly with columns: name, class, email, phoneNumber.' };
   }
 }
