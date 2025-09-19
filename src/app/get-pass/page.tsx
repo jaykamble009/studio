@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { GetPassForm } from '@/components/user/get-pass-form';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { QrCode } from 'lucide-react';
+import { QrCode, Instagram } from 'lucide-react';
 
 export default function GetPassPage() {
   return (
@@ -23,7 +23,12 @@ export default function GetPassPage() {
           <GetPassForm />
         </CardContent>
       </Card>
-       <p className="mt-4 text-sm text-muted-foreground">Created by Jay Kamble</p>
+       <div className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
+        <span>Created by Jay Kamble</span>
+        <a href="https://www.instagram.com/jay_kamble_009" target="_blank" rel="noopener noreferrer">
+          <Instagram className="h-4 w-4 hover:text-primary transition-colors" />
+        </a>
+      </div>
     </div>
   );
 }
