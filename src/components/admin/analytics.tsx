@@ -1,0 +1,71 @@
+import { mockUsers, mockEvents } from "@/lib/data";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Users, UserCheck, UserX } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
+export function Analytics() {
+  // In a real app, this would be dynamic based on the selected event
+  const eventId = mockEvents[0].id;
+  const usersForEvent = mockUsers.filter(user => user.eventId === eventId);
+  
+  const totalUsers = usersForEvent.length;
+  const totalEntries = usersForEvent.filter(user => user.entered).length;
+  const pendingUsers = totalUsers - totalEntries;
+
+  return (
+    <>
+      <div className="mb-4">
+        <Select defaultValue={eventId}>
+          <SelectTrigger className="w-[280px]">
+            <SelectValue placeholder="Select an event" />
+          </SelectTrigger>
+          <SelectContent>
+            {mockEvents.map(event => (
+              <SelectItem key={event.id} value={event.id}>
+                {event.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Total Users</CardTitle>
+            <Users className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{totalUsers}</div>
+            <p className="text-xs text-muted-foreground">Total registered attendees</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Total Entries</CardTitle>
+            <UserCheck className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{totalEntries}</div>
+            <p className="text-xs text-muted-foreground">Users who have entered the event</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Pending Users</CardTitle>
+            <UserX className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{pendingUsers}</div>
+            <p className="text-xs text-muted-foreground">Users who have not yet entered</p>
+          </CardContent>
+        </Card>
+      </div>
+    </>
+  );
+}

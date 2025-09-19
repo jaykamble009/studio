@@ -1,0 +1,71 @@
+import type { AppEvent, User, EntryLog } from '@/lib/definitions';
+
+export const mockEvents: AppEvent[] = [
+  {
+    id: 'evt-1',
+    name: 'Next.js Conf 2024',
+    date: '2024-10-29',
+    venue: 'Virtual',
+    description: 'The global conference for Next.js developers.',
+    secretKey: 'supersecretkey123',
+  },
+  {
+    id: 'evt-2',
+    name: 'React Summit',
+    date: '2024-11-15',
+    venue: 'New York, NY',
+    description: 'A two-day conference on all things React.',
+    secretKey: 'anothersecret456',
+  },
+];
+
+export const mockUsers: User[] = [
+  {
+    id: 'usr-101',
+    name: 'Alice Johnson',
+    rollNo: 'R101',
+    paymentStatus: 'Paid',
+    eventId: 'evt-1',
+    email: 'alice@example.com',
+    whatsappNumber: '1112223333',
+    entered: false,
+  },
+  {
+    id: 'usr-102',
+    name: 'Bob Williams',
+    rollNo: 'R102',
+    paymentStatus: 'Paid',
+    eventId: 'evt-1',
+    phoneNumber: '4445556666',
+    entered: true,
+    entryTime: '2024-10-29T09:15:00Z',
+  },
+  {
+    id: 'usr-103',
+    name: 'Charlie Brown',
+    rollNo: 'R103',
+    paymentStatus: 'Unpaid',
+    eventId: 'evt-1',
+    email: 'charlie@example.com',
+    entered: false,
+  },
+  {
+    id: 'usr-201',
+    name: 'Diana Prince',
+    rollNo: 'R201',
+    paymentStatus: 'Paid',
+    eventId: 'evt-2',
+    email: 'diana@example.com',
+    entered: false,
+  },
+];
+
+export const mockLogs: EntryLog[] = [
+  {
+    id: 'log-1',
+    userName: 'Bob Williams',
+    rollNo: 'R102',
+    entryTime: '2024-10-29T09:15:00Z',
+    eventId: 'evt-1'
+  },
+];
