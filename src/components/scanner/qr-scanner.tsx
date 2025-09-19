@@ -131,7 +131,7 @@ export function QrScanner() {
                     <p><strong>Event:</strong> {result.event.name}</p>
                     <div className="flex items-start gap-2">
                         <MapPin className="w-4 h-4 mt-1 text-muted-foreground" />
-                        <span><strong>Location:</strong> {result.event.venue}, {result.event.address}</span>
+                        <span><strong>Venue:</strong> {result.event.venue}, {result.event.address}</span>
                     </div>
                      <div className="flex items-center gap-2">
                         <Calendar className="w-4 h-4 text-muted-foreground" />
