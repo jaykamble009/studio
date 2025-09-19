@@ -9,7 +9,7 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Download, Share2, MoreHorizontal, Trash } from 'lucide-react';
+import { Download, MoreHorizontal, Trash } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,7 +18,6 @@ import {
   DropdownMenuSeparator
 } from '@/components/ui/dropdown-menu';
 import Link from 'next/link';
-import { SharePassDialog } from './share-pass-dialog';
 import { RemoveUserButton } from './remove-user-button';
 
 export function UsersTable({ users }: { users: User[] }) {
@@ -70,12 +69,6 @@ export function UsersTable({ users }: { users: User[] }) {
                             Download Pass
                          </Link>
                       </DropdownMenuItem>
-                       <SharePassDialog user={user}>
-                        <div className='relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors hover:bg-accent'>
-                           <Share2 className="mr-2 h-4 w-4" />
-                            Share
-                        </div>
-                      </SharePassDialog>
                       <DropdownMenuSeparator />
                       <RemoveUserButton userId={user.id}>
                          <div className='relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm text-destructive outline-none transition-colors hover:bg-accent hover:text-destructive-foreground'>
