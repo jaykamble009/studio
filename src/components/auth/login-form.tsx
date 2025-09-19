@@ -22,7 +22,7 @@ function SubmitButton() {
 }
 
 export function LoginForm() {
-  const [state, formAction] = useActionState(loginAction, undefined);
+  const [state, formAction] = useActionState(loginAction, null);
   const { toast } = useToast();
 
   useEffect(() => {
