@@ -18,14 +18,15 @@ import { RemoveEventDialog } from "@/components/admin/remove-event-dialog";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 
 export default function UsersPage() {
-  const [selectedEventId, setSelectedEventId] = useState<string | undefined>(mockEvents[0]?.id);
+  const [selectedEventId, setSelectedEventId] = useState<string | undefined>(mockEvents.length > 0 ? mockEvents[0]?.id : undefined);
   
   const selectedEvent = mockEvents.find(e => e.id === selectedEventId);
   const users = selectedEventId ? mockUsers.filter(u => u.eventId === selectedEventId) : [];
 
   const handleEventRemoved = () => {
-    // Select the first available event or nothing if no events are left
-    setSelectedEventId(mockEvents.length > 0 ? mockEvents[0].id : undefined);
+    // After an event is removed, find the first event in the updated list.
+    const nextEvent = mockEvents.length > 0 ? mockEvents[0].id : undefined;
+    setSelectedEventId(nextEvent);
   };
 
   return (
@@ -88,7 +89,7 @@ export default function UsersPage() {
       ) : (
          <div className="flex flex-col items-center justify-center h-48 border border-dashed rounded-lg text-center p-4">
             <p className="text-muted-foreground font-semibold">No event selected or available.</p>
-            <p className="text-muted-foreground text-sm">Please create an event from the dashboard to begin managing users.</p>
+            <p className="text-muted-foreground text-sm">Please create an event from the Events page to begin managing users.</p>
          </div>
       )}
 
