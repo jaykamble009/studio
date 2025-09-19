@@ -53,7 +53,7 @@ export async function getPassAction(prevState: any, formData: FormData) {
   const user = userDB.find((u) => u.rollNo.toLowerCase() === rollNo.toLowerCase());
 
   if (!user) {
-    return { message: 'No user found with that Roll Number.' };
+    return { message: 'No user found with that Unique ID.' };
   }
 
   const event = mockEvents.find((e) => e.id === user.eventId);
@@ -134,4 +134,46 @@ export async function createEventAction(prevState: any, formData: FormData) {
     message: 'Event created successfully!',
     event: newEvent,
   };
+}
+
+const csvUserSchema = z.object({
+    name: z.string(),
+    rollNo: z.string(),
+    class: z.string(),
+    email: z.string().email().optional(),
+    phoneNumber: z.string().optional(),
+    whatsappNumber: z.string().optional(),
+});
+
+export async function addUsersFromCsvAction(prevState: any, formData: FormData) {
+  const csvDataString = formData.get('csvData') as string;
+  const eventId = formData.get('eventId') as string;
+
+  if (!csvDataString || !eventId) {
+    return { success: false, message: 'Missing CSV data or Event ID.' };
+  }
+
+  try {
+    const jsonData = JSON.parse(csvDataString);
+    const usersToInsert = z.array(csvUserSchema).parse(jsonData);
+
+    const newUsers: User[] = usersToInsert.map(u => ({
+        id: `usr-${Date.now()}-${Math.random()}`,
+        ...u,
+        eventId,
+        paymentStatus: 'Unpaid',
+        entered: false,
+    }));
+
+    // In a real app, you'd insert these into your database
+    mockUsers.push(...newUsers);
+    
+    revalidatePath('/admin/users');
+
+    return { success: true, message: `Successfully added ${newUsers.length} users.`};
+
+  } catch (error) {
+    console.error('CSV processing error:', error);
+    return { success: false, message: 'Failed to process CSV file. Make sure it is formatted correctly.' };
+  }
 }
