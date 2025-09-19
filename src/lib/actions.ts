@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { mockUsers, mockEvents, deleteUser } from './data';
-import type { User, QrData } from './definitions';
+import type { User, AppEvent } from './definitions';
 
 // Dummy state for demonstration
 const userDB = [...mockUsers];
@@ -67,14 +67,22 @@ export async function getPassAction(prevState: any, formData: FormData) {
 }
 
 export async function validateQrAction(qrDataString: string): Promise<{ status: 'success' | 'invalid', message: string, user?: User }> {
-  let qrData: Partial<QrData>;
+  let userId: string | undefined;
+
   try {
-    qrData = JSON.parse(qrDataString);
+    const url = new URL(qrDataString);
+    const pathParts = url.pathname.split('/');
+    // Expected URL format: /admin/users/{userId}/pass
+    if (pathParts.length === 5 && pathParts[1] === 'admin' && pathParts[2] === 'users' && pathParts[4] === 'pass') {
+      userId = pathParts[3];
+    } else {
+       return { status: 'invalid', message: 'QR Code contains an invalid URL.' };
+    }
   } catch (error) {
-    return { status: 'invalid', message: 'Invalid QR Code format.' };
+    // Fallback for non-URL QR codes if needed
+     return { status: 'invalid', message: 'Invalid QR Code format. Expected a URL.' };
   }
 
-  const { userId } = qrData;
 
   if (!userId) {
      return { status: 'invalid', message: 'QR Code does not contain a User ID.' };
@@ -150,7 +158,6 @@ export async function addUserAction(prevState: any, formData: FormData) {
 
   const { name, eventId, ...otherData } = validatedFields.data;
   
-  // Find the highest existing numeric rollNo and add 1, or start at 111101
   const numericRollNos = mockUsers
     .map(u => parseInt(u.rollNo, 10))
     .filter(n => !isNaN(n) && n >= 111101);

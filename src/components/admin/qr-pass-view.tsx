@@ -10,9 +10,12 @@ import * as htmlToImage from 'html-to-image';
 
 export function QrPassView({ user, event }: { user: User; event: AppEvent }) {
   const passRef = useRef<HTMLDivElement>(null);
-  const qrData = JSON.stringify({
-    userId: user.id,
-  });
+
+  // The QR code now contains a URL to the user's pass page
+  const qrData =
+    typeof window !== 'undefined'
+      ? `${window.location.origin}/admin/users/${user.id}/pass`
+      : '';
 
   const handleDownload = () => {
     if (passRef.current) {
@@ -29,9 +32,9 @@ export function QrPassView({ user, event }: { user: User; event: AppEvent }) {
 
   return (
     <div className="space-y-4">
-        <Card ref={passRef} className="w-full max-w-sm overflow-hidden p-0">
+        <Card ref={passRef} className="w-full max-w-sm overflow-hidden p-0 bg-card">
         <div className="bg-primary text-primary-foreground p-6 text-center">
-            <h2 className="text-2xl font-bold font-headline">{event.name}</h2>
+            <h2 className="text-2xl font-bold font-headline">{user.name}</h2>
             <p className="text-sm opacity-90">{event.venue} | {new Date(event.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
         </div>
         <CardContent className="p-8 flex flex-col items-center justify-center space-y-6">
@@ -39,10 +42,11 @@ export function QrPassView({ user, event }: { user: User; event: AppEvent }) {
             <QRCode value={qrData} size={200} level="H" />
             </div>
             <div className="text-center">
-            <p className="text-lg font-semibold">{user.name}</p>
-            <p className="text-muted-foreground">Unique ID: {user.rollNo}</p>
-            <p className="text-muted-foreground">Contact: {user.phoneNumber || 'N/A'}</p>
+                <p className="text-lg font-semibold">{event.name}</p>
+                <p className="text-muted-foreground">Unique ID: {user.rollNo}</p>
+                <p className="text-muted-foreground">Contact: {user.phoneNumber || 'N/A'}</p>
             </div>
+             <p className="text-xs text-muted-foreground font-semibold">Created by Jay Kamble</p>
         </CardContent>
         </Card>
       <Button onClick={handleDownload} className="w-full">
