@@ -22,6 +22,7 @@ import {
   Settings,
   Moon,
   Sun,
+  Ticket,
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
 
@@ -35,7 +36,7 @@ export default function AdminLayout({
       <Sidebar>
         <SidebarHeader>
           <div className="flex items-center gap-2">
-            <QrCode className="w-8 h-8 text-primary" />
+            <Ticket className="w-8 h-8 text-primary" />
             <h1 className="text-xl font-headline font-semibold">EventPass</h1>
           </div>
         </SidebarHeader>
@@ -49,7 +50,7 @@ export default function AdminLayout({
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
-             <SidebarMenuItem>
+            <SidebarMenuItem>
               <SidebarMenuButton asChild>
                 <Link href="/admin/events">
                   <Calendar />
@@ -62,6 +63,14 @@ export default function AdminLayout({
                 <Link href="/admin/users">
                   <Users />
                   Users & Passes
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+             <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <Link href="/admin/logs">
+                  <QrCode />
+                  Entry Logs
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>

@@ -50,7 +50,7 @@ export let mockUsers: User[] = [
   },
 ];
 
-export const mockLogs: EntryLog[] = [
+export let mockLogs: EntryLog[] = [
   {
     id: 'log-1',
     userName: 'Bob Williams',

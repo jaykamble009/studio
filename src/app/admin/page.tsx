@@ -4,11 +4,13 @@ import { Button } from "@/components/ui/button";
 import { UserPlus, QrCode } from "lucide-react";
 import { UsersTable } from "@/components/admin/users-table";
 import { mockUsers } from "@/lib/data";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import Link from "next/link";
+import { CreateEventDialog } from "@/components/admin/create-event-dialog";
+import { PlusCircle } from 'lucide-react';
+
 
 export default function AdminDashboardPage() {
-  // Display the 5 most recent users on the dashboard
   const recentUsers = mockUsers.slice(-5).reverse();
 
   return (
@@ -24,7 +26,7 @@ export default function AdminDashboardPage() {
           </Button>
            <AddUserToEventDialog>
              <Button>
-                <UserPlus className="mr-2 h-4 w-4" /> Add User to Event
+                <UserPlus className="mr-2 h-4 w-4" /> Add User
              </Button>
           </AddUserToEventDialog>
         </div>
@@ -32,7 +34,8 @@ export default function AdminDashboardPage() {
       <Analytics />
       <Card>
         <CardHeader>
-          <CardTitle>Recent Users</CardTitle>
+          <CardTitle>Recent Registrations</CardTitle>
+           <CardDescription>A list of the most recently added users across all events.</CardDescription>
         </CardHeader>
         <CardContent>
           <UsersTable users={recentUsers} />
