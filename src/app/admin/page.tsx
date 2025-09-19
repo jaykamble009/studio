@@ -3,8 +3,14 @@ import { AddUserToEventDialog } from "@/components/admin/add-user-to-event-dialo
 import { CreateEventDialog } from "@/components/admin/create-event-dialog";
 import { Button } from "@/components/ui/button";
 import { PlusCircle, UserPlus } from "lucide-react";
+import { UsersTable } from "@/components/admin/users-table";
+import { mockUsers } from "@/lib/data";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default function AdminDashboardPage() {
+  // Display the 5 most recent users on the dashboard
+  const recentUsers = mockUsers.slice(-5).reverse();
+
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
       <div className="flex items-center justify-between space-y-2">
@@ -23,6 +29,14 @@ export default function AdminDashboardPage() {
         </div>
       </div>
       <Analytics />
+      <Card>
+        <CardHeader>
+          <CardTitle>Recent Users</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <UsersTable users={recentUsers} />
+        </CardContent>
+      </Card>
     </div>
   );
 }
