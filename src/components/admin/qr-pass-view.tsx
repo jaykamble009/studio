@@ -6,7 +6,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import QRCode from 'qrcode.react';
 import { Download } from 'lucide-react';
-import htmlToImage from 'html-to-image';
+import * as htmlToImage from 'html-to-image';
 
 export function QrPassView({ user, event }: { user: User; event: AppEvent }) {
   const passRef = useRef<HTMLDivElement>(null);
