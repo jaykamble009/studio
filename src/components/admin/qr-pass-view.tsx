@@ -6,6 +6,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import QRCode from 'qrcode.react';
 import { Download } from 'lucide-react';
+import htmlToImage from 'html-to-image';
 
 export function QrPassView({ user, event }: { user: User; event: AppEvent }) {
   const passRef = useRef<HTMLDivElement>(null);
@@ -15,8 +16,7 @@ export function QrPassView({ user, event }: { user: User; event: AppEvent }) {
     secretKey: event.secretKey,
   });
 
-  const handleDownload = async () => {
-    const htmlToImage = await import('html-to-image');
+  const handleDownload = () => {
     if (passRef.current) {
       htmlToImage.toPng(passRef.current)
         .then(function (dataUrl) {

@@ -37,7 +37,7 @@ export async function loginAction(prevState: any, formData: FormData) {
 }
 
 const getPassSchema = z.object({
-  rollNo: z.string().min(1, 'Roll number is required'),
+  rollNo: z.string().min(1, 'Unique ID is required'),
 });
 
 export async function getPassAction(prevState: any, formData: FormData) {
