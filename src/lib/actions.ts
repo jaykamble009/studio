@@ -6,9 +6,6 @@ import { revalidatePath } from 'next/cache';
 import { mockUsers, mockEvents, deleteUser, deleteEvent } from './data';
 import type { User, AppEvent } from './definitions';
 
-// Dummy state for demonstration
-const userDB = [...mockUsers];
-
 const loginSchema = z.object({
   adminId: z.string().min(1, 'Admin ID is required'),
   password: z.string().min(1, 'Password is required'),
@@ -66,13 +63,12 @@ export async function getPassAction(prevState: any, formData: FormData) {
   return { user, event, message: null, errors: null };
 }
 
-export async function validateQrAction(qrDataString: string): Promise<{ status: 'success' | 'invalid', message: string, user?: User }> {
+export async function validateQrAction(qrDataString: string): Promise<{ status: 'success' | 'invalid', message: string, user?: User, event?: AppEvent }> {
   let userId: string | undefined;
 
   try {
     const url = new URL(qrDataString);
     const pathParts = url.pathname.split('/');
-    // Expected URL format: /admin/users/{userId}/pass
     if (pathParts.length === 5 && pathParts[1] === 'admin' && pathParts[2] === 'users' && pathParts[4] === 'pass') {
       userId = pathParts[3];
     } else {
@@ -92,19 +88,28 @@ export async function validateQrAction(qrDataString: string): Promise<{ status: 
     return { status: 'invalid', message: `User with ID ${userId} not found.` };
   }
   
+  const event = mockEvents.find(e => e.id === user.eventId);
+
+  if (!event) {
+    return { status: 'invalid', message: `Event for user ${user.name} not found.` };
+  }
+  
   // Mark user as entered
   if(!user.entered) {
     user.entered = true;
     user.entryTime = new Date().toISOString();
   }
 
-  return { status: 'success', message: `User validated successfully.`, user };
+  return { status: 'success', message: `User validated successfully.`, user, event };
 }
 
 const createEventSchema = z.object({
   name: z.string().min(1, 'Event name is required'),
   date: z.string().min(1, 'Date is required'),
+  time: z.string().min(1, 'Time is required'),
   venue: z.string().min(1, 'Venue is required'),
+  address: z.string().min(1, 'Address is required'),
+  contactInfo: z.string().min(1, 'Contact info is required'),
   description: z.string().optional(),
 });
 
@@ -118,18 +123,20 @@ export async function createEventAction(prevState: any, formData: FormData) {
     };
   }
 
-  const { name, date, venue, description } = validatedFields.data;
+  const { name, date, time, venue, address, contactInfo, description } = validatedFields.data;
 
   const newEvent: AppEvent = {
     id: `evt-${Date.now()}`,
     name,
     date,
+    time,
     venue,
+    address,
+    contactInfo,
     description: description || '',
     secretKey: `secret-${Math.random().toString(36).substring(2, 10)}`,
   };
 
-  // In a real app, you'd save this to a database
   mockEvents.unshift(newEvent);
 
   revalidatePath('/admin');
@@ -144,7 +151,7 @@ export async function createEventAction(prevState: any, formData: FormData) {
 
 const addUserSchema = z.object({
   name: z.string().min(1, "Name is required"),
-  class: z.string().optional(),
+  location: z.string().optional(),
   phoneNumber: z.string().optional(),
   email: z.string().email().optional().or(z.literal('')),
   eventId: z.string(),
@@ -175,7 +182,7 @@ export async function addUserAction(prevState: any, formData: FormData) {
     rollNo: finalRollNo,
     name,
     eventId,
-    class: otherData.class || '',
+    location: otherData.location || '',
     email: otherData.email || undefined,
     phoneNumber: otherData.phoneNumber,
     paymentStatus: 'Paid',
@@ -197,7 +204,7 @@ export async function addUserAction(prevState: any, formData: FormData) {
 const csvUserSchema = z.object({
     name: z.string(),
     rollNo: z.string().optional(),
-    class: z.string().optional(),
+    location: z.string().optional(),
     email: z.string().email().optional(),
     phoneNumber: z.string().optional(),
     whatsappNumber: z.string().optional(),
@@ -227,13 +234,12 @@ export async function addUsersFromCsvAction(prevState: any, formData: FormData) 
         id: `usr-${Date.now()}-${index}`,
         rollNo: u.rollNo || String(nextRollNo + index),
         ...u,
-        class: u.class || '',
+        location: u.location || '',
         eventId,
         paymentStatus: 'Paid',
         entered: false,
     }));
 
-    // In a real app, you'd insert these into your database
     mockUsers.push(...newUsers);
     
     revalidatePath('/admin/users');
@@ -246,7 +252,7 @@ export async function addUsersFromCsvAction(prevState: any, formData: FormData) 
     if (error instanceof z.ZodError) {
         return { success: false, message: `CSV validation failed: ${error.errors.map(e => e.message).join(', ')}` };
     }
-    return { success: false, message: 'Failed to process CSV file. Make sure it is formatted correctly with columns: name, contactNumber.' };
+    return { success: false, message: 'Failed to process CSV file. Make sure it is formatted correctly with columns: name, location, phoneNumber, email.' };
   }
 }
 

@@ -90,7 +90,7 @@ export function UploadCsvDialog({ children, eventId }: { children: React.ReactNo
         <DialogHeader>
           <DialogTitle>Upload CSV</DialogTitle>
           <DialogDescription>
-            Upload a CSV file with columns: `name`, `class`, `phoneNumber`, `email`. A Unique ID will be generated for each user.
+            Upload a CSV file with columns: `name`, `location`, `phoneNumber`, `email`. A Unique ID will be generated for each user.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={(e) => e.preventDefault()}>

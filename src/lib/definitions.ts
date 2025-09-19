@@ -2,7 +2,10 @@ export type AppEvent = {
   id: string;
   name: string;
   date: string;
+  time: string;
   venue: string;
+  address: string;
+  contactInfo: string;
   description: string;
   secretKey: string;
 };
@@ -11,7 +14,7 @@ export type User = {
   id: string;
   name:string;
   rollNo: string; // This will be used as the Unique ID
-  class: string;
+  location: string;
   paymentStatus: 'Paid' | 'Unpaid';
   eventId: string;
   email?: string;

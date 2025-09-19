@@ -70,32 +70,41 @@ export function CreateEventDialog({ children }: { children: React.ReactNode }) {
           </DialogDescription>
         </DialogHeader>
         <form action={formAction} className="space-y-4">
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="name" className="text-right">
-              Event Name
-            </Label>
-            <Input id="name" name="name" className="col-span-3" />
-            {state?.errors?.name && <p className="col-span-4 text-xs text-destructive text-right">{state.errors.name}</p>}
+          <div className="space-y-2">
+            <Label htmlFor="name">Event Name</Label>
+            <Input id="name" name="name" />
+            {state?.errors?.name && <p className="text-xs text-destructive">{state.errors.name}</p>}
           </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="date" className="text-right">
-              Date
-            </Label>
-            <Input id="date" name="date" type="date" className="col-span-3" />
-             {state?.errors?.date && <p className="col-span-4 text-xs text-destructive text-right">{state.errors.date}</p>}
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="date">Date</Label>
+              <Input id="date" name="date" type="date" />
+              {state?.errors?.date && <p className="text-xs text-destructive">{state.errors.date}</p>}
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="time">Time</Label>
+              <Input id="time" name="time" type="time" />
+              {state?.errors?.time && <p className="text-xs text-destructive">{state.errors.time}</p>}
+            </div>
           </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="venue" className="text-right">
-              Venue
-            </Label>
-            <Input id="venue" name="venue" className="col-span-3" />
-            {state?.errors?.venue && <p className="col-span-4 text-xs text-destructive text-right">{state.errors.venue}</p>}
+          <div className="space-y-2">
+            <Label htmlFor="venue">Venue</Label>
+            <Input id="venue" name="venue" />
+            {state?.errors?.venue && <p className="text-xs text-destructive">{state.errors.venue}</p>}
           </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="description" className="text-right">
-              Description
-            </Label>
-            <Textarea id="description" name="description" className="col-span-3" />
+           <div className="space-y-2">
+            <Label htmlFor="address">Address</Label>
+            <Input id="address" name="address" />
+            {state?.errors?.address && <p className="text-xs text-destructive">{state.errors.address}</p>}
+          </div>
+           <div className="space-y-2">
+            <Label htmlFor="contactInfo">Contact Info</Label>
+            <Input id="contactInfo" name="contactInfo" />
+            {state?.errors?.contactInfo && <p className="text-xs text-destructive">{state.errors.contactInfo}</p>}
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="description">Description</Label>
+            <Textarea id="description" name="description" />
           </div>
           <DialogFooter>
             <DialogClose asChild>

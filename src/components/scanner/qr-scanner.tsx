@@ -12,14 +12,15 @@ import {
   AlertDialogDescription,
   AlertDialogFooter,
 } from '@/components/ui/alert-dialog';
-import { CheckCircle, XCircle, Loader2, User as UserIcon } from 'lucide-react';
-import type { User } from '@/lib/definitions';
+import { CheckCircle, XCircle, Loader2, User as UserIcon, Calendar, MapPin } from 'lucide-react';
+import type { User, AppEvent } from '@/lib/definitions';
 import { Button } from '../ui/button';
 
 type ScanResult = {
   status: 'success' | 'invalid' | 'idle' | 'scanning';
   message: string;
   user?: User;
+  event?: AppEvent;
 };
 
 export function QrScanner() {
@@ -65,7 +66,7 @@ export function QrScanner() {
                     }
                 },
                 (errorMessage) => {
-                    // handle errors - they are verbose, so we don't display them.
+                    // handle errors
                 })
                 .then(() => setResult({ status: 'scanning', message: 'Point camera at a QR code' }))
                 .catch(err => setResult({ status: 'invalid', message: 'Failed to start scanner. Check permissions.' }));
@@ -120,19 +121,25 @@ export function QrScanner() {
               </AlertDialogTitle>
               <AlertDialogDescription>{result.message}</AlertDialogDescription>
             </AlertDialogHeader>
-            {result.status === 'success' && result.user && (
+            {result.status === 'success' && result.user && result.event && (
               <Card className="w-full">
-                <CardHeader className="flex flex-row items-center gap-4">
-                    <UserIcon className="w-8 h-8 text-muted-foreground" />
-                    <div>
-                        <CardTitle>{result.user.name}</CardTitle>
-                        <CardDescription>Unique ID: {result.user.rollNo}</CardDescription>
-                    </div>
+                <CardHeader>
+                    <CardTitle>{result.user.name}</CardTitle>
+                    <CardDescription>Unique ID: {result.user.rollNo}</CardDescription>
                 </CardHeader>
-                <CardContent>
-                    <p className="text-sm"><strong>Contact:</strong> {result.user.phoneNumber || 'N/A'}</p>
-                    <p className="text-sm"><strong>Class:</strong> {result.user.class || 'N/A'}</p>
-                    <p className="text-sm"><strong>Email:</strong> {result.user.email || 'N/A'}</p>
+                <CardContent className="space-y-2 text-sm">
+                    <p><strong>Event:</strong> {result.event.name}</p>
+                    <div className="flex items-start gap-2">
+                        <MapPin className="w-4 h-4 mt-1 text-muted-foreground" />
+                        <span><strong>Location:</strong> {result.event.venue}, {result.event.address}</span>
+                    </div>
+                     <div className="flex items-center gap-2">
+                        <Calendar className="w-4 h-4 text-muted-foreground" />
+                        <span><strong>Date & Time:</strong> {new Date(result.event.date).toLocaleDateString()} at {result.event.time}</span>
+                    </div>
+                    <p><strong>Contact:</strong> {result.user.phoneNumber || 'N/A'}</p>
+                    <p><strong>Location:</strong> {result.user.location || 'N/A'}</p>
+                    <p><strong>Email:</strong> {result.user.email || 'N/A'}</p>
                 </CardContent>
               </Card>
             )}
