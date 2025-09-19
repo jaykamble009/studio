@@ -65,15 +65,20 @@ export function AddUserDialog({ children, eventId }: { children: React.ReactNode
         <DialogHeader>
           <DialogTitle>Add New User</DialogTitle>
           <DialogDescription>
-            Fill in the student's details. A Unique ID will be generated upon adding.
+            Fill in the student's details. A Unique ID will be generated if not provided.
           </DialogDescription>
         </DialogHeader>
         <form action={formAction} className="space-y-4">
           <input type="hidden" name="eventId" value={eventId} />
           <div className="space-y-2">
             <Label htmlFor="name">Full Name</Label>
-            <Input id="name" name="name" />
+            <Input id="name" name="name" required/>
             {state?.errors?.name && <p className="text-xs text-destructive">{state.errors.name}</p>}
+          </div>
+           <div className="space-y-2">
+            <Label htmlFor="rollNo">Unique ID (Optional)</Label>
+            <Input id="rollNo" name="rollNo" />
+            {state?.errors?.rollNo && <p className="text-xs text-destructive">{state.errors.rollNo}</p>}
           </div>
           <div className="space-y-2">
             <Label htmlFor="class">Class</Label>

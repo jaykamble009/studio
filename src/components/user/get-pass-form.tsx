@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useEffect, useState, useTransition } from 'react';
+import { useActionState, useEffect, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { getPassAction } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
@@ -45,8 +45,8 @@ export function GetPassForm() {
   return (
     <form action={formAction} className="space-y-4">
       <div className="space-y-2">
-        <Label htmlFor="identifier">Contact Number or Email</Label>
-        <Input id="identifier" name="identifier" placeholder="e.g., 1234567890 or your@email.com" required />
+        <Label htmlFor="identifier">Unique ID</Label>
+        <Input id="identifier" name="identifier" placeholder="Enter your Unique ID" required />
         {state?.errors?.identifier && <p className="text-sm text-destructive">{state.errors.identifier}</p>}
       </div>
       {state?.message && (

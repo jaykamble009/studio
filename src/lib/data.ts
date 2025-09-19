@@ -74,3 +74,10 @@ export const mockLogs: EntryLog[] = [
     eventId: 'evt-1'
   },
 ];
+
+export function deleteUser(userId: string) {
+  const index = mockUsers.findIndex(u => u.id === userId);
+  if (index > -1) {
+    mockUsers.splice(index, 1);
+  }
+}

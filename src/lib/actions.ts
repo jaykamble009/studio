@@ -3,7 +3,7 @@
 import { z } from 'zod';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
-import { mockUsers, mockEvents } from './data';
+import { mockUsers, mockEvents, deleteUser } from './data';
 import type { User, QrData, AppEvent } from './definitions';
 
 // Dummy state for demonstration
@@ -37,7 +37,7 @@ export async function loginAction(prevState: any, formData: FormData) {
 }
 
 const getPassSchema = z.object({
-  identifier: z.string().min(1, 'Contact Number or Email is required'),
+  identifier: z.string().min(1, 'Unique ID is required'),
 });
 
 export async function getPassAction(prevState: any, formData: FormData) {
@@ -50,10 +50,10 @@ export async function getPassAction(prevState: any, formData: FormData) {
   }
 
   const { identifier } = validatedFields.data;
-  const user = userDB.find((u) => u.email?.toLowerCase() === identifier.toLowerCase() || u.phoneNumber === identifier);
+  const user = mockUsers.find((u) => u.rollNo.toLowerCase() === identifier.toLowerCase());
 
   if (!user) {
-    return { message: 'No user found with that Contact Number or Email.' };
+    return { message: 'No user found with that Unique ID.' };
   }
 
   const event = mockEvents.find((e) => e.id === user.eventId);
@@ -75,20 +75,20 @@ export async function validateQrAction(qrDataString: string): Promise<{ status: 
     return { status: 'invalid', message: 'Not Registered for this event. Invalid event key.' };
   }
   
-  const userIndex = userDB.findIndex((u) => u.id === userId && u.eventId === eventId);
+  const userIndex = mockUsers.findIndex((u) => u.id === userId && u.eventId === eventId);
 
   if (userIndex === -1) {
     return { status: 'invalid', message: 'User not found or not registered for this event.' };
   }
 
-  const user = userDB[userIndex];
+  const user = mockUsers[userIndex];
 
   if (user.entered) {
     return { status: 'duplicate', message: `Duplicate Entry. ${user.name} already entered at ${new Date(user.entryTime!).toLocaleTimeString()}.` };
   }
 
   // Mark user as entered
-  userDB[userIndex] = { ...user, entered: true, entryTime: new Date().toISOString() };
+  mockUsers[userIndex] = { ...user, entered: true, entryTime: new Date().toISOString() };
   revalidatePath('/admin');
   revalidatePath('/admin/logs');
 
@@ -138,13 +138,11 @@ export async function createEventAction(prevState: any, formData: FormData) {
 
 const addUserSchema = z.object({
   name: z.string().min(1, "Name is required"),
+  rollNo: z.string().optional(),
   class: z.string().optional(),
   phoneNumber: z.string().optional(),
   email: z.string().email().optional(),
   eventId: z.string(),
-}).refine(data => data.phoneNumber || data.email, {
-    message: "At least one of Contact Number or Email is required.",
-    path: ["phoneNumber"], // you can use any field here
 });
 
 
@@ -158,23 +156,26 @@ export async function addUserAction(prevState: any, formData: FormData) {
     };
   }
 
-  const { name, eventId, ...otherData } = validatedFields.data;
+  const { name, eventId, rollNo, ...otherData } = validatedFields.data;
   
   const existingUser = mockUsers.find(u => 
     u.eventId === eventId && 
-    ((otherData.email && u.email?.toLowerCase() === otherData.email.toLowerCase()) || 
+    ( (rollNo && u.rollNo.toLowerCase() === rollNo.toLowerCase()) ||
+    (otherData.email && u.email?.toLowerCase() === otherData.email.toLowerCase()) || 
      (otherData.phoneNumber && u.phoneNumber === otherData.phoneNumber))
   );
 
   if (existingUser) {
     return {
-      message: 'A user with this contact information already exists for this event.',
+      message: 'A user with this Unique ID or contact information already exists for this event.',
     };
   }
+  
+  const finalRollNo = rollNo || `UID-${Date.now()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
 
   const newUser: User = {
     id: `usr-${Date.now()}`,
-    rollNo: `UID-${Date.now()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`,
+    rollNo: finalRollNo,
     name,
     eventId,
     class: otherData.class || '',
@@ -196,6 +197,7 @@ export async function addUserAction(prevState: any, formData: FormData) {
 
 const csvUserSchema = z.object({
     name: z.string(),
+    rollNo: z.string().optional(),
     class: z.string().optional(),
     email: z.string().email().optional(),
     phoneNumber: z.string().optional(),
@@ -216,7 +218,7 @@ export async function addUsersFromCsvAction(prevState: any, formData: FormData) 
 
     const newUsers: User[] = usersToInsert.map(u => ({
         id: `usr-${Date.now()}-${Math.random()}`,
-        rollNo: `UID-${Date.now()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`,
+        rollNo: u.rollNo || `UID-${Date.now()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`,
         ...u,
         eventId,
         paymentStatus: 'Paid',
@@ -236,5 +238,36 @@ export async function addUsersFromCsvAction(prevState: any, formData: FormData) 
         return { success: false, message: `CSV validation failed: ${error.errors.map(e => e.message).join(', ')}` };
     }
     return { success: false, message: 'Failed to process CSV file. Make sure it is formatted correctly with columns: name, class, email, phoneNumber.' };
+  }
+}
+
+const removeUserSchema = z.object({
+  userId: z.string(),
+});
+
+export async function removeUserAction(prevState: any, formData: FormData) {
+  const validatedFields = removeUserSchema.safeParse(Object.fromEntries(formData.entries()));
+
+  if (!validatedFields.success) {
+    return {
+      success: false,
+      message: 'Invalid user ID.',
+    };
+  }
+
+  const { userId } = validatedFields.data;
+
+  try {
+    deleteUser(userId);
+    revalidatePath('/admin/users');
+    return {
+      success: true,
+      message: 'User removed successfully.',
+    };
+  } catch (error) {
+    return {
+      success: false,
+      message: 'Failed to remove user.',
+    };
   }
 }
