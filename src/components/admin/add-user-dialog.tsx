@@ -75,6 +75,11 @@ export function AddUserDialog({ children, eventId }: { children: React.ReactNode
             <Input id="name" name="name" required/>
             {state?.errors?.name && <p className="text-xs text-destructive">{state.errors.name}</p>}
           </div>
+           <div className="space-y-2">
+            <Label htmlFor="class">Class</Label>
+            <Input id="class" name="class" />
+            {state?.errors?.class && <p className="text-xs text-destructive">{state.errors.class}</p>}
+          </div>
           <div className="space-y-2">
             <Label htmlFor="phoneNumber">Contact Number</Label>
             <Input id="phoneNumber" name="phoneNumber" type="tel" />

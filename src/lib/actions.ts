@@ -76,25 +76,29 @@ export async function validateQrAction(qrDataString: string): Promise<{ status: 
     if (pathParts.length === 5 && pathParts[1] === 'admin' && pathParts[2] === 'users' && pathParts[4] === 'pass') {
       userId = pathParts[3];
     } else {
-       return { status: 'invalid', message: 'QR Code contains an invalid URL.' };
+       return { status: 'invalid', message: 'QR Code contains an invalid URL format.' };
     }
   } catch (error) {
-    // Fallback for non-URL QR codes if needed
      return { status: 'invalid', message: 'Invalid QR Code format. Expected a URL.' };
   }
 
-
   if (!userId) {
-     return { status: 'invalid', message: 'QR Code does not contain a User ID.' };
+     return { status: 'invalid', message: 'Could not extract User ID from QR Code.' };
   }
   
   const user = mockUsers.find((u) => u.id === userId);
 
   if (!user) {
-    return { status: 'invalid', message: 'User not found.' };
+    return { status: 'invalid', message: `User with ID ${userId} not found.` };
+  }
+  
+  // Mark user as entered
+  if(!user.entered) {
+    user.entered = true;
+    user.entryTime = new Date().toISOString();
   }
 
-  return { status: 'success', message: `User details found.`, user };
+  return { status: 'success', message: `User validated successfully.`, user };
 }
 
 const createEventSchema = z.object({
@@ -140,6 +144,7 @@ export async function createEventAction(prevState: any, formData: FormData) {
 
 const addUserSchema = z.object({
   name: z.string().min(1, "Name is required"),
+  class: z.string().optional(),
   phoneNumber: z.string().optional(),
   email: z.string().email().optional().or(z.literal('')),
   eventId: z.string(),
@@ -170,7 +175,7 @@ export async function addUserAction(prevState: any, formData: FormData) {
     rollNo: finalRollNo,
     name,
     eventId,
-    class: '',
+    class: otherData.class || '',
     email: otherData.email || undefined,
     phoneNumber: otherData.phoneNumber,
     paymentStatus: 'Paid',

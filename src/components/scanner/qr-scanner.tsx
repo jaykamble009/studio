@@ -11,7 +11,6 @@ import {
   AlertDialogTitle,
   AlertDialogDescription,
   AlertDialogFooter,
-  AlertDialogAction,
 } from '@/components/ui/alert-dialog';
 import { CheckCircle, XCircle, Loader2, User as UserIcon } from 'lucide-react';
 import type { User } from '@/lib/definitions';
