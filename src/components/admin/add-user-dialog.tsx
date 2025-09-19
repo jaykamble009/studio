@@ -35,7 +35,7 @@ function SubmitButton() {
   );
 }
 
-export function AddUserDialog({ children, eventId }: { children: React.ReactNode, eventId: string }) {
+export function AddUserDialog({ children, eventId, defaultLocation }: { children: React.ReactNode, eventId: string, defaultLocation?: string }) {
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
   const [state, formAction] = useActionState(addUserAction, null);
@@ -77,7 +77,7 @@ export function AddUserDialog({ children, eventId }: { children: React.ReactNode
           </div>
            <div className="space-y-2">
             <Label htmlFor="location">Location</Label>
-            <Input id="location" name="location" />
+            <Input id="location" name="location" defaultValue={defaultLocation} />
             {state?.errors?.location && <p className="text-xs text-destructive">{state.errors.location}</p>}
           </div>
           <div className="space-y-2">

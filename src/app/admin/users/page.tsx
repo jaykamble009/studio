@@ -74,7 +74,7 @@ export default function UsersPage() {
                   <Upload className="mr-2 h-4 w-4" /> Upload CSV
                 </Button>
               </UploadCsvDialog>
-              <AddUserDialog eventId={selectedEvent.id}>
+              <AddUserDialog eventId={selectedEvent.id} defaultLocation={selectedEvent.venue}>
                 <Button>
                   <PlusCircle className="mr-2 h-4 w-4" /> Add User
                 </Button>
