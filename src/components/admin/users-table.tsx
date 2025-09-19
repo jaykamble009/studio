@@ -64,7 +64,7 @@ export function UsersTable({ users }: { users: User[] }) {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                        <DropdownMenuItem asChild>
-                         <Link href={`/admin/users/${user.id}/pass`} className="flex items-center cursor-pointer">
+                         <Link href={`/pass/${user.id}`} target="_blank" className="flex items-center cursor-pointer">
                             <Download className="mr-2 h-4 w-4" />
                             Download Pass
                          </Link>
