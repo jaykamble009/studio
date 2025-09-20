@@ -406,6 +406,22 @@ export async function registerUserAction(prevState: any, formData: FormData) {
   
   const { name, contactNumber, standard, email } = validatedFields.data;
 
+  if (mockEvents.length === 0) {
+    const defaultEvent: AppEvent = {
+        id: 'evt-default',
+        name: 'General Event',
+        date: new Date().toISOString().split('T')[0],
+        time: '00:00',
+        venue: 'To be announced',
+        address: 'N/A',
+        contactInfo: 'N/A',
+        description: 'Default event for registrations.',
+        secretKey: 'defaultsecret',
+    };
+    mockEvents.push(defaultEvent);
+    revalidatePath('/admin/events');
+  }
+
   const eventId = mockEvents[0]?.id;
   if (!eventId) {
     return { message: "No active event found for registration." };
@@ -428,7 +444,7 @@ export async function registerUserAction(prevState: any, formData: FormData) {
     eventId,
     status: 'Pending',
     location: '',
-    paymentStatus: 'Unpaid', // Or based on your logic
+    paymentStatus: 'Unpaid',
     entered: false,
   };
 
