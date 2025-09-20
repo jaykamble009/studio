@@ -27,7 +27,7 @@ import { ThemeToggle } from '@/components/theme-toggle';
 import { useEffect, useState } from 'react';
 import { Admin } from '@/lib/definitions';
 import { getAdmins } from '@/lib/data';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { Badge } from '@/components/ui/badge';
 
 export default function AdminLayout({
@@ -37,16 +37,21 @@ export default function AdminLayout({
 }) {
   const [admin, setAdmin] = useState<Admin | null>(null);
   const router = useRouter();
-  
+  const pathname = usePathname();
+
   useEffect(() => {
     const adminId = localStorage.getItem('adminId');
     if (adminId) {
       getAdmins().then(admins => {
         const currentAdmin = admins.find(a => a.id === adminId);
         setAdmin(currentAdmin || null);
+        if (!currentAdmin) {
+          // If admin not found (e.g., deleted), log out
+          handleLogout();
+        }
       });
     } else {
-        router.push('/login');
+      router.push('/login');
     }
   }, [router]);
 
@@ -54,6 +59,13 @@ export default function AdminLayout({
     localStorage.removeItem('adminId');
     router.push('/login');
   };
+
+  const isPageActive = (path: string) => {
+    if (path === '/admin') {
+        return pathname === path;
+    }
+    return pathname.startsWith(path);
+  }
 
   return (
     <SidebarProvider>
@@ -67,7 +79,7 @@ export default function AdminLayout({
         <SidebarContent>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild>
+              <SidebarMenuButton asChild isActive={isPageActive('/admin')}>
                 <Link href="/admin">
                   <LayoutDashboard />
                   Dashboard
@@ -75,7 +87,7 @@ export default function AdminLayout({
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild>
+              <SidebarMenuButton asChild isActive={isPageActive('/admin/events')}>
                 <Link href="/admin/events">
                   <Calendar />
                   Events
@@ -83,7 +95,7 @@ export default function AdminLayout({
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild>
+              <SidebarMenuButton asChild isActive={isPageActive('/admin/users')}>
                 <Link href="/admin/users">
                   <Users />
                   Users
@@ -91,7 +103,7 @@ export default function AdminLayout({
               </SidebarMenuButton>
             </SidebarMenuItem>
              <SidebarMenuItem>
-              <SidebarMenuButton asChild>
+              <SidebarMenuButton asChild isActive={isPageActive('/admin/logs')}>
                 <Link href="/admin/logs">
                   <Clock />
                   Entry Logs

@@ -77,7 +77,7 @@ export async function getPassAction(prevState: any, formData: FormData): Promise
   }
   
   if (user.status === 'Pending') {
-    return { message: 'Your registration request is under review. Please wait for admin approval. This may take 5–10 minutes.', user };
+    return { message: 'Your registration is pending approval. Please check back later.', user };
   }
 
   if (user.status === 'Rejected') {
@@ -88,7 +88,6 @@ export async function getPassAction(prevState: any, formData: FormData): Promise
   const event = events.find((e) => e.id === user.eventId);
   
   if (!event) {
-    // This case should ideally not happen if data is consistent
     return { message: 'Associated event not found.' };
   }
 
@@ -99,7 +98,6 @@ export async function validateQrAction(qrDataString: string): Promise<{ status: 
   let userId: string | undefined;
 
   try {
-    // Check if it's a full URL or a relative path
     let path;
     if (qrDataString.startsWith('http')) {
       const url = new URL(qrDataString);
@@ -109,7 +107,6 @@ export async function validateQrAction(qrDataString: string): Promise<{ status: 
     }
 
     const pathParts = path.split('/');
-    // Expected path: /pass/{userId}
     if (pathParts.length === 3 && pathParts[1] === 'pass') {
       userId = pathParts[2];
     } else {
@@ -163,13 +160,11 @@ export async function validateQrAction(qrDataString: string): Promise<{ status: 
     revalidatePath('/admin');
   }
 
-  // Re-fetch the user to get the latest data after update
   const updatedUser = await getUsers().then(users => users.find(u => u.id === userId)!);
 
   return { status: 'success', message: `User validated successfully.`, user: updatedUser, event };
 }
 
-// Helper function to parse custom date and time formats
 function parseCustomDateTime(dateStr: string, timeStr: string): Date | null {
   try {
     const [day, month, year] = dateStr.split('/').map(Number);
@@ -182,7 +177,6 @@ function parseCustomDateTime(dateStr: string, timeStr: string): Date | null {
       hours += 12;
     }
     
-    // year < 100 is treated as 20xx
     const fullYear = year < 100 ? 2000 + year : year;
 
     const date = new Date(Date.UTC(fullYear, month - 1, day, hours, minutes));
@@ -196,6 +190,7 @@ function parseCustomDateTime(dateStr: string, timeStr: string): Date | null {
 }
 
 const eventSchema = z.object({
+  creatorId: z.string(),
   name: z.string().min(1, 'Event name is required'),
   date: z.string().min(1, 'Date is required'),
   time_hr: z.string().min(1, 'Hour is required'),
@@ -204,7 +199,6 @@ const eventSchema = z.object({
   venue: z.string().min(1, 'Venue is required'),
   address: z.string().min(1, 'Address is required'),
   description: z.string().optional(),
-  // Admin fields are now conditional
   adminName: z.string().optional(),
   adminId: z.string().optional(),
   adminPassword: z.string().optional(),
@@ -227,40 +221,49 @@ export async function createEventAction(prevState: any, formData: FormData) {
     };
   }
 
-  let { 
-    name, date, time_hr, time_min, time_ampm, venue, address, description,
+  const { 
+    creatorId, name, date, time_hr, time_min, time_ampm, venue, address, description,
     adminName, adminId, adminPassword, adminPhoneNumber 
   } = validatedFields.data;
 
   const allAdmins = await getAdmins();
+  const creator = allAdmins.find(a => a.id === creatorId);
 
-  if (adminId && allAdmins.some(a => a.id === adminId)) {
-    return {
-      errors: { adminId: ['This Admin ID is already taken.'] },
-      message: 'Failed to create event.'
-    };
+  if (!creator) {
+    return { message: 'Unauthorized action.' };
   }
-  
-  // Create and add the new admin if details are provided
-  if (adminName && adminId && adminPassword && adminPhoneNumber) {
-     if (adminPhoneNumber.length !== 10 || !/^\d{10}$/.test(adminPhoneNumber)) {
-      return {
-        errors: { adminPhoneNumber: ['Contact number must be exactly 10 digits.'] },
-        message: 'Failed to create event.'
+
+  let finalAdminId = creatorId;
+  let finalAdminContact = creator.phoneNumber;
+
+  if (creator.role === 'SuperAdmin') {
+    if (adminName && adminId && adminPassword && adminPhoneNumber) {
+       if (allAdmins.some(a => a.id === adminId)) {
+        return {
+          errors: { adminId: ['This Admin ID is already taken.'] },
+          message: 'Failed to create event.'
+        };
+      }
+      if (adminPhoneNumber.length !== 10 || !/^\d{10}$/.test(adminPhoneNumber)) {
+        return {
+          errors: { adminPhoneNumber: ['Contact number must be exactly 10 digits.'] },
+          message: 'Failed to create event.'
+        };
+      }
+      const newAdmin: Admin = {
+        id: adminId,
+        name: adminName,
+        password: adminPassword,
+        role: 'EventAdmin',
+        phoneNumber: adminPhoneNumber
       };
+      await addAdmin(newAdmin);
+      finalAdminId = newAdmin.id;
+      finalAdminContact = newAdmin.phoneNumber;
+    } else {
+      return { message: "Event Admin details are required when creating an event as SuperAdmin." };
     }
-    const newAdmin: Admin = {
-      id: adminId,
-      name: adminName,
-      password: adminPassword, // In a real app, hash this password
-      role: 'EventAdmin',
-      phoneNumber: adminPhoneNumber
-    };
-    await addAdmin(newAdmin);
-  } else {
-    return { message: "Event Admin details are required."}
   }
-
 
   const time = `${time_hr}:${time_min} ${time_ampm}`;
   
@@ -271,10 +274,10 @@ export async function createEventAction(prevState: any, formData: FormData) {
     time,
     venue,
     address,
-    contactInfo: adminPhoneNumber,
+    contactInfo: finalAdminContact || '',
     description: description || '',
     secretKey: `secret-${Math.random().toString(36).substring(2, 10)}`,
-    adminId: adminId!, // Must exist at this point
+    adminId: finalAdminId,
   };
 
   await addEvent(newEvent);
@@ -284,12 +287,12 @@ export async function createEventAction(prevState: any, formData: FormData) {
   
   return {
     success: true,
-    message: 'Event created successfully and new Event Admin assigned!',
+    message: creator.role === 'SuperAdmin' ? 'Event created and new Event Admin assigned!' : 'Event created successfully!',
     event: newEvent,
   };
 }
 
-const updateEventSchema = eventSchema.omit({ adminId: true, adminName: true, adminPassword: true, adminPhoneNumber: true }).extend({
+const updateEventSchema = eventSchema.omit({ creatorId: true, adminId: true, adminName: true, adminPassword: true, adminPhoneNumber: true }).extend({
   eventId: z.string(),
 });
 
@@ -299,7 +302,6 @@ export async function updateEventAction(prevState: any, formData: FormData) {
 
   if (!validatedFields.success) {
     const errors: Record<string, any> = validatedFields.error.flatten().fieldErrors;
-    // Special handling for composite time field
     if (!rawData.time_hr || !rawData.time_min || !rawData.time_ampm) {
        errors.time = ['Time is incomplete.'];
     }
@@ -372,7 +374,7 @@ export async function addUserAction(prevState: any, formData: FormData) {
     phoneNumber,
     standard: otherData.standard,
     location: otherData.location || '',
-    status: 'Approved', // Users added by admin are auto-approved
+    status: 'Approved', 
     paymentStatus: 'Paid',
     entered: false,
   };
@@ -530,15 +532,12 @@ export async function registerUserAction(prevState: any, formData: FormData) {
   const { name, phoneNumber, standard, email } = validatedFields.data;
 
   let events = await getEvents();
-  // For public registration, we usually target the first/primary active event
-  // In a multi-event scenario, a selection mechanism would be needed on the form
   if (events.length === 0) {
      return { success: false, message: "No events are available for registration." };
   }
 
-  const activeEvent = events[0]; // Assuming the first event is the target for public registration
+  const activeEvent = events[0];
 
-  // Check if registration is open
   const now = new Date();
   let isRegistrationOpen = true;
 

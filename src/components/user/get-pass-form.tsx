@@ -9,6 +9,8 @@ import { Label } from '@/components/ui/label';
 import { QrPassView } from '../admin/qr-pass-view';
 import { AlertCircle, Clock } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
+import { Admin, AppEvent, User } from '@/lib/definitions';
+import { getAdmins } from '@/lib/data';
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -22,10 +24,19 @@ function SubmitButton() {
 export function GetPassForm() {
   const [state, formAction] = useActionState(getPassAction, null);
   const [showPass, setShowPass] = useState(false);
+  const [eventAdmin, setEventAdmin] = useState<Admin | null>(null);
   
   useEffect(() => {
+    async function fetchAdmin() {
+        if(state?.event?.adminId) {
+            const admins = await getAdmins();
+            const admin = admins.find(a => a.id === state.event?.adminId);
+            setEventAdmin(admin || null);
+        }
+    }
     if (state?.user && state?.event && state.user.status === 'Approved') {
       setShowPass(true);
+      fetchAdmin();
     } else {
       setShowPass(false);
     }
@@ -34,10 +45,9 @@ export function GetPassForm() {
   if (showPass && state?.user && state?.event) {
     return (
         <div className="space-y-4 pt-4">
-            <QrPassView user={state.user} event={state.event} />
+            <QrPassView user={state.user} event={state.event} eventAdmin={eventAdmin} />
             <Button variant="outline" onClick={() => {
                 setShowPass(false);
-                // This is a simple way to allow re-entry without a full state reset hook
                 if (state) {
                   state.message = null; 
                   state.user = undefined;

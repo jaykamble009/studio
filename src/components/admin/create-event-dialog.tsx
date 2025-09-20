@@ -54,7 +54,7 @@ function SubmitButton() {
   );
 }
 
-export function CreateEventDialog({ children, currentAdmin }: { children: React.ReactNode, currentAdmin: Admin }) {
+export function CreateEventDialog({ children, currentAdmin, allAdmins }: { children: React.ReactNode, currentAdmin: Admin, allAdmins: Admin[] }) {
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
   const [state, formAction] = useActionState(createEventAction, null);
@@ -99,22 +99,22 @@ export function CreateEventDialog({ children, currentAdmin }: { children: React.
                     <h3 className="text-sm font-medium text-muted-foreground">Assign New Event Admin</h3>
                      <div className="space-y-2">
                         <Label htmlFor="adminName">Admin Name</Label>
-                        <Input id="adminName" name="adminName" required />
+                        <Input id="adminName" name="adminName" />
                         {state?.errors?.adminName && <p className="text-xs text-destructive">{state.errors.adminName}</p>}
                     </div>
                      <div className="space-y-2">
                         <Label htmlFor="adminId">Admin Login ID</Label>
-                        <Input id="adminId" name="adminId" required />
+                        <Input id="adminId" name="adminId" />
                         {state?.errors?.adminId && <p className="text-xs text-destructive">{state.errors.adminId}</p>}
                     </div>
                      <div className="space-y-2">
                         <Label htmlFor="adminPassword">Admin Password</Label>
-                        <Input id="adminPassword" name="adminPassword" type="password" required />
+                        <Input id="adminPassword" name="adminPassword" type="password" />
                         {state?.errors?.adminPassword && <p className="text-xs text-destructive">{state.errors.adminPassword}</p>}
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="adminPhoneNumber">Admin Contact (10 digits)</Label>
-                        <Input id="adminPhoneNumber" name="adminPhoneNumber" type="tel" maxLength={10} pattern="\d{10}" required onChange={(e) => { e.target.value = e.target.value.replace(/[^0-9]/g, ''); }}/>
+                        <Input id="adminPhoneNumber" name="adminPhoneNumber" type="tel" maxLength={10} pattern="\\d{10}" onChange={(e) => { e.target.value = e.target.value.replace(/[^0-9]/g, ''); }}/>
                         {state?.errors?.adminPhoneNumber && <p className="text-xs text-destructive">{state.errors.adminPhoneNumber}</p>}
                     </div>
                  </div>
