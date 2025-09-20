@@ -177,8 +177,10 @@ function parseCustomDateTime(dateStr: string, timeStr: string): Date | null {
       hours += 12;
     }
     
+    // Assuming years like 25 mean 2025
     const fullYear = year < 100 ? 2000 + year : year;
 
+    // Use UTC to avoid timezone issues on the server
     const date = new Date(Date.UTC(fullYear, month - 1, day, hours, minutes));
     if (isNaN(date.getTime())) {
       return null;
@@ -199,10 +201,24 @@ const eventSchema = z.object({
   venue: z.string().min(1, 'Venue is required'),
   address: z.string().min(1, 'Address is required'),
   description: z.string().optional(),
+  
+  // Registration window fields
+  registrationStartDate: z.string().optional(),
+  reg_start_time_hr: z.string().optional(),
+  reg_start_time_min: z.string().optional(),
+  reg_start_time_ampm: z.string().optional(),
+  registrationEndDate: z.string().optional(),
+  reg_end_time_hr: z.string().optional(),
+  reg_end_time_min: z.string().optional(),
+  reg_end_time_ampm: z.string().optional(),
+
+  // Admin creation fields (for SuperAdmin)
   adminName: z.string().optional(),
   adminId: z.string().optional(),
   adminPassword: z.string().optional(),
-  adminPhoneNumber: z.string().optional(),
+  adminPhoneNumber: z.string().optional().refine(val => !val || /^\d{10}$/.test(val), {
+    message: "Contact number must be exactly 10 digits.",
+  }),
 });
 
 
@@ -223,6 +239,8 @@ export async function createEventAction(prevState: any, formData: FormData) {
 
   const { 
     creatorId, name, date, time_hr, time_min, time_ampm, venue, address, description,
+    registrationStartDate, reg_start_time_hr, reg_start_time_min, reg_start_time_ampm,
+    registrationEndDate, reg_end_time_hr, reg_end_time_min, reg_end_time_ampm,
     adminName, adminId, adminPassword, adminPhoneNumber 
   } = validatedFields.data;
 
@@ -244,28 +262,29 @@ export async function createEventAction(prevState: any, formData: FormData) {
           message: 'Failed to create event.'
         };
       }
-      if (adminPhoneNumber.length !== 10 || !/^\d{10}$/.test(adminPhoneNumber)) {
-        return {
-          errors: { adminPhoneNumber: ['Contact number must be exactly 10 digits.'] },
-          message: 'Failed to create event.'
-        };
-      }
       const newAdmin: Admin = {
         id: adminId,
         name: adminName,
-        password: adminPassword,
+        password: adminPassword, // In a real app, this would be hashed
         role: 'EventAdmin',
         phoneNumber: adminPhoneNumber
       };
       await addAdmin(newAdmin);
       finalAdminId = newAdmin.id;
       finalAdminContact = newAdmin.phoneNumber;
-    } else {
-      return { message: "Event Admin details are required when creating an event as SuperAdmin." };
+    } else if (creator.role === 'SuperAdmin') {
+       // SuperAdmin must create a new admin for the event
+       return { message: "As SuperAdmin, you must fill out the 'Assign New Event Admin' section to create an event." };
     }
   }
 
   const time = `${time_hr}:${time_min} ${time_ampm}`;
+  const registrationStartTime = (reg_start_time_hr && reg_start_time_min && reg_start_time_ampm) 
+    ? `${reg_start_time_hr}:${reg_start_time_min} ${reg_start_time_ampm}`
+    : undefined;
+  const registrationEndTime = (reg_end_time_hr && reg_end_time_min && reg_end_time_ampm)
+    ? `${reg_end_time_hr}:${reg_end_time_min} ${reg_end_time_ampm}`
+    : undefined;
   
   const newEvent: AppEvent = {
     id: `evt-${Date.now()}`,
@@ -278,6 +297,10 @@ export async function createEventAction(prevState: any, formData: FormData) {
     description: description || '',
     secretKey: `secret-${Math.random().toString(36).substring(2, 10)}`,
     adminId: finalAdminId,
+    registrationStartDate,
+    registrationStartTime,
+    registrationEndDate,
+    registrationEndTime,
   };
 
   await addEvent(newEvent);
@@ -311,11 +334,28 @@ export async function updateEventAction(prevState: any, formData: FormData) {
     };
   }
   
-  const { eventId, time_hr, time_min, time_ampm, ...eventData } = validatedFields.data;
+  const { 
+    eventId, time_hr, time_min, time_ampm, 
+    reg_start_time_hr, reg_start_time_min, reg_start_time_ampm,
+    reg_end_time_hr, reg_end_time_min, reg_end_time_ampm,
+    ...eventData 
+  } = validatedFields.data;
+  
   const time = `${time_hr}:${time_min} ${time_ampm}`;
+  const registrationStartTime = (reg_start_time_hr && reg_start_time_min && reg_start_time_ampm)
+    ? `${reg_start_time_hr}:${reg_start_time_min} ${reg_start_time_ampm}`
+    : undefined;
+  const registrationEndTime = (reg_end_time_hr && reg_end_time_min && reg_end_time_ampm)
+    ? `${reg_end_time_hr}:${reg_end_time_min} ${reg_end_time_ampm}`
+    : undefined;
 
   try {
-    const updated = await updateEvent(eventId, {...eventData, time});
+    const updated = await updateEvent(eventId, {
+      ...eventData, 
+      time,
+      registrationStartTime,
+      registrationEndTime
+    });
     revalidatePath('/admin/events');
     revalidatePath('/admin/users');
     revalidatePath('/admin');
@@ -536,19 +576,27 @@ export async function registerUserAction(prevState: any, formData: FormData) {
      return { success: false, message: "No events are available for registration." };
   }
 
+  // For now, let's assume the first active event is the one to register for.
+  // This will be updated later to handle multiple events.
   const activeEvent = events[0];
 
   const now = new Date();
   let isRegistrationOpen = true;
 
+  // Check if a registration window is defined and if we are within it
   if (activeEvent.registrationStartDate && activeEvent.registrationStartTime && activeEvent.registrationEndDate && activeEvent.registrationEndTime) {
-    const startDate = parseCustomDateTime(activeEvent.registrationStartDate, activeEvent.registrationStartTime);
-    const endDate = parseCustomDateTime(activeEvent.registrationEndDate, activeEvent.registrationEndTime);
+    // This is a simple string-based date format 'DD/MM/YY' - this is NOT robust.
+    // A real app should use full ISO dates.
+    const startDate = parseCustomDateTime(activeEvent.registrationStartDate.replace(/-/g, '/'), activeEvent.registrationStartTime.replace('.', ':'));
+    const endDate = parseCustomDateTime(activeEvent.registrationEndDate.replace(/-/g, '/'), activeEvent.registrationEndTime.replace('.', ':'));
     
     if (startDate && endDate) {
       if (now < startDate || now > endDate) {
         isRegistrationOpen = false;
       }
+    } else {
+        // If dates are invalid, maybe default to closed
+        isRegistrationOpen = false;
     }
   }
 
