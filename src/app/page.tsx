@@ -1,8 +1,10 @@
+'use client';
 import Link from 'next/link';
 import { RegistrationForm } from '@/components/user/registration-form';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { QrCode, Instagram, Ticket } from 'lucide-react';
+import { QrCode, Ticket } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { InstagramLogo } from '@/components/icons/instagram-logo';
 
 export default function Home() {
   return (
@@ -33,7 +35,7 @@ export default function Home() {
       <div className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
         <span>Created by Jay Kamble</span>
         <a href="https://www.instagram.com/jay_kamble_009" target="_blank" rel="noopener noreferrer">
-          <Instagram className="h-4 w-4 hover:text-primary transition-colors" />
+            <InstagramLogo className="h-5 w-5" />
         </a>
       </div>
     </div>

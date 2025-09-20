@@ -5,8 +5,9 @@ import type { AppEvent, User } from '@/lib/definitions';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import QRCode from 'qrcode.react';
-import { Download, Instagram, MapPin } from 'lucide-react';
+import { Download, MapPin } from 'lucide-react';
 import * as htmlToImage from 'html-to-image';
+import { InstagramLogo } from '../icons/instagram-logo';
 
 export function QrPassView({ user, event }: { user: User; event: AppEvent }) {
   const passRef = useRef<HTMLDivElement>(null);
@@ -49,7 +50,7 @@ export function QrPassView({ user, event }: { user: User; event: AppEvent }) {
              <div className="flex items-center gap-2 text-xs text-muted-foreground font-semibold">
                 <span>Created by Jay Kamble</span>
                 <a href="https://www.instagram.com/jay_kamble_009" target="_blank" rel="noopener noreferrer">
-                  <Instagram className="h-3 w-3 hover:text-primary transition-colors" />
+                  <InstagramLogo className="h-4 w-4" />
                 </a>
               </div>
         </CardContent>
