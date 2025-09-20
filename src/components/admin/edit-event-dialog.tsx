@@ -29,6 +29,13 @@ import {
 import { cn } from '@/lib/utils';
 import { format, parseISO } from 'date-fns';
 import { Calendar as CalendarIcon } from 'lucide-react';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 
 function SubmitButton() {
@@ -70,9 +77,8 @@ export function EditEventDialog({ event, children, disabled }: { event: AppEvent
         }
     }
   }, [state, toast]);
-  
-  // In a real app, you'd get the current user's role
-  const isAdmin = true;
+
+  const [defaultHour, defaultMinute, defaultAmPm] = event.time ? event.time.split(/[\s:]+/) : [];
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -132,8 +138,24 @@ export function EditEventDialog({ event, children, disabled }: { event: AppEvent
               {state?.errors?.date && <p className="text-xs text-destructive">{state.errors.date}</p>}
             </div>
             <div className="space-y-2">
-              <Label htmlFor="time">Time</Label>
-              <Input id="time" name="time" type="text" placeholder="HH.MM AM/PM" defaultValue={event.time} required />
+              <Label>Time</Label>
+              <div className="grid grid-cols-3 gap-1">
+                <Select name="time_hr" defaultValue={defaultHour}>
+                  <SelectTrigger><SelectValue placeholder="HH" /></SelectTrigger>
+                  <SelectContent>{Array.from({length: 12}, (_, i) => i + 1).map(h => <SelectItem key={h} value={String(h).padStart(2, '0')}>{String(h).padStart(2, '0')}</SelectItem>)}</SelectContent>
+                </Select>
+                <Select name="time_min" defaultValue={defaultMinute}>
+                   <SelectTrigger><SelectValue placeholder="MM" /></SelectTrigger>
+                   <SelectContent>{Array.from({length: 60}, (_, i) => i).map(m => <SelectItem key={m} value={String(m).padStart(2, '0')}>{String(m).padStart(2, '0')}</SelectItem>)}</SelectContent>
+                </Select>
+                <Select name="time_ampm" defaultValue={defaultAmPm}>
+                   <SelectTrigger><SelectValue placeholder="AM/PM" /></SelectTrigger>
+                   <SelectContent>
+                      <SelectItem value="AM">AM</SelectItem>
+                      <SelectItem value="PM">PM</SelectItem>
+                   </SelectContent>
+                </Select>
+              </div>
               {state?.errors?.time && <p className="text-xs text-destructive">{state.errors.time}</p>}
             </div>
           </div>

@@ -197,7 +197,9 @@ function parseCustomDateTime(dateStr: string, timeStr: string): Date | null {
 const eventSchema = z.object({
   name: z.string().min(1, 'Event name is required'),
   date: z.string().min(1, 'Date is required'),
-  time: z.string().min(1, 'Time is required'),
+  time_hr: z.string().min(1, 'Hour is required'),
+  time_min: z.string().min(1, 'Minute is required'),
+  time_ampm: z.string().min(1, 'AM/PM is required'),
   venue: z.string().min(1, 'Venue is required'),
   address: z.string().min(1, 'Address is required'),
   description: z.string().optional(),
@@ -210,16 +212,25 @@ const eventSchema = z.object({
 
 
 export async function createEventAction(prevState: any, formData: FormData) {
-  const validatedFields = eventSchema.safeParse(Object.fromEntries(formData.entries()));
-
+  const rawData = Object.fromEntries(formData.entries());
+  const validatedFields = eventSchema.safeParse(rawData);
+  
   if (!validatedFields.success) {
+    const errors = validatedFields.error.flatten().fieldErrors;
+    if (rawData.time_hr && rawData.time_min && rawData.time_ampm && !errors.time) {
+      // a bit of a hack since time is composed of 3 fields
+    } else {
+       errors.time = ['Time is incomplete.'];
+    }
     return {
-      errors: validatedFields.error.flatten().fieldErrors,
+      errors,
       message: 'Failed to create event. Please check the fields.',
     };
   }
 
-  const { name, date, time, venue, address, description, adminId, ...regFields } = validatedFields.data;
+  const { name, date, time_hr, time_min, time_ampm, venue, address, description, adminId, ...regFields } = validatedFields.data;
+  const time = `${time_hr}:${time_min} ${time_ampm}`;
+  
   const admins = await getAdmins();
   const eventAdmin = admins.find(a => a.id === adminId);
   if (!eventAdmin) {
@@ -228,7 +239,6 @@ export async function createEventAction(prevState: any, formData: FormData) {
         message: 'Failed to create event. Invalid admin selected.',
       };
   }
-
 
   const newEvent: AppEvent = {
     id: `evt-${Date.now()}`,
@@ -264,19 +274,27 @@ const updateEventSchema = eventSchema.omit({ adminId: true }).extend({ // adminI
 });
 
 export async function updateEventAction(prevState: any, formData: FormData) {
-  const validatedFields = updateEventSchema.safeParse(Object.fromEntries(formData.entries()));
+  const rawData = Object.fromEntries(formData.entries());
+  const validatedFields = updateEventSchema.safeParse(rawData);
 
   if (!validatedFields.success) {
+    const errors = validatedFields.error.flatten().fieldErrors;
+     if (rawData.time_hr && rawData.time_min && rawData.time_ampm && !errors.time) {
+       // a bit of a hack since time is composed of 3 fields
+    } else {
+       errors.time = ['Time is incomplete.'];
+    }
     return {
-      errors: validatedFields.error.flatten().fieldErrors,
+      errors,
       message: 'Failed to update event. Please check the fields.',
     };
   }
   
-  const { eventId, ...eventData } = validatedFields.data;
+  const { eventId, time_hr, time_min, time_ampm, ...eventData } = validatedFields.data;
+  const time = `${time_hr}:${time_min} ${time_ampm}`;
 
   try {
-    const updated = await updateEvent(eventId, eventData);
+    const updated = await updateEvent(eventId, {...eventData, time});
     revalidatePath('/admin/events');
     revalidatePath('/admin/users');
     revalidatePath('/admin');
@@ -298,7 +316,7 @@ const addUserSchema = z.object({
   name: z.string().min(1, "Name is required"),
   standard: z.string().min(1, "Grade/Class is required"),
   location: z.string().optional(),
-  phoneNumber: z.string().length(10, "Contact number must be exactly 10 digits.").refine(val => /^\\d{10}$/.test(val), "Invalid phone number format.").optional().or(z.literal('')),
+  phoneNumber: z.string().length(10, "Contact number must be exactly 10 digits.").refine(val => /^\d{10}$/.test(val), "Invalid phone number format.").optional().or(z.literal('')),
   email: z.string().email("Invalid email address"),
   eventId: z.string(),
 });
@@ -474,7 +492,7 @@ export async function removeEventAction(prevState: any, formData: FormData) {
 
 const registrationSchema = z.object({
   name: z.string().min(1, "Name is required"),
-  phoneNumber: z.string().length(10, "Contact number must be exactly 10 digits.").refine(val => /^\\d{10}$/.test(val), "Invalid phone number format."),
+  phoneNumber: z.string().length(10, "Contact number must be exactly 10 digits.").refine(val => /^\d{10}$/.test(val), "Invalid phone number format."),
   standard: z.string().min(1, "Grade/Class is required"),
   email: z.string().email("A valid email is required"),
 });

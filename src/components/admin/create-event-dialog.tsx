@@ -147,9 +147,25 @@ export function CreateEventDialog({ children, currentAdmin, allAdmins }: { child
               {state?.errors?.date && <p className="text-xs text-destructive">{state.errors.date}</p>}
             </div>
             <div className="space-y-2">
-              <Label htmlFor="time">Time</Label>
-              <Input id="time" name="time" type="text" placeholder="HH.MM AM/PM" required />
-              {state?.errors?.time && <p className="text-xs text-destructive">{state.errors.time}</p>}
+              <Label>Time</Label>
+              <div className="grid grid-cols-3 gap-1">
+                <Select name="time_hr">
+                  <SelectTrigger><SelectValue placeholder="HH" /></SelectTrigger>
+                  <SelectContent>{Array.from({length: 12}, (_, i) => i + 1).map(h => <SelectItem key={h} value={String(h).padStart(2, '0')}>{String(h).padStart(2, '0')}</SelectItem>)}</SelectContent>
+                </Select>
+                <Select name="time_min">
+                   <SelectTrigger><SelectValue placeholder="MM" /></SelectTrigger>
+                   <SelectContent>{Array.from({length: 60}, (_, i) => i).map(m => <SelectItem key={m} value={String(m).padStart(2, '0')}>{String(m).padStart(2, '0')}</SelectItem>)}</SelectContent>
+                </Select>
+                <Select name="time_ampm">
+                   <SelectTrigger><SelectValue placeholder="AM/PM" /></SelectTrigger>
+                   <SelectContent>
+                      <SelectItem value="AM">AM</SelectItem>
+                      <SelectItem value="PM">PM</SelectItem>
+                   </SelectContent>
+                </Select>
+              </div>
+               {state?.errors?.time && <p className="text-xs text-destructive">{state.errors.time}</p>}
             </div>
           </div>
           <div className="space-y-2">
