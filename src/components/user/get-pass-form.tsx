@@ -62,11 +62,11 @@ export function GetPassForm() {
          <Alert>
           <Clock className="h-4 w-4" />
           <AlertTitle>Pending Approval</AlertTitle>
-          <AlertDescription>Your registration is pending admin approval. Please wait.</AlertDescription>
+          <AlertDescription>{state.message}</AlertDescription>
         </Alert>
       )}
 
-      {state?.message && state.user?.status !== 'Pending' && (
+      {state?.message && state.user?.status !== 'Approved' && state.user?.status !== 'Pending' && (
         <Alert variant="destructive">
           <AlertCircle className="h-4 w-4" />
           <AlertTitle>Error</AlertTitle>
