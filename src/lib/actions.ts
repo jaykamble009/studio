@@ -43,7 +43,7 @@ export async function getPassAction(prevState: any, formData: FormData): Promise
     message: string | null;
     errors?: { identifier?: string[] };
 } | null> {
-  const validatedFields = getPassSchema.safeParse(Object.fromEntries(formData.entries()));
+  const validatedFields = getPassaSchema.safeParse(Object.fromEntries(formData.entries()));
 
   if (!validatedFields.success) {
     return {
@@ -390,7 +390,7 @@ export async function removeEventAction(prevState: any, formData: FormData) {
 
 const registrationSchema = z.object({
   name: z.string().min(1, "Name is required"),
-  contactNumber: z.string().length(10, "Phone number must be exactly 10 digits."),
+  contactNumber: z.string().length(10, "Contact number must be exactly 10 digits."),
   standard: z.string().min(1, "Standard is required"),
   email: z.string().email("A valid email is required").refine((email) => email.endsWith('@gmail.com'), {
     message: "Must be a valid Gmail address.",
