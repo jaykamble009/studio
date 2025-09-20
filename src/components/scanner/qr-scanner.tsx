@@ -113,6 +113,11 @@ export function QrScanner() {
       case 'success':
         return <CheckCircle className="w-16 h-16 text-green-500" />;
       case 'invalid':
+         // Specific check for already checked-in users to provide a different icon/feel if desired
+        if (result.message.includes("already checked in")) {
+            return <AlertTriangle className="w-16 h-16 text-yellow-500" />;
+        }
+        return <XCircle className="w-16 h-16 text-red-500" />;
       case 'error':
         return <XCircle className="w-16 h-16 text-red-500" />;
       default:
@@ -120,7 +125,7 @@ export function QrScanner() {
     }
   };
 
-  const googleMapsUrl = result.event ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${result.event.venue}, ${result.event.address}`)}` : '';
+  const googleMapsUrl = result?.event ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${result.event.venue}, ${result.event.address}`)}` : '';
 
   return (
     <Card className="w-full max-w-lg">
@@ -148,11 +153,11 @@ export function QrScanner() {
             <AlertDialogHeader className="flex flex-col items-center text-center">
               <ResultIcon />
               <AlertDialogTitle className="text-2xl mt-4">
-                 {result.status.charAt(0).toUpperCase() + result.status.slice(1)}
+                 {result.message.includes("already checked in") ? "Already Checked In" : result.status.charAt(0).toUpperCase() + result.status.slice(1)}
               </AlertDialogTitle>
               <AlertDialogDescription>{result.message}</AlertDialogDescription>
             </AlertDialogHeader>
-            {result.status === 'success' && result.user && result.event && (
+            {result.user && result.event && (
               <Card className="w-full text-left">
                 <CardHeader>
                     <CardTitle>{result.user.name}</CardTitle>
@@ -169,7 +174,7 @@ export function QrScanner() {
                         <h4 className="font-semibold mb-1">Event Details</h4>
                         <p><strong>Event:</strong> {result.event.name}</p>
                         {result.user.entryTime && <p><strong>Check-in Time:</strong> {new Date(result.user.entryTime).toLocaleTimeString()}</p>}
-                        <a href={googleMapsUrl} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline inline-flex items-center gap-1">
+                         <a href={googleMapsUrl} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline inline-flex items-center gap-1">
                             <MapPin className='h-4 w-4' /> {result.event.venue}
                         </a>
                      </div>

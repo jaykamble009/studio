@@ -124,6 +124,10 @@ export async function validateQrAction(qrDataString: string): Promise<{ status: 
   if (!user) {
     return { status: 'invalid', message: `User with ID ${userId} not found.` };
   }
+
+  if (user.entered) {
+    return { status: 'invalid', message: 'User has already checked in.', user };
+  }
   
   const events = await getEvents();
   const event = events.find(e => e.id === user.eventId);
@@ -153,7 +157,10 @@ export async function validateQrAction(qrDataString: string): Promise<{ status: 
     revalidatePath('/admin');
   }
 
-  return { status: 'success', message: `User validated successfully.`, user, event };
+  // Re-fetch the user to get the latest data after update
+  const updatedUser = await getUsers().then(users => users.find(u => u.id === userId)!);
+
+  return { status: 'success', message: `User validated successfully.`, user: updatedUser, event };
 }
 
 const eventSchema = z.object({
