@@ -89,6 +89,18 @@ export function EditEventDialog({ event, children }: { event: AppEvent, children
               {state?.errors?.time && <p className="text-xs text-destructive">{state.errors.time}</p>}
             </div>
           </div>
+           <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="registrationStartDate">Registration Start</Label>
+              <Input id="registrationStartDate" name="registrationStartDate" type="date" defaultValue={event.registrationStartDate} />
+              {state?.errors?.registrationStartDate && <p className="text-xs text-destructive">{state.errors.registrationStartDate}</p>}
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="registrationEndDate">Registration End</Label>
+              <Input id="registrationEndDate" name="registrationEndDate" type="date" defaultValue={event.registrationEndDate} />
+              {state?.errors?.registrationEndDate && <p className="text-xs text-destructive">{state.errors.registrationEndDate}</p>}
+            </div>
+          </div>
           <div className="space-y-2">
             <Label htmlFor="venue">Venue</Label>
             <Input id="venue" name="venue" defaultValue={event.venue} required />

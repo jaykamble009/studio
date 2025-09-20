@@ -171,6 +171,8 @@ const eventSchema = z.object({
   address: z.string().min(1, 'Address is required'),
   contactInfo: z.string().min(1, 'Contact info is required'),
   description: z.string().optional(),
+  registrationStartDate: z.string().optional(),
+  registrationEndDate: z.string().optional(),
 });
 
 
@@ -184,7 +186,7 @@ export async function createEventAction(prevState: any, formData: FormData) {
     };
   }
 
-  const { name, date, time, venue, address, contactInfo, description } = validatedFields.data;
+  const { name, date, time, venue, address, contactInfo, description, registrationStartDate, registrationEndDate } = validatedFields.data;
 
   const newEvent: AppEvent = {
     id: `evt-${Date.now()}`,
@@ -196,6 +198,8 @@ export async function createEventAction(prevState: any, formData: FormData) {
     contactInfo,
     description: description || '',
     secretKey: `secret-${Math.random().toString(36).substring(2, 10)}`,
+    registrationStartDate,
+    registrationEndDate,
   };
 
   await addEvent(newEvent);
@@ -249,7 +253,7 @@ const addUserSchema = z.object({
   name: z.string().min(1, "Name is required"),
   standard: z.string().min(1, "Standard is required"),
   location: z.string().optional(),
-  phoneNumber: z.string().min(1, "Contact number is required"),
+  phoneNumber: z.string().length(10, "Contact number must be exactly 10 digits."),
   email: z.string().email("Invalid email address"),
   eventId: z.string(),
 });
@@ -463,9 +467,18 @@ export async function registerUserAction(prevState: any, formData: FormData) {
     revalidatePath('/admin/events');
   }
 
-  const eventId = events[0]?.id;
-  if (!eventId) {
-    return { success: false, message: "No active event found for registration." };
+  // Find the first event that is currently active for registration
+  const now = new Date();
+  const activeEvent = events.find(event => {
+    const startDate = event.registrationStartDate ? new Date(event.registrationStartDate) : null;
+    const endDate = event.registrationEndDate ? new Date(event.registrationEndDate) : null;
+    if (!startDate || !endDate) return true; // If no dates, registration is always open
+    return now >= startDate && now <= endDate;
+  });
+
+
+  if (!activeEvent) {
+    return { success: false, message: "Registration for all events is currently closed." };
   }
   
   const users = await getUsers();
@@ -483,7 +496,7 @@ export async function registerUserAction(prevState: any, formData: FormData) {
     phoneNumber: phoneNumber,
     standard,
     email,
-    eventId,
+    eventId: activeEvent.id,
     status: 'Pending',
     location: '',
     paymentStatus: 'Unpaid',

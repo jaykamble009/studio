@@ -6,15 +6,17 @@ import { registerUserAction } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { AlertCircle, PartyPopper, Copy } from 'lucide-react';
+import { AlertCircle, PartyPopper, Copy, Clock } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
+import { getEvents } from '@/lib/data';
+import { AppEvent } from '@/lib/definitions';
 
-function SubmitButton() {
+function SubmitButton({ disabled }: { disabled?: boolean }) {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" className="w-full" disabled={pending}>
+    <Button type="submit" className="w-full" disabled={pending || disabled}>
       {pending ? 'Registering...' : 'Register'}
     </Button>
   );
@@ -24,6 +26,27 @@ export function RegistrationForm() {
   const [state, formAction] = useActionState(registerUserAction, null);
   const [uniqueId, setUniqueId] = useState<string | null>(null);
   const { toast } = useToast();
+  const [registrationActive, setRegistrationActive] = useState(true);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function checkRegistrationStatus() {
+      const events = await getEvents();
+      const now = new Date();
+      
+      const activeEvent = events.find(event => {
+        if (!event.registrationStartDate || !event.registrationEndDate) return true;
+        const startDate = new Date(event.registrationStartDate);
+        const endDate = new Date(event.registrationEndDate);
+        endDate.setHours(23, 59, 59, 999); // End of day
+        return now >= startDate && now <= endDate;
+      });
+
+      setRegistrationActive(!!activeEvent);
+      setLoading(false);
+    }
+    checkRegistrationStatus();
+  }, []);
 
   useEffect(() => {
     if (state?.success && state.uniqueId) {
@@ -104,7 +127,17 @@ export function RegistrationForm() {
           <AlertDescription>{state.message}</AlertDescription>
         </Alert>
       )}
-      <SubmitButton />
+
+      {!loading && !registrationActive && (
+         <Alert>
+          <Clock className="h-4 w-4" />
+          <AlertTitle>Registration Closed</AlertTitle>
+          <AlertDescription>
+            We are not accepting new registrations at this time.
+          </AlertDescription>
+        </Alert>
+      )}
+      <SubmitButton disabled={!registrationActive || loading}/>
     </form>
   );
 }
