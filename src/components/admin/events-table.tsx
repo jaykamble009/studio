@@ -20,7 +20,6 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { RemoveEventDialog } from './remove-event-dialog';
 import { EditEventDialog } from './edit-event-dialog';
-import { revalidatePath } from 'next/cache';
 
 export function EventsTable({ events }: { events: AppEvent[] }) {
 
