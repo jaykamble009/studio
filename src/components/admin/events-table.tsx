@@ -20,7 +20,8 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { RemoveEventDialog } from './remove-event-dialog';
 import { EditEventDialog } from './edit-event-dialog';
-import { format } from 'date-fns';
+import { format, isBefore, startOfToday } from 'date-fns';
+import { cn } from '@/lib/utils';
 
 export function EventsTable({ events }: { events: AppEvent[] }) {
 
@@ -53,10 +54,13 @@ export function EventsTable({ events }: { events: AppEvent[] }) {
             </TableRow>
           )}
           {events.map((event) => {
+            const eventDate = new Date(event.date);
+            const isEventInPast = isBefore(eventDate, startOfToday());
+            
             return (
               <TableRow key={event.id}>
                 <TableCell className="font-medium">{event.name}</TableCell>
-                <TableCell>{format(new Date(event.date), 'dd/MM/yy')}</TableCell>
+                <TableCell>{format(eventDate, 'dd/MM/yy')}</TableCell>
                 <TableCell>{event.venue}</TableCell>
                 <TableCell className="text-right">
                   <DropdownMenu>
@@ -68,7 +72,12 @@ export function EventsTable({ events }: { events: AppEvent[] }) {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                        <EditEventDialog event={event}>
-                          <div className='relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors hover:bg-accent'>
+                          <div className={cn(
+                           'relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors hover:bg-accent',
+                           isEventInPast && 'opacity-50 cursor-not-allowed hover:bg-transparent'
+                           )}
+                           onClick={(e) => isEventInPast && e.preventDefault()}
+                           >
                            <Edit className="mr-2 h-4 w-4" />
                            Edit
                          </div>
