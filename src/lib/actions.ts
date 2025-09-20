@@ -3,7 +3,18 @@
 import { z } from 'zod';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
-import { mockUsers, mockEvents, deleteUser, deleteEvent, updateUser, updateEvent, mockLogs } from './data';
+import { 
+  getUsers, 
+  getEvents, 
+  deleteUser, 
+  deleteEvent, 
+  updateUser, 
+  updateEvent, 
+  addUser, 
+  addEvent, 
+  addLog,
+  getLogs
+} from './data';
 import type { User, AppEvent, EntryLog } from './definitions';
 
 const loginSchema = z.object({
@@ -53,7 +64,8 @@ export async function getPassAction(prevState: any, formData: FormData): Promise
   }
 
   const { identifier } = validatedFields.data;
-  const user = mockUsers.find((u) => u.uniqueId.toLowerCase() === identifier.toLowerCase());
+  const users = await getUsers();
+  const user = users.find((u) => u.uniqueId.toLowerCase() === identifier.toLowerCase());
 
   if (!user) {
     return { message: 'No user found with that Unique ID. Please check the ID and try again.' };
@@ -64,10 +76,11 @@ export async function getPassAction(prevState: any, formData: FormData): Promise
   }
 
   if (user.status === 'Rejected') {
-    return { message: 'Your registration request has been rejected. Please contact the event organizer for more details.', user };
+    return { message: 'Your registration request for this event has been rejected. Please contact the event organizer for more details.', user };
   }
 
-  const event = mockEvents.find((e) => e.id === user.eventId);
+  const events = await getEvents();
+  const event = events.find((e) => e.id === user.eventId);
   
   if (!event) {
     // This case should ideally not happen if data is consistent
@@ -105,13 +118,15 @@ export async function validateQrAction(qrDataString: string): Promise<{ status: 
      return { status: 'invalid', message: 'Could not extract User ID from QR Code.' };
   }
   
-  const user = mockUsers.find((u) => u.id === userId);
+  const users = await getUsers();
+  const user = users.find((u) => u.id === userId);
 
   if (!user) {
     return { status: 'invalid', message: `User with ID ${userId} not found.` };
   }
   
-  const event = mockEvents.find(e => e.id === user.eventId);
+  const events = await getEvents();
+  const event = events.find(e => e.id === user.eventId);
 
   if (!event) {
     return { status: 'invalid', message: `Event for user ${user.name} not found.` };
@@ -123,7 +138,7 @@ export async function validateQrAction(qrDataString: string): Promise<{ status: 
   
   if(!user.entered) {
     const entryTime = new Date().toISOString();
-    updateUser(user.id, { entered: true, entryTime: entryTime });
+    await updateUser(user.id, { entered: true, entryTime: entryTime });
     
     const newLog: EntryLog = {
       id: `log-${Date.now()}`,
@@ -132,7 +147,7 @@ export async function validateQrAction(qrDataString: string): Promise<{ status: 
       entryTime: entryTime,
       eventId: user.eventId,
     };
-    mockLogs.push(newLog);
+    await addLog(newLog);
 
     revalidatePath('/admin/logs');
     revalidatePath('/admin');
@@ -176,7 +191,7 @@ export async function createEventAction(prevState: any, formData: FormData) {
     secretKey: `secret-${Math.random().toString(36).substring(2, 10)}`,
   };
 
-  mockEvents.unshift(newEvent);
+  await addEvent(newEvent);
 
   revalidatePath('/admin/events');
   revalidatePath('/admin/users');
@@ -205,7 +220,7 @@ export async function updateEventAction(prevState: any, formData: FormData) {
   const { eventId, ...eventData } = validatedFields.data;
 
   try {
-    const updated = updateEvent(eventId, eventData);
+    const updated = await updateEvent(eventId, eventData);
     revalidatePath('/admin/events');
     revalidatePath('/admin/users');
     revalidatePath('/admin');
@@ -244,8 +259,8 @@ export async function addUserAction(prevState: any, formData: FormData) {
   }
 
   const { name, eventId, email, phoneNumber, ...otherData } = validatedFields.data;
-
-  const existingUser = mockUsers.find(u => u.email === email || u.phoneNumber === phoneNumber);
+  const users = await getUsers();
+  const existingUser = users.find(u => u.email === email || u.phoneNumber === phoneNumber);
   if (existingUser) {
     return {
       success: false,
@@ -269,7 +284,7 @@ export async function addUserAction(prevState: any, formData: FormData) {
     entered: false,
   };
 
-  mockUsers.push(newUser);
+  await addUser(newUser);
   revalidatePath('/admin/users');
   revalidatePath('/admin');
 
@@ -294,6 +309,7 @@ const csvUserSchema = z.object({
 export async function addUsersFromCsvAction(prevState: any, formData: FormData) {
   const csvDataString = formData.get('csvData') as string;
   const eventId = formData.get('eventId') as string;
+  const users = await getUsers();
 
   if (!csvDataString || !eventId) {
     return { success: false, message: 'Missing CSV data or Event ID.' };
@@ -303,26 +319,27 @@ export async function addUsersFromCsvAction(prevState: any, formData: FormData) 
     const jsonData = JSON.parse(csvDataString);
     const usersToInsert = z.array(csvUserSchema).parse(jsonData);
 
-    const newUsers: User[] = usersToInsert.map((u, index) => ({
-        id: `usr-${Date.now()}-${index}`,
-        uniqueId: u.uniqueId || `R1${Math.floor(100000 + Math.random() * 900000)}`,
-        name: u.name,
-        email: u.email,
-        phoneNumber: u.phoneNumber,
-        standard: u.standard || 'N/A',
-        location: u.location || '',
-        eventId,
-        status: 'Approved',
-        paymentStatus: 'Paid',
-        entered: false,
-    }));
-
-    mockUsers.push(...newUsers);
+    for (const u of usersToInsert) {
+        const newUser: User = {
+            id: `usr-${Date.now()}-${u.name.replace(/\s/g, '')}`,
+            uniqueId: u.uniqueId || `R1${Math.floor(100000 + Math.random() * 900000)}`,
+            name: u.name,
+            email: u.email,
+            phoneNumber: u.phoneNumber,
+            standard: u.standard || 'N/A',
+            location: u.location || '',
+            eventId,
+            status: 'Approved',
+            paymentStatus: 'Paid',
+            entered: false,
+        };
+        await addUser(newUser);
+    }
     
     revalidatePath('/admin/users');
     revalidatePath('/admin');
 
-    return { success: true, message: `Successfully added ${newUsers.length} users.`};
+    return { success: true, message: `Successfully added ${usersToInsert.length} users.`};
 
   } catch (error) {
     console.error('CSV processing error:', error);
@@ -350,7 +367,7 @@ export async function removeUserAction(prevState: any, formData: FormData) {
   const { userId } = validatedFields.data;
 
   try {
-    deleteUser(userId);
+    await deleteUser(userId);
     revalidatePath('/admin/users');
     revalidatePath('/admin');
     return {
@@ -382,7 +399,7 @@ export async function removeEventAction(prevState: any, formData: FormData) {
   const { eventId } = validatedFields.data;
 
   try {
-    deleteEvent(eventId);
+    await deleteEvent(eventId);
     revalidatePath('/admin/users');
     revalidatePath('/admin');
     revalidatePath('/admin/logs');
@@ -420,8 +437,9 @@ export async function registerUserAction(prevState: any, formData: FormData) {
   
   const { name, phoneNumber, standard, email } = validatedFields.data;
 
+  let events = await getEvents();
   // If no events exist, create a default one to register against.
-  if (mockEvents.length === 0) {
+  if (events.length === 0) {
     const defaultEvent: AppEvent = {
         id: 'evt-default',
         name: 'General Event',
@@ -433,16 +451,18 @@ export async function registerUserAction(prevState: any, formData: FormData) {
         description: 'Default event for registrations.',
         secretKey: 'defaultsecret',
     };
-    mockEvents.push(defaultEvent);
+    await addEvent(defaultEvent);
+    events = [defaultEvent];
     revalidatePath('/admin/events');
   }
 
-  const eventId = mockEvents[0]?.id;
+  const eventId = events[0]?.id;
   if (!eventId) {
     return { success: false, message: "No active event found for registration." };
   }
-
-  const existingUser = mockUsers.find(u => u.email === email || u.phoneNumber === phoneNumber);
+  
+  const users = await getUsers();
+  const existingUser = users.find(u => u.email === email || u.phoneNumber === phoneNumber);
   if (existingUser) {
     return { success: false, message: "A user with this email or phone number already exists." };
   }
@@ -463,7 +483,7 @@ export async function registerUserAction(prevState: any, formData: FormData) {
     entered: false,
   };
 
-  mockUsers.push(newUser);
+  await addUser(newUser);
   revalidatePath('/admin/users');
   revalidatePath('/admin');
 
@@ -477,7 +497,7 @@ export async function registerUserAction(prevState: any, formData: FormData) {
 
 export async function updateUserStatusAction(userId: string, status: 'Approved' | 'Rejected') {
     try {
-        updateUser(userId, { status });
+        await updateUser(userId, { status });
         revalidatePath('/admin/users');
         revalidatePath('/admin');
 

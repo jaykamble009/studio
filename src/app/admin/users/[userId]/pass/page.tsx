@@ -1,16 +1,42 @@
+'use client';
+
 import { QrPassView } from '@/components/admin/qr-pass-view';
-import { mockEvents, mockUsers } from '@/lib/data';
+import { getEvents, getUsers } from '@/lib/data';
+import { AppEvent, User } from '@/lib/definitions';
 import { notFound } from 'next/navigation';
+import { useEffect, useState } from 'react';
 
 export default function UserPassPage({ params }: { params: { userId: string } }) {
-  const user = mockUsers.find((u) => u.id === params.userId);
-  if (!user) {
-    notFound();
-  }
+  const [user, setUser] = useState<User | null>(null);
+  const [event, setEvent] = useState<AppEvent | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  const event = mockEvents.find((e) => e.id === user.eventId);
-  if (!event) {
-    notFound();
+  useEffect(() => {
+    async function fetchData() {
+      const users = await getUsers();
+      const foundUser = users.find((u) => u.id === params.userId);
+      if (!foundUser) {
+        notFound();
+      }
+      setUser(foundUser);
+
+      const events = await getEvents();
+      const foundEvent = events.find((e) => e.id === foundUser.eventId);
+      if (!foundEvent) {
+        notFound();
+      }
+      setEvent(foundEvent);
+      setLoading(false);
+    }
+    fetchData();
+  }, [params.userId]);
+
+  if (loading) {
+    return <div>Loading...</div>;
+  }
+  
+  if (!user || !event) {
+    return notFound();
   }
   
   if (user.status !== 'Approved') {

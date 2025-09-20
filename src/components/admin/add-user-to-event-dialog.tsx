@@ -18,7 +18,7 @@ import { Label } from "@/components/ui/label";
 import { addUserAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
-import { mockEvents } from '@/lib/data';
+import { getEvents } from '@/lib/data';
 import {
   Select,
   SelectContent,
@@ -26,6 +26,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { AppEvent } from '@/lib/definitions';
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -47,7 +48,17 @@ export function AddUserToEventDialog({ children }: { children: React.ReactNode }
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
   const [state, formAction] = useActionState(addUserAction, null);
-  const [selectedEventId, setSelectedEventId] = useState<string | undefined>(mockEvents[0]?.id);
+  const [events, setEvents] = useState<AppEvent[]>([]);
+  const [selectedEventId, setSelectedEventId] = useState<string | undefined>();
+
+  useEffect(() => {
+    getEvents().then(eventsData => {
+        setEvents(eventsData);
+        if (eventsData.length > 0) {
+            setSelectedEventId(eventsData[0].id);
+        }
+    });
+  }, []);
 
   useEffect(() => {
     if (state?.message) {
@@ -86,7 +97,7 @@ export function AddUserToEventDialog({ children }: { children: React.ReactNode }
                     <SelectValue placeholder="Select an event" />
                 </SelectTrigger>
                 <SelectContent>
-                    {mockEvents.map(event => (
+                    {events.map(event => (
                     <SelectItem key={event.id} value={event.id}>
                         {event.name}
                     </SelectItem>

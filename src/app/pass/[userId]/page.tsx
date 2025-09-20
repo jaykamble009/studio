@@ -1,11 +1,51 @@
+'use client';
 import { QrPassView } from '@/components/admin/qr-pass-view';
-import { mockEvents, mockUsers } from '@/lib/data';
+import { getEvents, getUsers } from '@/lib/data';
+import { AppEvent, User } from '@/lib/definitions';
 import { notFound } from 'next/navigation';
+import { useEffect, useState } from 'react';
 
 export default function PublicUserPassPage({ params }: { params: { userId: string } }) {
-  const user = mockUsers.find((u) => u.id === params.userId);
+  const [user, setUser] = useState<User | null>(null);
+  const [event, setEvent] = useState<AppEvent | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchData() {
+      const users = await getUsers();
+      const foundUser = users.find((u) => u.id === params.userId);
+      
+      if (!foundUser) {
+        // We call notFound() directly if the user isn't in the database at all.
+        return notFound();
+      }
+      setUser(foundUser);
+      
+      const events = await getEvents();
+      const foundEvent = events.find((e) => e.id === foundUser.eventId);
+
+      // We might have a user but no event, handle that case.
+      if (foundUser && !foundEvent) {
+         setLoading(false); // Stop loading, but event will be null
+         return;
+      }
+      
+      setEvent(foundEvent || null);
+      setLoading(false);
+    }
+    fetchData();
+  }, [params.userId]);
+
+  if (loading) {
+    return (
+        <div className="flex flex-col min-h-screen items-center justify-center bg-muted p-4">
+             <p>Loading your pass...</p>
+        </div>
+    )
+  }
+
   if (!user) {
-    notFound();
+    return notFound();
   }
   
   if (user.status !== 'Approved') {
@@ -19,9 +59,15 @@ export default function PublicUserPassPage({ params }: { params: { userId: strin
     )
   }
 
-  const event = mockEvents.find((e) => e.id === user.eventId);
   if (!event) {
-    notFound();
+     return (
+        <div className="flex flex-col min-h-screen items-center justify-center bg-muted p-4">
+            <div className="w-full max-w-sm text-center p-4 mb-4 rounded-md border bg-card">
+                 <h1 className="text-lg font-bold text-destructive">Event Not Found</h1>
+                <p className="text-sm text-muted-foreground">The event associated with your pass could not be found. Please contact support.</p>
+            </div>
+        </div>
+    )
   }
 
   return (

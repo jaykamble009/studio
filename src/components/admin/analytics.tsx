@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from "react";
-import { mockUsers, mockEvents } from "@/lib/data";
+import { useEffect, useState } from "react";
+import { getUsers, getEvents } from "@/lib/data";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Users, UserCheck, UserX } from "lucide-react";
 import {
@@ -11,11 +11,24 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { AppEvent, User } from "@/lib/definitions";
 
 export function Analytics() {
-  const [selectedEventId, setSelectedEventId] = useState<string | undefined>(mockEvents[0]?.id);
+  const [events, setEvents] = useState<AppEvent[]>([]);
+  const [users, setUsers] = useState<User[]>([]);
+  const [selectedEventId, setSelectedEventId] = useState<string | undefined>();
+  
+  useEffect(() => {
+    getEvents().then(eventsData => {
+      setEvents(eventsData);
+      if (eventsData.length > 0 && !selectedEventId) {
+        setSelectedEventId(eventsData[0].id);
+      }
+    });
+    getUsers().then(setUsers);
+  }, [selectedEventId]);
 
-  const usersForEvent = selectedEventId ? mockUsers.filter(user => user.eventId === selectedEventId) : [];
+  const usersForEvent = selectedEventId ? users.filter(user => user.eventId === selectedEventId) : [];
   
   const totalUsers = usersForEvent.length;
   const totalEntries = usersForEvent.filter(user => user.entered).length;
@@ -29,7 +42,7 @@ export function Analytics() {
             <SelectValue placeholder="Select an event" />
           </SelectTrigger>
           <SelectContent>
-            {mockEvents.map(event => (
+            {events.map(event => (
               <SelectItem key={event.id} value={event.id}>
                 {event.name}
               </SelectItem>

@@ -1,14 +1,24 @@
+'use client';
 import { Analytics } from "@/components/admin/analytics";
 import { AddUserToEventDialog } from "@/components/admin/add-user-to-event-dialog";
 import { Button } from "@/components/ui/button";
 import { UserPlus, QrCode } from "lucide-react";
 import { UsersTable } from "@/components/admin/users-table";
-import { mockUsers } from "@/lib/data";
+import { getUsers } from "@/lib/data";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import Link from "next/link";
+import { User } from "@/lib/definitions";
+import { useEffect, useState } from "react";
 
 export default function AdminDashboardPage() {
-  const pendingUsers = mockUsers.filter(u => u.status === 'Pending').reverse();
+  const [pendingUsers, setPendingUsers] = useState<User[]>([]);
+
+  useEffect(() => {
+    getUsers().then(users => {
+      setPendingUsers(users.filter(u => u.status === 'Pending').reverse());
+    });
+  }, []);
+
 
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">

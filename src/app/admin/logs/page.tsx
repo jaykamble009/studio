@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { LogsTable } from "@/components/admin/logs-table";
-import { mockEvents, mockLogs } from "@/lib/data";
+import { getEvents, getLogs } from "@/lib/data";
 import {
   Select,
   SelectContent,
@@ -10,10 +10,29 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { AppEvent, EntryLog } from '@/lib/definitions';
 
 export default function LogsPage() {
-  const [selectedEventId, setSelectedEventId] = useState<string | undefined>(mockEvents[0]?.id);
-  const logs = selectedEventId ? mockLogs.filter(log => log.eventId === selectedEventId) : [];
+  const [events, setEvents] = useState<AppEvent[]>([]);
+  const [logs, setLogs] = useState<EntryLog[]>([]);
+  const [allLogs, setAllLogs] = useState<EntryLog[]>([]);
+  const [selectedEventId, setSelectedEventId] = useState<string | undefined>();
+  
+  useEffect(() => {
+    getEvents().then(eventsData => {
+      setEvents(eventsData);
+      if (eventsData.length > 0) {
+        setSelectedEventId(eventsData[0].id);
+      }
+    });
+    getLogs().then(setAllLogs);
+  }, []);
+
+  useEffect(() => {
+    const filteredLogs = selectedEventId ? allLogs.filter(log => log.eventId === selectedEventId) : [];
+    setLogs(filteredLogs);
+  }, [selectedEventId, allLogs]);
+
 
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
@@ -29,7 +48,7 @@ export default function LogsPage() {
             <SelectValue placeholder="Select an event" />
           </SelectTrigger>
           <SelectContent>
-            {mockEvents.map(event => (
+            {events.map(event => (
               <SelectItem key={event.id} value={event.id}>
                 {event.name}
               </SelectItem>

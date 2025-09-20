@@ -1,0 +1,41 @@
+[
+  {
+    "id": "usr-101",
+    "name": "Alice Johnson",
+    "uniqueId": "R101",
+    "location": "New York, NY",
+    "standard": "FY",
+    "status": "Approved",
+    "paymentStatus": "Paid",
+    "eventId": "evt-1",
+    "email": "alice@example.com",
+    "phoneNumber": "1112223333",
+    "whatsappNumber": "1112223333",
+    "entered": false
+  },
+  {
+    "id": "usr-102",
+    "name": "Bob Williams",
+    "uniqueId": "R102",
+    "location": "San Francisco, CA",
+    "standard": "SY",
+    "status": "Approved",
+    "paymentStatus": "Paid",
+    "eventId": "evt-1",
+    "phoneNumber": "4445556666",
+    "entered": true,
+    "entryTime": "2024-10-29T09:15:00Z"
+  },
+  {
+    "id": "usr-103",
+    "name": "Charlie Brown",
+    "uniqueId": "R103",
+    "location": "Austin, TX",
+    "standard": "TY",
+    "status": "Pending",
+    "paymentStatus": "Unpaid",
+    "eventId": "evt-1",
+    "email": "charlie@example.com",
+    "entered": false
+  }
+]

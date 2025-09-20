@@ -1,9 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { UsersTable } from "@/components/admin/users-table";
 import { Button } from "@/components/ui/button";
-import { mockEvents, mockUsers } from "@/lib/data";
+import { getEvents, getUsers } from "@/lib/data";
 import { PlusCircle, Upload, Trash2 } from "lucide-react";
 import {
   Select,
@@ -16,17 +16,37 @@ import { UploadCsvDialog } from "@/components/admin/upload-csv-dialog";
 import { AddUserDialog } from "@/components/admin/add-user-dialog";
 import { RemoveEventDialog } from "@/components/admin/remove-event-dialog";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import { AppEvent, User } from '@/lib/definitions';
 
 export default function UsersPage() {
-  const [selectedEventId, setSelectedEventId] = useState<string | undefined>(mockEvents.length > 0 ? mockEvents[0]?.id : undefined);
+  const [events, setEvents] = useState<AppEvent[]>([]);
+  const [users, setUsers] = useState<User[]>([]);
+  const [allUsers, setAllUsers] = useState<User[]>([]);
+  const [selectedEventId, setSelectedEventId] = useState<string | undefined>();
   
-  const selectedEvent = mockEvents.find(e => e.id === selectedEventId);
-  const users = selectedEventId ? mockUsers.filter(u => u.eventId === selectedEventId) : [];
+  useEffect(() => {
+    getEvents().then(eventsData => {
+      setEvents(eventsData);
+      if (eventsData.length > 0 && !selectedEventId) {
+        setSelectedEventId(eventsData[0].id);
+      }
+    });
+    getUsers().then(setAllUsers);
+  }, [selectedEventId]);
+
+  useEffect(() => {
+    const filteredUsers = selectedEventId ? allUsers.filter(u => u.eventId === selectedEventId) : [];
+    setUsers(filteredUsers);
+  }, [selectedEventId, allUsers]);
+
+  const selectedEvent = events.find(e => e.id === selectedEventId);
 
   const handleEventRemoved = () => {
-    // After an event is removed, find the first event in the updated list.
-    const nextEvent = mockEvents.length > 0 ? mockEvents[0].id : undefined;
-    setSelectedEventId(nextEvent);
+    getEvents().then(eventsData => {
+      setEvents(eventsData);
+      const nextEvent = eventsData.length > 0 ? eventsData[0].id : undefined;
+      setSelectedEventId(nextEvent);
+    });
   };
 
   return (
@@ -42,8 +62,8 @@ export default function UsersPage() {
               <SelectValue placeholder="Select an event" />
             </SelectTrigger>
             <SelectContent>
-               {mockEvents.length === 0 && <SelectItem value="no-events" disabled>No events found</SelectItem>}
-              {mockEvents.map(event => (
+               {events.length === 0 && <SelectItem value="no-events" disabled>No events found</SelectItem>}
+              {events.map(event => (
                 <SelectItem key={event.id} value={event.id}>
                   {event.name}
                 </SelectItem>
