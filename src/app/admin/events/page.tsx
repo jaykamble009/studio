@@ -20,22 +20,22 @@ export default function EventsPage() {
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
       <div className="flex items-center justify-between space-y-2">
         <div>
-            <h2 className="text-3xl font-bold tracking-tight font-headline">Deadline Management</h2>
-            <p className="text-muted-foreground">Create, view, and manage all your deadlines.</p>
+            <h2 className="text-3xl font-bold tracking-tight font-headline">Events</h2>
+            <p className="text-muted-foreground">Create, view, and manage all your events.</p>
         </div>
         <div className="flex items-center space-x-2">
           <CreateEventDialog>
             <Button>
-              <PlusCircle className="mr-2 h-4 w-4" /> Create Deadline
+              <PlusCircle className="mr-2 h-4 w-4" /> Create Event
             </Button>
           </CreateEventDialog>
         </div>
       </div>
       <Card>
         <CardHeader>
-          <CardTitle>All Deadlines</CardTitle>
+          <CardTitle>All Events</CardTitle>
           <CardDescription>
-             A list of all deadlines you've created.
+             A list of all events you've created.
           </CardDescription>
         </CardHeader>
         <CardContent>

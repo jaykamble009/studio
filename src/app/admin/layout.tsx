@@ -33,8 +33,8 @@ export default function AdminLayout({
       <Sidebar>
         <SidebarHeader>
           <div className="flex items-center gap-2">
-            <Clock className="w-8 h-8 text-primary" />
-            <h1 className="text-xl font-headline font-semibold">DeadlineApp</h1>
+            <Ticket className="w-8 h-8 text-primary" />
+            <h1 className="text-xl font-headline font-semibold">EventPass</h1>
           </div>
         </SidebarHeader>
         <SidebarContent>
@@ -51,7 +51,7 @@ export default function AdminLayout({
               <SidebarMenuButton asChild>
                 <Link href="/admin/events">
                   <Calendar />
-                  Deadlines
+                  Events
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -59,7 +59,15 @@ export default function AdminLayout({
               <SidebarMenuButton asChild>
                 <Link href="/admin/users">
                   <Users />
-                  Students
+                  Users
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+             <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <Link href="/admin/logs">
+                  <Clock />
+                  Entry Logs
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>

@@ -10,11 +10,10 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, Trash, Pencil } from 'lucide-react';
+import { MoreHorizontal, Trash } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuTrigger,
   DropdownMenuSeparator
 } from '@/components/ui/dropdown-menu';
@@ -28,7 +27,7 @@ export function EventsTable({ events }: { events: AppEvent[] }) {
   const handleEventRemoved = () => {
     // This function can be expanded if client-side state updates are needed post-removal.
     // For now, revalidation from the server action handles the refresh.
-    console.log("Deadline removed, UI should update via revalidation.");
+    console.log("Event removed, UI should update via revalidation.");
   };
 
   return (
@@ -36,7 +35,7 @@ export function EventsTable({ events }: { events: AppEvent[] }) {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Deadline Name</TableHead>
+            <TableHead>Event Name</TableHead>
             <TableHead>Date</TableHead>
             <TableHead>Status</TableHead>
             <TableHead className="text-right">Actions</TableHead>
@@ -46,7 +45,7 @@ export function EventsTable({ events }: { events: AppEvent[] }) {
            {events.length === 0 && (
             <TableRow>
               <TableCell colSpan={4} className="h-24 text-center">
-                No deadlines found.
+                No events found.
               </TableCell>
             </TableRow>
           )}
@@ -57,7 +56,7 @@ export function EventsTable({ events }: { events: AppEvent[] }) {
             return (
               <TableRow key={event.id}>
                 <TableCell className="font-medium">{event.name}</TableCell>
-                <TableCell>{format(eventDate, 'PPP')}</TableCell>
+                <TableCell>{format(eventDate, 'dd/MM/yy')}</TableCell>
                 <TableCell>
                   <span className={cn('px-2 py-1 text-xs font-semibold rounded-full', isEventInPast ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800')}>
                     {isEventInPast ? 'Past' : 'Upcoming'}
@@ -72,19 +71,7 @@ export function EventsTable({ events }: { events: AppEvent[] }) {
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                       <EditEventDialog event={event} disabled={isEventInPast}>
-                         <button
-                           className={cn(
-                             'relative flex w-full cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors hover:bg-accent',
-                             isEventInPast && 'cursor-not-allowed opacity-50 hover:bg-transparent'
-                           )}
-                           disabled={isEventInPast}
-                           onClick={(e) => { if (isEventInPast) e.preventDefault(); }}
-                         >
-                           <Pencil className="mr-2 h-4 w-4" />
-                           Edit
-                         </button>
-                       </EditEventDialog>
+                       <EditEventDialog event={event} disabled={isEventInPast} />
                       <DropdownMenuSeparator />
                       <RemoveEventDialog eventId={event.id} onEventRemoved={handleEventRemoved}>
                          <div className='relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm text-destructive outline-none transition-colors hover:bg-accent hover:text-destructive-foreground'>

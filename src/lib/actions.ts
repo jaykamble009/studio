@@ -164,11 +164,44 @@ export async function validateQrAction(qrDataString: string): Promise<{ status: 
   return { status: 'success', message: `User validated successfully.`, user: updatedUser, event };
 }
 
+// Helper function to parse custom date and time formats
+function parseCustomDateTime(dateStr: string, timeStr: string): Date | null {
+  try {
+    const [day, month, year] = dateStr.split('/').map(Number);
+    const [time, modifier] = timeStr.split(' ');
+    let [hours, minutes] = time.split('.').map(Number);
+
+    if (hours === 12) {
+      hours = modifier.toUpperCase() === 'AM' ? 0 : 12;
+    } else if (modifier.toUpperCase() === 'PM') {
+      hours += 12;
+    }
+    
+    // year < 100 is treated as 20xx
+    const fullYear = year < 100 ? 2000 + year : year;
+
+    const date = new Date(Date.UTC(fullYear, month - 1, day, hours, minutes));
+    if (isNaN(date.getTime())) {
+      return null;
+    }
+    return date;
+  } catch (e) {
+    return null;
+  }
+}
+
 const eventSchema = z.object({
-  name: z.string().min(1, 'Deadline name is required'),
+  name: z.string().min(1, 'Event name is required'),
   date: z.string().min(1, 'Date is required'),
   time: z.string().min(1, 'Time is required'),
+  venue: z.string().min(1, 'Venue is required'),
+  address: z.string().min(1, 'Address is required'),
+  contactInfo: z.string().min(1, 'Contact info is required'),
   description: z.string().optional(),
+  registrationStartDate: z.string().optional(),
+  registrationStartTime: z.string().optional(),
+  registrationEndDate: z.string().optional(),
+  registrationEndTime: z.string().optional(),
 });
 
 
@@ -178,22 +211,26 @@ export async function createEventAction(prevState: any, formData: FormData) {
   if (!validatedFields.success) {
     return {
       errors: validatedFields.error.flatten().fieldErrors,
-      message: 'Failed to create deadline. Please check the fields.',
+      message: 'Failed to create event. Please check the fields.',
     };
   }
 
-  const { name, date, time, description } = validatedFields.data;
+  const { name, date, time, venue, address, contactInfo, description, ...regFields } = validatedFields.data;
 
   const newEvent: AppEvent = {
     id: `evt-${Date.now()}`,
     name,
     date,
     time,
-    venue: '',
-    address: '',
-    contactInfo: '',
+    venue,
+    address,
+    contactInfo,
     description: description || '',
     secretKey: `secret-${Math.random().toString(36).substring(2, 10)}`,
+    registrationStartDate: regFields.registrationStartDate,
+    registrationStartTime: regFields.registrationStartTime,
+    registrationEndDate: regFields.registrationEndDate,
+    registrationEndTime: regFields.registrationEndTime,
   };
 
   await addEvent(newEvent);
@@ -203,7 +240,7 @@ export async function createEventAction(prevState: any, formData: FormData) {
   
   return {
     success: true,
-    message: 'Deadline created successfully!',
+    message: 'Event created successfully!',
     event: newEvent,
   };
 }
@@ -218,7 +255,7 @@ export async function updateEventAction(prevState: any, formData: FormData) {
   if (!validatedFields.success) {
     return {
       errors: validatedFields.error.flatten().fieldErrors,
-      message: 'Failed to update deadline. Please check the fields.',
+      message: 'Failed to update event. Please check the fields.',
     };
   }
   
@@ -232,13 +269,13 @@ export async function updateEventAction(prevState: any, formData: FormData) {
 
     return {
       success: true,
-      message: 'Deadline updated successfully!',
+      message: 'Event updated successfully!',
       event: updated,
     };
   } catch (error) {
      return {
       success: false,
-      message: 'Failed to update deadline.',
+      message: 'Failed to update event.',
     };
   }
 }
@@ -247,7 +284,7 @@ const addUserSchema = z.object({
   name: z.string().min(1, "Name is required"),
   standard: z.string().min(1, "Grade/Class is required"),
   location: z.string().optional(),
-  phoneNumber: z.string().length(10, "Contact number must be exactly 10 digits.").refine(val => /^\d{10}$/.test(val), "Invalid phone number format."),
+  phoneNumber: z.string().length(10, "Contact number must be exactly 10 digits.").refine(val => /^\\d{10}$/.test(val), "Invalid phone number format.").optional().or(z.literal('')),
   email: z.string().email("Invalid email address"),
   eventId: z.string(),
 });
@@ -259,21 +296,21 @@ export async function addUserAction(prevState: any, formData: FormData) {
   if (!validatedFields.success) {
     return {
       errors: validatedFields.error.flatten().fieldErrors,
-      message: 'Failed to add student. Please check the fields.',
+      message: 'Failed to add user. Please check the fields.',
     };
   }
 
   const { name, eventId, email, phoneNumber, ...otherData } = validatedFields.data;
   const users = await getUsers();
-  const existingUser = users.find(u => u.email === email || u.phoneNumber === phoneNumber);
+  const existingUser = users.find(u => u.email === email || (phoneNumber && u.phoneNumber === phoneNumber));
   if (existingUser) {
     return {
       success: false,
-      message: 'A student with this email or phone number already exists.',
+      message: 'A user with this email or phone number already exists.',
     };
   }
   
-  const finalUniqueId = `S1${Math.floor(100000 + Math.random() * 900000)}`;
+  const finalUniqueId = `U${Math.floor(100000 + Math.random() * 900000)}`;
 
   const newUser: User = {
     id: `usr-${Date.now()}`,
@@ -316,7 +353,7 @@ export async function addUsersFromCsvAction(prevState: any, formData: FormData) 
   const eventId = formData.get('eventId') as string;
 
   if (!csvDataString || !eventId) {
-    return { success: false, message: 'Missing CSV data or Deadline ID.' };
+    return { success: false, message: 'Missing CSV data or Event ID.' };
   }
 
   try {
@@ -326,7 +363,7 @@ export async function addUsersFromCsvAction(prevState: any, formData: FormData) 
     for (const u of usersToInsert) {
         const newUser: User = {
             id: `usr-${Date.now()}-${u.name.replace(/\s/g, '')}`,
-            uniqueId: u.uniqueId || `S1${Math.floor(100000 + Math.random() * 900000)}`,
+            uniqueId: u.uniqueId || `U${Math.floor(100000 + Math.random() * 900000)}`,
             name: u.name,
             email: u.email,
             phoneNumber: u.phoneNumber,
@@ -343,7 +380,7 @@ export async function addUsersFromCsvAction(prevState: any, formData: FormData) 
     revalidatePath('/admin/users');
     revalidatePath('/admin');
 
-    return { success: true, message: `Successfully added ${usersToInsert.length} students.`};
+    return { success: true, message: `Successfully added ${usersToInsert.length} users.`};
 
   } catch (error) {
     console.error('CSV processing error:', error);
@@ -364,7 +401,7 @@ export async function removeUserAction(prevState: any, formData: FormData) {
   if (!validatedFields.success) {
     return {
       success: false,
-      message: 'Invalid student ID.',
+      message: 'Invalid user ID.',
     };
   }
 
@@ -376,12 +413,12 @@ export async function removeUserAction(prevState: any, formData: FormData) {
     revalidatePath('/admin');
     return {
       success: true,
-      message: 'Student removed successfully.',
+      message: 'User removed successfully.',
     };
   } catch (error) {
     return {
       success: false,
-      message: 'Failed to remove student.',
+      message: 'Failed to remove user.',
     };
   }
 }
@@ -396,7 +433,7 @@ export async function removeEventAction(prevState: any, formData: FormData) {
   if (!validatedFields.success) {
     return {
       success: false,
-      message: 'Invalid deadline ID.',
+      message: 'Invalid event ID.',
     };
   }
 
@@ -411,19 +448,19 @@ export async function removeEventAction(prevState: any, formData: FormData) {
 
     return {
       success: true,
-      message: 'Deadline and all its students removed successfully.',
+      message: 'Event and all its users removed successfully.',
     };
   } catch (error) {
     return {
       success: false,
-      message: 'Failed to remove deadline.',
+      message: 'Failed to remove event.',
     };
   }
 }
 
 const registrationSchema = z.object({
   name: z.string().min(1, "Name is required"),
-  phoneNumber: z.string().length(10, "Contact number must be exactly 10 digits.").refine(val => /^\d{10}$/.test(val), "Invalid phone number format."),
+  phoneNumber: z.string().length(10, "Contact number must be exactly 10 digits.").refine(val => /^\\d{10}$/.test(val), "Invalid phone number format."),
   standard: z.string().min(1, "Grade/Class is required"),
   email: z.string().email("A valid email is required"),
 });
@@ -442,19 +479,40 @@ export async function registerUserAction(prevState: any, formData: FormData) {
   const { name, phoneNumber, standard, email } = validatedFields.data;
 
   let events = await getEvents();
+  // For public registration, we usually target the first/primary active event
+  // In a multi-event scenario, a selection mechanism would be needed on the form
   if (events.length === 0) {
-     return { success: false, message: "No deadlines are available for assignment." };
+     return { success: false, message: "No events are available for registration." };
   }
 
-  const activeEvent = events[0];
+  const activeEvent = events[0]; // Assuming the first event is the target for public registration
+
+  // Check if registration is open
+  const now = new Date();
+  let isRegistrationOpen = true;
+
+  if (activeEvent.registrationStartDate && activeEvent.registrationStartTime && activeEvent.registrationEndDate && activeEvent.registrationEndTime) {
+    const startDate = parseCustomDateTime(activeEvent.registrationStartDate, activeEvent.registrationStartTime);
+    const endDate = parseCustomDateTime(activeEvent.registrationEndDate, activeEvent.registrationEndTime);
+    
+    if (startDate && endDate) {
+      if (now < startDate || now > endDate) {
+        isRegistrationOpen = false;
+      }
+    }
+  }
+
+  if (!isRegistrationOpen) {
+    return { success: false, message: `Registration for this event is closed. Please contact the admin at ${activeEvent.contactInfo}.`, contactInfo: activeEvent.contactInfo };
+  }
 
   const users = await getUsers();
   const existingUser = users.find(u => u.email === email || u.phoneNumber === phoneNumber);
   if (existingUser) {
-    return { success: false, message: "A student with this email or phone number already exists." };
+    return { success: false, message: "A user with this email or phone number already exists." };
   }
 
-  const uniqueId = `S1${Math.floor(100000 + Math.random() * 900000)}`;
+  const uniqueId = `U${Math.floor(100000 + Math.random() * 900000)}`;
 
   const newUser: User = {
     id: `usr-${Date.now()}`,
@@ -477,7 +535,7 @@ export async function registerUserAction(prevState: any, formData: FormData) {
   return {
     success: true,
     uniqueId: uniqueId,
-    message: 'Assignment successful! Your student ID is displayed below.'
+    message: 'Registration successful! Your unique ID is displayed below.'
   };
 }
 
@@ -488,8 +546,8 @@ export async function updateUserStatusAction(userId: string, status: 'Approved' 
         revalidatePath('/admin/users');
         revalidatePath('/admin');
 
-        return { success: true, message: `Student status updated to ${status}.` };
+        return { success: true, message: `User status updated to ${status}.` };
     } catch (error) {
-        return { success: false, message: 'An error occurred while updating student status.' };
+        return { success: false, message: 'An error occurred while updating user status.' };
     }
 }

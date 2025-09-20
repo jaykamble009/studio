@@ -39,7 +39,7 @@ function SubmitButton() {
           Saving...
         </>
       ) : (
-        'Save Deadline'
+        'Save Event'
       )}
     </Button>
   );
@@ -75,14 +75,14 @@ export function CreateEventDialog({ children }: { children: React.ReactNode }) {
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Create New Deadline</DialogTitle>
+          <DialogTitle>Create New Event</DialogTitle>
           <DialogDescription>
-            Fill in the details for your new deadline. Click save when you're done.
+            Fill in the details for your new event. Click save when you're done.
           </DialogDescription>
         </DialogHeader>
         <form action={formAction} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="name">Deadline Name</Label>
+            <Label htmlFor="name">Event Name</Label>
             <Input id="name" name="name" required />
             {state?.errors?.name && <p className="text-xs text-destructive">{state.errors.name}</p>}
           </div>
@@ -121,9 +121,45 @@ export function CreateEventDialog({ children }: { children: React.ReactNode }) {
             </div>
           </div>
           <div className="space-y-2">
+            <Label htmlFor="venue">Venue</Label>
+            <Input id="venue" name="venue" required />
+            {state?.errors?.venue && <p className="text-xs text-destructive">{state.errors.venue}</p>}
+          </div>
+           <div className="space-y-2">
+            <Label htmlFor="address">Address</Label>
+            <Input id="address" name="address" required />
+            {state?.errors?.address && <p className="text-xs text-destructive">{state.errors.address}</p>}
+          </div>
+           <div className="space-y-2">
+            <Label htmlFor="contactInfo">Contact Info</Label>
+            <Input id="contactInfo" name="contactInfo" required />
+            {state?.errors?.contactInfo && <p className="text-xs text-destructive">{state.errors.contactInfo}</p>}
+          </div>
+          <div className="space-y-2">
             <Label htmlFor="description">Description</Label>
             <Textarea id="description" name="description" />
           </div>
+            <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                    <Label htmlFor="registrationStartDate">Reg. Start Date</Label>
+                    <Input id="registrationStartDate" name="registrationStartDate" type="text" placeholder="DD/MM/YY" />
+                </div>
+                 <div className="space-y-2">
+                    <Label htmlFor="registrationStartTime">Reg. Start Time</Label>
+                    <Input id="registrationStartTime" name="registrationStartTime" type="text" placeholder="HH.MM AM/PM" />
+                </div>
+            </div>
+             <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                    <Label htmlFor="registrationEndDate">Reg. End Date</Label>
+                    <Input id="registrationEndDate" name="registrationEndDate" type="text" placeholder="DD/MM/YY" />
+                </div>
+                 <div className="space-y-2">
+                    <Label htmlFor="registrationEndTime">Reg. End Time</Label>
+                    <Input id="registrationEndTime" name="registrationEndTime" type="text" placeholder="HH.MM AM/PM" />
+                </div>
+            </div>
+
           <DialogFooter>
             <DialogClose asChild>
               <Button type="button" variant="outline">Cancel</Button>

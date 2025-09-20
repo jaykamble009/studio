@@ -50,7 +50,7 @@ export function RemoveEventDialog({ eventId, children, onEventRemoved }: { event
         <AlertDialogHeader>
           <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
           <AlertDialogDescription>
-            This action cannot be undone. This will permanently remove the deadline and all students associated with it.
+            This action cannot be undone. This will permanently remove the event and all users associated with it.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -60,7 +60,7 @@ export function RemoveEventDialog({ eventId, children, onEventRemoved }: { event
             <AlertDialogAction asChild>
                 <Button type="submit" variant="destructive">
                     <Trash className="mr-2 h-4 w-4" />
-                    Yes, remove deadline
+                    Yes, remove event
                 </Button>
             </AlertDialogAction>
           </form>

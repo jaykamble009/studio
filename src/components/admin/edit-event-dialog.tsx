@@ -19,7 +19,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { updateEventAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Pencil } from 'lucide-react';
 import { Calendar } from "@/components/ui/calendar"
 import {
   Popover,
@@ -73,18 +73,30 @@ export function EditEventDialog({ event, children, disabled }: { event: AppEvent
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild disabled={disabled}>{children}</DialogTrigger>
+       <DialogTrigger asChild disabled={disabled}>
+        <button
+          className={cn(
+            'relative flex w-full cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors hover:bg-accent',
+            disabled && 'cursor-not-allowed opacity-50 hover:bg-transparent'
+          )}
+          disabled={disabled}
+          onClick={(e) => { if (disabled) e.preventDefault(); }}
+        >
+          <Pencil className="mr-2 h-4 w-4" />
+          Edit
+        </button>
+      </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Edit Deadline</DialogTitle>
+          <DialogTitle>Edit Event</DialogTitle>
           <DialogDescription>
-            Make changes to your deadline. Click save when you're done.
+            Make changes to your event. Click save when you're done.
           </DialogDescription>
         </DialogHeader>
         <form action={formAction} className="space-y-4">
           <input type="hidden" name="eventId" value={event.id} />
           <div className="space-y-2">
-            <Label htmlFor="name">Deadline Name</Label>
+            <Label htmlFor="name">Event Name</Label>
             <Input id="name" name="name" defaultValue={event.name} required />
             {state?.errors?.name && <p className="text-xs text-destructive">{state.errors.name}</p>}
           </div>
@@ -123,9 +135,44 @@ export function EditEventDialog({ event, children, disabled }: { event: AppEvent
             </div>
           </div>
           <div className="space-y-2">
+            <Label htmlFor="venue">Venue</Label>
+            <Input id="venue" name="venue" defaultValue={event.venue} required />
+            {state?.errors?.venue && <p className="text-xs text-destructive">{state.errors.venue}</p>}
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="address">Address</Label>
+            <Input id="address" name="address" defaultValue={event.address} required />
+            {state?.errors?.address && <p className="text-xs text-destructive">{state.errors.address}</p>}
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="contactInfo">Contact Info</Label>
+            <Input id="contactInfo" name="contactInfo" defaultValue={event.contactInfo} required />
+            {state?.errors?.contactInfo && <p className="text-xs text-destructive">{state.errors.contactInfo}</p>}
+          </div>
+          <div className="space-y-2">
             <Label htmlFor="description">Description</Label>
             <Textarea id="description" name="description" defaultValue={event.description} />
           </div>
+           <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                    <Label htmlFor="registrationStartDate">Reg. Start Date</Label>
+                    <Input id="registrationStartDate" name="registrationStartDate" type="text" placeholder="DD/MM/YY" defaultValue={event.registrationStartDate}/>
+                </div>
+                 <div className="space-y-2">
+                    <Label htmlFor="registrationStartTime">Reg. Start Time</Label>
+                    <Input id="registrationStartTime" name="registrationStartTime" type="text" placeholder="HH.MM AM/PM" defaultValue={event.registrationStartTime}/>
+                </div>
+            </div>
+             <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                    <Label htmlFor="registrationEndDate">Reg. End Date</Label>
+                    <Input id="registrationEndDate" name="registrationEndDate" type="text" placeholder="DD/MM/YY" defaultValue={event.registrationEndDate}/>
+                </div>
+                 <div className="space-y-2">
+                    <Label htmlFor="registrationEndTime">Reg. End Time</Label>
+                    <Input id="registrationEndTime" name="registrationEndTime" type="text" placeholder="HH.MM AM/PM" defaultValue={event.registrationEndTime}/>
+                </div>
+            </div>
           <DialogFooter>
             <DialogClose asChild>
               <Button type="button" variant="outline">Cancel</Button>

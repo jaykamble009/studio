@@ -38,7 +38,7 @@ function SubmitButton() {
           Adding...
         </>
       ) : (
-        'Add Student'
+        'Add User'
       )}
     </Button>
   );
@@ -83,18 +83,18 @@ export function AddUserToEventDialog({ children }: { children: React.ReactNode }
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Add New Student</DialogTitle>
+          <DialogTitle>Add New User</DialogTitle>
           <DialogDescription>
-            Fill in the student's details and select a deadline. An ID will be generated automatically.
+            Fill in the user's details and select an event. An ID will be generated automatically.
           </DialogDescription>
         </DialogHeader>
         <form action={formAction} className="space-y-4">
           {selectedEventId && <input type="hidden" name="eventId" value={selectedEventId} />}
           <div className="space-y-2">
-            <Label htmlFor="eventId-dialog">Deadline</Label>
+            <Label htmlFor="eventId-dialog">Event</Label>
              <Select name="eventId" value={selectedEventId} onValueChange={setSelectedEventId} required>
                 <SelectTrigger id="eventId-dialog">
-                    <SelectValue placeholder="Select a deadline" />
+                    <SelectValue placeholder="Select an event" />
                 </SelectTrigger>
                 <SelectContent>
                     {events.map(event => (

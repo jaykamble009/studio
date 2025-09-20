@@ -11,17 +11,20 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, Trash, ThumbsUp, ThumbsDown } from 'lucide-react';
+import { MoreHorizontal, Trash, ThumbsUp, ThumbsDown, Share2 } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-  DropdownMenuSeparator
+  DropdownMenuSeparator,
+  DropdownMenuLabel
 } from '@/components/ui/dropdown-menu';
 import { RemoveUserButton } from './remove-user-button';
 import { updateUserStatusAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
+import { SharePassDialog } from './share-pass-dialog';
+import Link from 'next/link';
 
 function StatusBadge({ status }: { status: User['status'] }) {
     const variant = {
@@ -72,7 +75,7 @@ export function UsersTable({ users }: { users: User[] }) {
         <TableHeader>
           <TableRow>
             <TableHead>Name</TableHead>
-            <TableHead>Student ID</TableHead>
+            <TableHead>Unique ID</TableHead>
             <TableHead>Contact</TableHead>
             <TableHead>Status</TableHead>
             <TableHead className="text-right">Actions</TableHead>
@@ -82,7 +85,7 @@ export function UsersTable({ users }: { users: User[] }) {
            {users.length === 0 && (
             <TableRow>
               <TableCell colSpan={5} className="h-24 text-center">
-                No students found.
+                No users found.
               </TableCell>
             </TableRow>
           )}
@@ -104,12 +107,24 @@ export function UsersTable({ users }: { users: User[] }) {
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
+                       <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                       {user.status === 'Approved' && (
+                         <DropdownMenuItem asChild>
+                           <Link href={`/admin/users/${user.id}/pass`}>View Pass</Link>
+                         </DropdownMenuItem>
+                       )}
                        {user.status === 'Pending' && (
                            <>
                              <StatusActionButton userId={user.id} status="Approved" />
                              <StatusActionButton userId={user.id} status="Rejected" />
                            </>
                        )}
+                        <SharePassDialog user={user}>
+                            <div className="relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors hover:bg-accent hover:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50">
+                                <Share2 className="mr-2 h-4 w-4" />
+                                Share
+                            </div>
+                        </SharePassDialog>
                       <DropdownMenuSeparator />
                       <RemoveUserButton userId={user.id}>
                          <div className='relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm text-destructive outline-none transition-colors hover:bg-accent hover:text-destructive-foreground'>

@@ -1,13 +1,12 @@
 export type AppEvent = {
   id: string;
-  name: string; // Now represents Deadline Name
-  date: string; // The deadline date
-  time: string; // The deadline time
-  description: string;
-  // Fields below are no longer relevant to the deadline app but kept to avoid breaking changes if not removed elsewhere
+  name: string;
+  date: string;
+  time: string;
   venue: string;
   address: string;
   contactInfo: string;
+  description: string;
   secretKey: string;
   registrationStartDate?: string;
   registrationStartTime?: string;
@@ -18,17 +17,17 @@ export type AppEvent = {
 export type User = {
   id: string;
   name:string;
-  uniqueId: string; // Student ID
-  standard: string; // Grade / Class
+  uniqueId: string;
+  standard: string;
   location: string;
-  status: 'Pending' | 'Approved' | 'Rejected'; // Submission status
-  paymentStatus: 'Paid' | 'Unpaid'; // Not relevant, but kept
-  eventId: string; // Corresponds to Deadline ID
+  status: 'Pending' | 'Approved' | 'Rejected';
+  paymentStatus: 'Paid' | 'Unpaid';
+  eventId: string;
   email?: string;
   phoneNumber?: string;
   whatsappNumber?: string;
-  entered: boolean; // Can be used for 'Submitted' flag
-  entryTime?: string; // Submission timestamp
+  entered: boolean;
+  entryTime?: string;
   exitTime?: string;
 };
 

@@ -29,7 +29,7 @@ function SubmitButton() {
           Adding...
         </>
       ) : (
-        'Add Student'
+        'Add User'
       )}
     </Button>
   );
@@ -63,9 +63,9 @@ export function AddUserDialog({ children, eventId, defaultLocation }: { children
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Add New Student</DialogTitle>
+          <DialogTitle>Add New User</DialogTitle>
           <DialogDescription>
-            Fill in the student's details. An ID will be generated automatically.
+            Fill in the user's details. An ID will be generated automatically.
           </DialogDescription>
         </DialogHeader>
         <form action={formAction} className="space-y-4">

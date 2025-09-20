@@ -53,16 +53,16 @@ export default function UsersPage() {
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div>
-          <h2 className="text-3xl font-bold tracking-tight font-headline">Students</h2>
-          <p className="text-muted-foreground">Manage students for your deadlines.</p>
+          <h2 className="text-3xl font-bold tracking-tight font-headline">Users</h2>
+          <p className="text-muted-foreground">Manage users for your events.</p>
         </div>
         <div className="flex items-center space-x-2">
            <Select value={selectedEventId} onValueChange={setSelectedEventId}>
             <SelectTrigger className="w-[280px]">
-              <SelectValue placeholder="Select a deadline" />
+              <SelectValue placeholder="Select an event" />
             </SelectTrigger>
             <SelectContent>
-               {events.length === 0 && <SelectItem value="no-events" disabled>No deadlines found</SelectItem>}
+               {events.length === 0 && <SelectItem value="no-events" disabled>No events found</SelectItem>}
               {events.map(event => (
                 <SelectItem key={event.id} value={event.id}>
                   {event.name}
@@ -86,7 +86,7 @@ export default function UsersPage() {
             <div>
               <CardTitle>{selectedEvent.name}</CardTitle>
               <CardDescription>
-                {users.length} student(s) assigned to this deadline.
+                {users.length} user(s) assigned to this event.
               </CardDescription>
             </div>
             <div className="flex items-center space-x-2">
@@ -97,7 +97,7 @@ export default function UsersPage() {
               </UploadCsvDialog>
               <AddUserDialog eventId={selectedEvent.id} defaultLocation={selectedEvent.venue}>
                 <Button>
-                  <PlusCircle className="mr-2 h-4 w-4" /> Add Student
+                  <PlusCircle className="mr-2 h-4 w-4" /> Add User
                 </Button>
               </AddUserDialog>
             </div>
@@ -108,8 +108,8 @@ export default function UsersPage() {
         </Card>
       ) : (
          <div className="flex flex-col items-center justify-center h-48 border border-dashed rounded-lg text-center p-4">
-            <p className="text-muted-foreground font-semibold">No deadline selected or available.</p>
-            <p className="text-muted-foreground text-sm">Please create a deadline from the Deadlines page to begin managing students.</p>
+            <p className="text-muted-foreground font-semibold">No event selected or available.</p>
+            <p className="text-muted-foreground text-sm">Please create an event from the Events page to begin managing users.</p>
          </div>
       )}
 
