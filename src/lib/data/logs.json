@@ -12,5 +12,12 @@
     "uniqueId": "R1984966",
     "entryTime": "2025-09-20T07:38:44.011Z",
     "eventId": "evt-1"
+  },
+  {
+    "id": "log-1758354737795",
+    "userName": "aniket",
+    "uniqueId": "R1504889",
+    "entryTime": "2025-09-20T07:52:17.792Z",
+    "eventId": "evt-1"
   }
 ]

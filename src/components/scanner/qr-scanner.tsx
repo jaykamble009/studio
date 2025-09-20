@@ -12,10 +12,11 @@ import {
   AlertDialogDescription,
   AlertDialogFooter,
 } from '@/components/ui/alert-dialog';
-import { CheckCircle, XCircle, Loader2, AlertTriangle } from 'lucide-react';
+import { CheckCircle, XCircle, Loader2, AlertTriangle, MapPin } from 'lucide-react';
 import type { User, AppEvent } from '@/lib/definitions';
 import { Button } from '../ui/button';
 import { Alert, AlertTitle } from '../ui/alert';
+import { Separator } from '../ui/separator';
 
 type ScanResult = {
   status: 'success' | 'invalid' | 'idle' | 'scanning' | 'error';
@@ -119,6 +120,8 @@ export function QrScanner() {
     }
   };
 
+  const googleMapsUrl = result.event ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${result.event.venue}, ${result.event.address}`)}` : '';
+
   return (
     <Card className="w-full max-w-lg">
       <CardHeader>
@@ -150,15 +153,26 @@ export function QrScanner() {
               <AlertDialogDescription>{result.message}</AlertDialogDescription>
             </AlertDialogHeader>
             {result.status === 'success' && result.user && result.event && (
-              <Card className="w-full">
+              <Card className="w-full text-left">
                 <CardHeader>
                     <CardTitle>{result.user.name}</CardTitle>
                     <CardDescription>Unique ID: {result.user.uniqueId}</CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-2 text-sm text-left">
-                    <p><strong>Phone:</strong> {result.user.phoneNumber || 'N/A'}</p>
-                    <p><strong>Standard:</strong> {result.user.standard || 'N/A'}</p>
-                    <p><strong>Email:</strong> {result.user.email || 'N/A'}</p>
+                <CardContent className="space-y-3 text-sm">
+                    <div>
+                        <p><strong>Phone:</strong> {result.user.phoneNumber || 'N/A'}</p>
+                        <p><strong>Email:</strong> {result.user.email || 'N/A'}</p>
+                        <p><strong>Standard:</strong> {result.user.standard || 'N/A'}</p>
+                    </div>
+                    <Separator />
+                     <div>
+                        <h4 className="font-semibold mb-1">Event Details</h4>
+                        <p><strong>Event:</strong> {result.event.name}</p>
+                        {result.user.entryTime && <p><strong>Check-in Time:</strong> {new Date(result.user.entryTime).toLocaleTimeString()}</p>}
+                        <a href={googleMapsUrl} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline inline-flex items-center gap-1">
+                            <MapPin className='h-4 w-4' /> {result.event.venue}
+                        </a>
+                     </div>
                 </CardContent>
               </Card>
             )}
