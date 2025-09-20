@@ -1,11 +1,11 @@
 'use client';
 
 import { useRef } from 'react';
-import type { AppEvent, User } from '@/lib/definitions';
+import type { AppEvent, User, Admin } from '@/lib/definitions';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import QRCode from 'qrcode.react';
-import { Download, MapPin } from 'lucide-react';
+import { Download, MapPin, User as UserIcon } from 'lucide-react';
 import * as htmlToImage from 'html-to-image';
 import { InstagramLogo } from '../icons/instagram-logo';
 import { cn } from '@/lib/utils';
@@ -19,7 +19,7 @@ const formatTime = (dateString: string, timeString: string) => {
     return format(date, 'h.mm a');
 }
 
-export function QrPassView({ user, event }: { user: User; event: AppEvent }) {
+export function QrPassView({ user, event, eventAdmin }: { user: User; event: AppEvent, eventAdmin: Admin | null }) {
   const passRef = useRef<HTMLDivElement>(null);
 
   const qrData = `/pass/${user.id}`;
@@ -55,7 +55,14 @@ export function QrPassView({ user, event }: { user: User; event: AppEvent }) {
             <div className="text-center">
                 <p className="text-lg font-semibold">{event.name}</p>
                 <p className="text-muted-foreground">Unique ID: {user.uniqueId}</p>
-                 <a href={`tel:${event.contactInfo}`} className="text-sm text-primary hover:underline">Contact: {event.contactInfo}</a>
+                 {eventAdmin ? (
+                    <div className="text-sm text-primary flex items-center justify-center gap-1">
+                      <UserIcon className="h-4 w-4" />
+                      <span>{eventAdmin.name}</span>
+                    </div>
+                 ) : (
+                    <a href={`tel:${event.contactInfo}`} className="text-sm text-primary hover:underline">Contact: {event.contactInfo}</a>
+                 )}
             </div>
               <div
                 className={cn(

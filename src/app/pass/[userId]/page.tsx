@@ -1,13 +1,14 @@
 'use client';
 import { QrPassView } from '@/components/admin/qr-pass-view';
-import { getEvents, getUsers } from '@/lib/data';
-import { AppEvent, User } from '@/lib/definitions';
+import { getEvents, getUsers, getAdmins } from '@/lib/data';
+import { AppEvent, User, Admin } from '@/lib/definitions';
 import { notFound } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 export default function PublicUserPassPage({ params }: { params: { userId: string } }) {
   const [user, setUser] = useState<User | null>(null);
   const [event, setEvent] = useState<AppEvent | null>(null);
+  const [eventAdmin, setEventAdmin] = useState<Admin | null>(null);
   const [loading, setLoading] = useState(true);
   
   useEffect(() => {
@@ -17,7 +18,6 @@ export default function PublicUserPassPage({ params }: { params: { userId: strin
       const foundUser = users.find((u) => u.id === userId);
       
       if (!foundUser) {
-        // We call notFound() directly if the user isn't in the database at all.
         return notFound();
       }
       setUser(foundUser);
@@ -25,13 +25,19 @@ export default function PublicUserPassPage({ params }: { params: { userId: strin
       const events = await getEvents();
       const foundEvent = events.find((e) => e.id === foundUser.eventId);
 
-      // We might have a user but no event, handle that case.
       if (foundUser && !foundEvent) {
-         setLoading(false); // Stop loading, but event will be null
+         setLoading(false);
          return;
       }
       
       setEvent(foundEvent || null);
+
+      if (foundEvent?.adminId) {
+        const admins = await getAdmins();
+        const admin = admins.find(a => a.id === foundEvent.adminId);
+        setEventAdmin(admin || null);
+      }
+
       setLoading(false);
     }
     fetchData();
@@ -76,7 +82,7 @@ export default function PublicUserPassPage({ params }: { params: { userId: strin
        <header className="w-full max-w-sm text-center p-4 mb-4 rounded-md border bg-card">
         <h1 className="text-lg font-bold text-primary">Your Event Pass</h1>
       </header>
-      <QrPassView user={user} event={event} />
+      <QrPassView user={user} event={event} eventAdmin={eventAdmin} />
     </div>
   );
 }

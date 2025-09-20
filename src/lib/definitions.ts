@@ -52,4 +52,5 @@ export type Admin = {
   name: string;
   password?: string; // Should be hashed in a real app
   role: 'SuperAdmin' | 'EventAdmin';
+  phoneNumber?: string;
 };

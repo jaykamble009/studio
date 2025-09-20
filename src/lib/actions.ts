@@ -200,13 +200,12 @@ const eventSchema = z.object({
   time: z.string().min(1, 'Time is required'),
   venue: z.string().min(1, 'Venue is required'),
   address: z.string().min(1, 'Address is required'),
-  contactInfo: z.string().min(1, 'Contact info is required'),
   description: z.string().optional(),
   registrationStartDate: z.string().optional(),
   registrationStartTime: z.string().optional(),
   registrationEndDate: z.string().optional(),
   registrationEndTime: z.string().optional(),
-  adminId: z.string(),
+  adminId: z.string().min(1, 'Event Admin must be assigned'),
 });
 
 
@@ -220,7 +219,16 @@ export async function createEventAction(prevState: any, formData: FormData) {
     };
   }
 
-  const { name, date, time, venue, address, contactInfo, description, adminId, ...regFields } = validatedFields.data;
+  const { name, date, time, venue, address, description, adminId, ...regFields } = validatedFields.data;
+  const admins = await getAdmins();
+  const eventAdmin = admins.find(a => a.id === adminId);
+  if (!eventAdmin) {
+     return {
+        errors: { adminId: ['Selected admin not found.'] },
+        message: 'Failed to create event. Invalid admin selected.',
+      };
+  }
+
 
   const newEvent: AppEvent = {
     id: `evt-${Date.now()}`,
@@ -229,7 +237,7 @@ export async function createEventAction(prevState: any, formData: FormData) {
     time,
     venue,
     address,
-    contactInfo,
+    contactInfo: eventAdmin.phoneNumber || '',
     description: description || '',
     secretKey: `secret-${Math.random().toString(36).substring(2, 10)}`,
     registrationStartDate: regFields.registrationStartDate,
@@ -251,7 +259,7 @@ export async function createEventAction(prevState: any, formData: FormData) {
   };
 }
 
-const updateEventSchema = eventSchema.extend({
+const updateEventSchema = eventSchema.omit({ adminId: true }).extend({ // adminId cannot be changed on update
   eventId: z.string(),
 });
 

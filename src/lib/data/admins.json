@@ -2,14 +2,23 @@
 [
   {
     "id": "superadmin",
-    "name": "Super Admin",
+    "name": "Jay Kamble",
     "password": "superpassword",
-    "role": "SuperAdmin"
+    "role": "SuperAdmin",
+    "phoneNumber": "9876543210"
   },
   {
     "id": "admin",
-    "name": "Admin",
+    "name": "Event Admin 1",
     "password": "password",
-    "role": "EventAdmin"
+    "role": "EventAdmin",
+    "phoneNumber": "1234567890"
+  },
+  {
+    "id": "admin2",
+    "name": "Event Admin 2",
+    "password": "password2",
+    "role": "EventAdmin",
+    "phoneNumber": "0987654321"
   }
 ]

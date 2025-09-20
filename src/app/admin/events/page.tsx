@@ -12,13 +12,15 @@ import { useEffect, useState } from "react";
 export default function EventsPage() {
   const [events, setEvents] = useState<AppEvent[]>([]);
   const [currentAdmin, setCurrentAdmin] = useState<Admin | null>(null);
+  const [admins, setAdmins] = useState<Admin[]>([]);
 
   useEffect(() => {
     const adminId = localStorage.getItem('adminId');
     if (adminId) {
-      getAdmins().then(admins => {
-        const admin = admins.find(a => a.id === adminId);
+      getAdmins().then(allAdmins => {
+        const admin = allAdmins.find(a => a.id === adminId);
         setCurrentAdmin(admin || null);
+        setAdmins(allAdmins);
       });
     }
     
@@ -43,7 +45,7 @@ export default function EventsPage() {
         </div>
         <div className="flex items-center space-x-2">
           {currentAdmin && (
-            <CreateEventDialog adminId={currentAdmin.id}>
+            <CreateEventDialog currentAdmin={currentAdmin} allAdmins={admins}>
               <Button>
                 <PlusCircle className="mr-2 h-4 w-4" /> Create Event
               </Button>

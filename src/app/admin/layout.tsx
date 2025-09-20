@@ -28,6 +28,7 @@ import { useEffect, useState } from 'react';
 import { Admin } from '@/lib/definitions';
 import { getAdmins } from '@/lib/data';
 import { useRouter } from 'next/navigation';
+import { Badge } from '@/components/ui/badge';
 
 export default function AdminLayout({
   children,
@@ -105,7 +106,10 @@ export default function AdminLayout({
               <Avatar className="h-8 w-8">
                 <AvatarFallback>{admin?.name.charAt(0)}</AvatarFallback>
               </Avatar>
-              <span className="text-sm font-medium">{admin?.name}</span>
+              <div className="flex flex-col">
+                <span className="text-sm font-medium">{admin?.name}</span>
+                {admin && <Badge variant={admin.role === 'SuperAdmin' ? 'destructive' : 'secondary'} className="w-fit">{admin.role}</Badge>}
+              </div>
             </div>
             <div className="flex items-center gap-1">
               <ThemeToggle />

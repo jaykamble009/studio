@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useActionState } from 'react';
 import { useFormStatus } from 'react-dom';
-import type { AppEvent } from '@/lib/definitions';
+import type { AppEvent, Admin } from '@/lib/definitions';
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -51,7 +51,7 @@ export function EditEventDialog({ event, children, disabled }: { event: AppEvent
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
   const [state, formAction] = useActionState(updateEventAction, null);
-  const [date, setDate] = useState<Date | undefined>(parseISO(event.date));
+  const [date, setDate] = useState<Date | undefined>(event.date ? parseISO(event.date) : undefined);
 
   useEffect(() => {
     if (state?.message) {
@@ -70,6 +70,9 @@ export function EditEventDialog({ event, children, disabled }: { event: AppEvent
         }
     }
   }, [state, toast]);
+  
+  // In a real app, you'd get the current user's role
+  const isAdmin = true;
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -143,11 +146,6 @@ export function EditEventDialog({ event, children, disabled }: { event: AppEvent
             <Label htmlFor="address">Address</Label>
             <Input id="address" name="address" defaultValue={event.address} required />
             {state?.errors?.address && <p className="text-xs text-destructive">{state.errors.address}</p>}
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="contactInfo">Contact Info</Label>
-            <Input id="contactInfo" name="contactInfo" defaultValue={event.contactInfo} required />
-            {state?.errors?.contactInfo && <p className="text-xs text-destructive">{state.errors.contactInfo}</p>}
           </div>
           <div className="space-y-2">
             <Label htmlFor="description">Description</Label>

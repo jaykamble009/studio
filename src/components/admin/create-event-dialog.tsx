@@ -28,6 +28,14 @@ import {
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { Calendar as CalendarIcon } from 'lucide-react';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import type { Admin } from '@/lib/definitions';
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -45,7 +53,7 @@ function SubmitButton() {
   );
 }
 
-export function CreateEventDialog({ children, adminId }: { children: React.ReactNode, adminId: string }) {
+export function CreateEventDialog({ children, currentAdmin, allAdmins }: { children: React.ReactNode, currentAdmin: Admin, allAdmins: Admin[] }) {
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
   const [state, formAction] = useActionState(createEventAction, null);
@@ -69,6 +77,8 @@ export function CreateEventDialog({ children, adminId }: { children: React.React
         }
     }
   }, [state, toast]);
+  
+  const eventAdmins = allAdmins.filter(admin => admin.role === 'EventAdmin');
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -81,7 +91,28 @@ export function CreateEventDialog({ children, adminId }: { children: React.React
           </DialogDescription>
         </DialogHeader>
         <form action={formAction} className="space-y-4">
-          <input type="hidden" name="adminId" value={adminId} />
+          <input type="hidden" name="creatorId" value={currentAdmin.id} />
+          {currentAdmin.role === 'SuperAdmin' ? (
+              <div className="space-y-2">
+                <Label htmlFor="adminId">Assign to Event Admin</Label>
+                <Select name="adminId" required>
+                    <SelectTrigger>
+                        <SelectValue placeholder="Select an Event Admin" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {eventAdmins.map(admin => (
+                            <SelectItem key={admin.id} value={admin.id}>
+                                {admin.name}
+                            </SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+                {state?.errors?.adminId && <p className="text-xs text-destructive">{state.errors.adminId}</p>}
+              </div>
+          ) : (
+             <input type="hidden" name="adminId" value={currentAdmin.id} />
+          )}
+
           <div className="space-y-2">
             <Label htmlFor="name">Event Name</Label>
             <Input id="name" name="name" required />
@@ -130,11 +161,6 @@ export function CreateEventDialog({ children, adminId }: { children: React.React
             <Label htmlFor="address">Address</Label>
             <Input id="address" name="address" required />
             {state?.errors?.address && <p className="text-xs text-destructive">{state.errors.address}</p>}
-          </div>
-           <div className="space-y-2">
-            <Label htmlFor="contactInfo">Contact Info</Label>
-            <Input id="contactInfo" name="contactInfo" required />
-            {state?.errors?.contactInfo && <p className="text-xs text-destructive">{state.errors.contactInfo}</p>}
           </div>
           <div className="space-y-2">
             <Label htmlFor="description">Description</Label>
