@@ -1,3 +1,5 @@
+'use client';
+
 import type { AppEvent } from '@/lib/definitions';
 import {
   Table,
@@ -18,8 +20,19 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { RemoveEventDialog } from './remove-event-dialog';
 import { EditEventDialog } from './edit-event-dialog';
+import { revalidatePath } from 'next/cache';
 
 export function EventsTable({ events }: { events: AppEvent[] }) {
+
+  const handleEventRemoved = () => {
+    // In a real app, you would likely re-fetch data or use a more robust state management.
+    // For this mock data setup, we can't directly revalidate from the client,
+    // but the action itself handles revalidation which should trigger a data refresh.
+    // This function can be used for client-side state updates if needed.
+    console.log("Event removed, UI should update.");
+  };
+
+
   return (
     <div className="rounded-md border">
       <Table>
@@ -61,7 +74,7 @@ export function EventsTable({ events }: { events: AppEvent[] }) {
                          </div>
                        </EditEventDialog>
                       <DropdownMenuSeparator />
-                      <RemoveEventDialog eventId={event.id} onEventRemoved={() => {}}>
+                      <RemoveEventDialog eventId={event.id} onEventRemoved={handleEventRemoved}>
                          <div className='relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm text-destructive outline-none transition-colors hover:bg-accent hover:text-destructive-foreground'>
                            <Trash className="mr-2 h-4 w-4" />
                            Remove

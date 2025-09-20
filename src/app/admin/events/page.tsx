@@ -1,3 +1,5 @@
+'use client';
+
 import { EventsTable } from "@/components/admin/events-table";
 import { CreateEventDialog } from "@/components/admin/create-event-dialog";
 import { Button } from "@/components/ui/button";
