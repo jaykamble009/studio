@@ -1,3 +1,4 @@
+
 [
   {
     "id": "evt-1",
@@ -12,6 +13,7 @@
     "registrationStartDate": "20/09/25",
     "registrationEndDate": "20/09/25",
     "registrationStartTime": "11/05/AM",
-    "registrationEndTime": "05.30PM"
+    "registrationEndTime": "05.30PM",
+    "adminId": "admin"
   }
 ]

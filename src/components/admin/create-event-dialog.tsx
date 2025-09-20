@@ -45,7 +45,7 @@ function SubmitButton() {
   );
 }
 
-export function CreateEventDialog({ children }: { children: React.ReactNode }) {
+export function CreateEventDialog({ children, adminId }: { children: React.ReactNode, adminId: string }) {
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
   const [state, formAction] = useActionState(createEventAction, null);
@@ -81,6 +81,7 @@ export function CreateEventDialog({ children }: { children: React.ReactNode }) {
           </DialogDescription>
         </DialogHeader>
         <form action={formAction} className="space-y-4">
+          <input type="hidden" name="adminId" value={adminId} />
           <div className="space-y-2">
             <Label htmlFor="name">Event Name</Label>
             <Input id="name" name="name" required />

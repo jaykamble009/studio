@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { UsersTable } from "@/components/admin/users-table";
 import { Button } from "@/components/ui/button";
-import { getEvents, getUsers } from "@/lib/data";
+import { getEvents, getUsers, getAdmins } from "@/lib/data";
 import { PlusCircle, Upload, Trash2 } from "lucide-react";
 import {
   Select,
@@ -16,23 +16,41 @@ import { UploadCsvDialog } from "@/components/admin/upload-csv-dialog";
 import { AddUserDialog } from "@/components/admin/add-user-dialog";
 import { RemoveEventDialog } from "@/components/admin/remove-event-dialog";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
-import { AppEvent, User } from '@/lib/definitions';
+import { AppEvent, User, Admin } from '@/lib/definitions';
 
 export default function UsersPage() {
   const [events, setEvents] = useState<AppEvent[]>([]);
   const [users, setUsers] = useState<User[]>([]);
   const [allUsers, setAllUsers] = useState<User[]>([]);
   const [selectedEventId, setSelectedEventId] = useState<string | undefined>();
+  const [currentAdmin, setCurrentAdmin] = useState<Admin | null>(null);
   
   useEffect(() => {
+    const adminId = localStorage.getItem('adminId');
+    if(adminId) {
+      getAdmins().then(admins => {
+        const admin = admins.find(a => a.id === adminId);
+        setCurrentAdmin(admin || null);
+      });
+    }
+  }, []);
+
+  useEffect(() => {
     getEvents().then(eventsData => {
-      setEvents(eventsData);
-      if (eventsData.length > 0 && !selectedEventId) {
-        setSelectedEventId(eventsData[0].id);
+      if(currentAdmin) {
+        if(currentAdmin.role === 'SuperAdmin') {
+          setEvents(eventsData);
+        } else {
+          const adminEvents = eventsData.filter(e => e.adminId === currentAdmin.id);
+          setEvents(adminEvents);
+          if (adminEvents.length > 0 && !selectedEventId) {
+            setSelectedEventId(adminEvents[0].id);
+          }
+        }
       }
     });
     getUsers().then(setAllUsers);
-  }, [selectedEventId]);
+  }, [currentAdmin, selectedEventId]);
 
   useEffect(() => {
     const filteredUsers = selectedEventId ? allUsers.filter(u => u.eventId === selectedEventId) : [];

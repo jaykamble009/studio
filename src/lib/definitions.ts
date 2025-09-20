@@ -12,6 +12,7 @@ export type AppEvent = {
   registrationStartTime?: string;
   registrationEndDate?: string;
   registrationEndTime?: string;
+  adminId: string;
 };
 
 export type User = {
@@ -44,4 +45,11 @@ export type QrData = {
   userId: string;
   eventId?: string;
   secretKey?: string;
+};
+
+export type Admin = {
+  id: string;
+  name: string;
+  password?: string; // Should be hashed in a real app
+  role: 'SuperAdmin' | 'EventAdmin';
 };

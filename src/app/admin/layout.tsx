@@ -1,3 +1,5 @@
+'use client';
+
 import {
   SidebarProvider,
   Sidebar,
@@ -22,12 +24,36 @@ import {
   Clock,
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { useEffect, useState } from 'react';
+import { Admin } from '@/lib/definitions';
+import { getAdmins } from '@/lib/data';
+import { useRouter } from 'next/navigation';
 
 export default function AdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const [admin, setAdmin] = useState<Admin | null>(null);
+  const router = useRouter();
+  
+  useEffect(() => {
+    const adminId = localStorage.getItem('adminId');
+    if (adminId) {
+      getAdmins().then(admins => {
+        const currentAdmin = admins.find(a => a.id === adminId);
+        setAdmin(currentAdmin || null);
+      });
+    } else {
+        router.push('/login');
+    }
+  }, [router]);
+
+  const handleLogout = () => {
+    localStorage.removeItem('adminId');
+    router.push('/login');
+  };
+
   return (
     <SidebarProvider>
       <Sidebar>
@@ -77,16 +103,14 @@ export default function AdminLayout({
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Avatar className="h-8 w-8">
-                <AvatarFallback>A</AvatarFallback>
+                <AvatarFallback>{admin?.name.charAt(0)}</AvatarFallback>
               </Avatar>
-              <span className="text-sm font-medium">Admin</span>
+              <span className="text-sm font-medium">{admin?.name}</span>
             </div>
             <div className="flex items-center gap-1">
               <ThemeToggle />
-               <Button variant="ghost" size="icon" className="h-8 w-8" asChild>
-                 <Link href="/">
+               <Button variant="ghost" size="icon" className="h-8 w-8" onClick={handleLogout}>
                     <LogOut />
-                 </Link>
               </Button>
             </div>
           </div>

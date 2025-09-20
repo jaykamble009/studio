@@ -4,16 +4,34 @@ import { EventsTable } from "@/components/admin/events-table";
 import { CreateEventDialog } from "@/components/admin/create-event-dialog";
 import { Button } from "@/components/ui/button";
 import { PlusCircle } from "lucide-react";
-import { getEvents } from "@/lib/data";
+import { getEvents, getAdmins } from "@/lib/data";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { AppEvent } from "@/lib/definitions";
+import { AppEvent, Admin } from "@/lib/definitions";
 import { useEffect, useState } from "react";
 
 export default function EventsPage() {
   const [events, setEvents] = useState<AppEvent[]>([]);
+  const [currentAdmin, setCurrentAdmin] = useState<Admin | null>(null);
+
   useEffect(() => {
-    getEvents().then(setEvents);
-  }, []);
+    const adminId = localStorage.getItem('adminId');
+    if (adminId) {
+      getAdmins().then(admins => {
+        const admin = admins.find(a => a.id === adminId);
+        setCurrentAdmin(admin || null);
+      });
+    }
+    
+    getEvents().then(allEvents => {
+       if (currentAdmin) {
+        if (currentAdmin.role === 'SuperAdmin') {
+          setEvents(allEvents);
+        } else {
+          setEvents(allEvents.filter(event => event.adminId === currentAdmin.id));
+        }
+      }
+    });
+  }, [currentAdmin]);
 
 
   return (
@@ -24,11 +42,13 @@ export default function EventsPage() {
             <p className="text-muted-foreground">Create, view, and manage all your events.</p>
         </div>
         <div className="flex items-center space-x-2">
-          <CreateEventDialog>
-            <Button>
-              <PlusCircle className="mr-2 h-4 w-4" /> Create Event
-            </Button>
-          </CreateEventDialog>
+          {currentAdmin && (
+            <CreateEventDialog adminId={currentAdmin.id}>
+              <Button>
+                <PlusCircle className="mr-2 h-4 w-4" /> Create Event
+              </Button>
+            </CreateEventDialog>
+          )}
         </div>
       </div>
       <Card>

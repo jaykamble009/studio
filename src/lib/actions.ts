@@ -13,8 +13,9 @@ import {
   addUser, 
   addEvent, 
   addLog,
+  getAdmins,
 } from './data';
-import type { User, AppEvent, EntryLog } from './definitions';
+import type { User, AppEvent, EntryLog, Admin } from './definitions';
 
 
 const loginSchema = z.object({
@@ -32,16 +33,19 @@ export async function loginAction(prevState: any, formData: FormData) {
   }
 
   const { adminId, password } = validatedFields.data;
+  const admins = await getAdmins();
+  const admin = admins.find(a => a.id === adminId && a.password === password);
 
-  // In a real app, you'd check this against a database
-  if (adminId === 'admin' && password === 'password') {
-    // We would set a cookie or session here
+  if (admin) {
+    return {
+      success: true,
+      adminId: admin.id,
+    };
   } else {
     return {
       message: 'Invalid credentials.',
     };
   }
-  redirect('/admin');
 }
 
 const getPassSchema = z.object({
@@ -202,6 +206,7 @@ const eventSchema = z.object({
   registrationStartTime: z.string().optional(),
   registrationEndDate: z.string().optional(),
   registrationEndTime: z.string().optional(),
+  adminId: z.string(),
 });
 
 
@@ -215,7 +220,7 @@ export async function createEventAction(prevState: any, formData: FormData) {
     };
   }
 
-  const { name, date, time, venue, address, contactInfo, description, ...regFields } = validatedFields.data;
+  const { name, date, time, venue, address, contactInfo, description, adminId, ...regFields } = validatedFields.data;
 
   const newEvent: AppEvent = {
     id: `evt-${Date.now()}`,
@@ -231,6 +236,7 @@ export async function createEventAction(prevState: any, formData: FormData) {
     registrationStartTime: regFields.registrationStartTime,
     registrationEndDate: regFields.registrationEndDate,
     registrationEndTime: regFields.registrationEndTime,
+    adminId,
   };
 
   await addEvent(newEvent);

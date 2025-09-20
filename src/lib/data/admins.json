@@ -1,0 +1,15 @@
+
+[
+  {
+    "id": "superadmin",
+    "name": "Super Admin",
+    "password": "superpassword",
+    "role": "SuperAdmin"
+  },
+  {
+    "id": "admin",
+    "name": "Admin",
+    "password": "password",
+    "role": "EventAdmin"
+  }
+]

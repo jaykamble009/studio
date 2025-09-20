@@ -2,11 +2,12 @@
 
 import fs from 'fs/promises';
 import path from 'path';
-import type { AppEvent, User, EntryLog } from '@/lib/definitions';
+import type { AppEvent, User, EntryLog, Admin } from '@/lib/definitions';
 
 const eventsPath = path.join(process.cwd(), 'src/lib/data/events.json');
 const usersPath = path.join(process.cwd(), 'src/lib/data/users.json');
 const logsPath = path.join(process.cwd(), 'src/lib/data/logs.json');
+const adminsPath = path.join(process.cwd(), 'src/lib/data/admins.json');
 
 async function readData<T>(filePath: string): Promise<T[]> {
   try {
@@ -34,6 +35,10 @@ export async function getUsers(): Promise<User[]> {
 
 export async function getLogs(): Promise<EntryLog[]> {
   return readData<EntryLog>(logsPath);
+}
+
+export async function getAdmins(): Promise<Admin[]> {
+  return readData<Admin>(adminsPath);
 }
 
 export async function addEvent(event: AppEvent): Promise<void> {

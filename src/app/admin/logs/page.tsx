@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { LogsTable } from "@/components/admin/logs-table";
-import { getEvents, getLogs } from "@/lib/data";
+import { getEvents, getLogs, getAdmins } from "@/lib/data";
 import {
   Select,
   SelectContent,
@@ -10,23 +10,40 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { AppEvent, EntryLog } from '@/lib/definitions';
+import { AppEvent, EntryLog, Admin } from '@/lib/definitions';
 
 export default function LogsPage() {
   const [events, setEvents] = useState<AppEvent[]>([]);
   const [logs, setLogs] = useState<EntryLog[]>([]);
   const [allLogs, setAllLogs] = useState<EntryLog[]>([]);
   const [selectedEventId, setSelectedEventId] = useState<string | undefined>();
+  const [currentAdmin, setCurrentAdmin] = useState<Admin | null>(null);
   
   useEffect(() => {
+    const adminId = localStorage.getItem('adminId');
+    if(adminId) {
+      getAdmins().then(admins => {
+        const admin = admins.find(a => a.id === adminId);
+        setCurrentAdmin(admin || null);
+      });
+    }
+
     getEvents().then(eventsData => {
-      setEvents(eventsData);
-      if (eventsData.length > 0) {
-        setSelectedEventId(eventsData[0].id);
+       if (currentAdmin) {
+        if (currentAdmin.role === 'SuperAdmin') {
+          setEvents(eventsData);
+        } else {
+          const adminEvents = eventsData.filter(event => event.adminId === currentAdmin.id);
+          setEvents(adminEvents);
+          if (adminEvents.length > 0 && !selectedEventId) {
+             setSelectedEventId(adminEvents[0].id);
+          }
+        }
       }
     });
+
     getLogs().then(setAllLogs);
-  }, []);
+  }, [currentAdmin, selectedEventId]);
 
   useEffect(() => {
     const filteredLogs = selectedEventId ? allLogs.filter(log => log.eventId === selectedEventId) : [];

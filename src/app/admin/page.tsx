@@ -4,20 +4,40 @@ import { AddUserToEventDialog } from "@/components/admin/add-user-to-event-dialo
 import { Button } from "@/components/ui/button";
 import { UserPlus, QrCode } from "lucide-react";
 import { UsersTable } from "@/components/admin/users-table";
-import { getUsers } from "@/lib/data";
+import { getUsers, getEvents, getAdmins } from "@/lib/data";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import Link from "next/link";
-import { User } from "@/lib/definitions";
+import { User, Admin } from "@/lib/definitions";
 import { useEffect, useState } from "react";
 
 export default function AdminDashboardPage() {
   const [pendingUsers, setPendingUsers] = useState<User[]>([]);
+  const [currentAdmin, setCurrentAdmin] = useState<Admin | null>(null);
 
   useEffect(() => {
-    getUsers().then(users => {
-      setPendingUsers(users.filter(u => u.status === 'Pending').reverse());
-    });
+    const adminId = localStorage.getItem('adminId');
+    if (adminId) {
+      getAdmins().then(admins => {
+        const admin = admins.find(a => a.id === adminId);
+        setCurrentAdmin(admin || null);
+      });
+    }
   }, []);
+
+  useEffect(() => {
+    if (currentAdmin) {
+      Promise.all([getUsers(), getEvents()]).then(([allUsers, allEvents]) => {
+        let userEvents: string[];
+        if (currentAdmin.role === 'SuperAdmin') {
+          userEvents = allEvents.map(e => e.id);
+        } else {
+          userEvents = allEvents.filter(e => e.adminId === currentAdmin.id).map(e => e.id);
+        }
+        const usersForAdmin = allUsers.filter(u => userEvents.includes(u.eventId));
+        setPendingUsers(usersForAdmin.filter(u => u.status === 'Pending').reverse());
+      });
+    }
+  }, [currentAdmin]);
 
 
   return (

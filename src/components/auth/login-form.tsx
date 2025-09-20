@@ -7,10 +7,10 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { AlertCircle, QrCode } from 'lucide-react';
+import { QrCode } from 'lucide-react';
 import { useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
+import { useRouter } from 'next/navigation';
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -24,16 +24,20 @@ function SubmitButton() {
 export function LoginForm() {
   const [state, formAction] = useActionState(loginAction, null);
   const { toast } = useToast();
+  const router = useRouter();
 
   useEffect(() => {
-    if (state?.message) {
+    if (state?.success && state.adminId) {
+      localStorage.setItem('adminId', state.adminId);
+      router.push('/admin');
+    } else if (state?.message) {
       toast({
         variant: "destructive",
         title: "Login Failed",
         description: state.message,
       })
     }
-  }, [state, toast]);
+  }, [state, toast, router]);
 
   return (
     <Card className="w-full max-w-sm">

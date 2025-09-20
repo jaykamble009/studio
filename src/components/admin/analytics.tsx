@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from "react";
-import { getUsers, getEvents } from "@/lib/data";
+import { getUsers, getEvents, getAdmins } from "@/lib/data";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Users, UserCheck, UserX } from "lucide-react";
 import {
@@ -11,22 +11,44 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { AppEvent, User } from "@/lib/definitions";
+import { AppEvent, User, Admin } from "@/lib/definitions";
 
 export function Analytics() {
   const [events, setEvents] = useState<AppEvent[]>([]);
   const [users, setUsers] = useState<User[]>([]);
   const [selectedEventId, setSelectedEventId] = useState<string | undefined>();
+  const [currentAdmin, setCurrentAdmin] = useState<Admin | null>(null);
   
   useEffect(() => {
-    getEvents().then(eventsData => {
-      setEvents(eventsData);
-      if (eventsData.length > 0 && !selectedEventId) {
-        setSelectedEventId(eventsData[0].id);
-      }
-    });
+    const adminId = localStorage.getItem('adminId');
+    if (adminId) {
+        getAdmins().then(admins => {
+            const admin = admins.find(a => a.id === adminId);
+            setCurrentAdmin(admin || null);
+        });
+    }
+  }, []);
+
+  useEffect(() => {
+    if (currentAdmin) {
+        getEvents().then(eventsData => {
+            if (currentAdmin.role === 'SuperAdmin') {
+                setEvents(eventsData);
+            } else {
+                const adminEvents = eventsData.filter(event => event.adminId === currentAdmin.id);
+                setEvents(adminEvents);
+            }
+
+            if(eventsData.length > 0 && !selectedEventId) {
+                const adminEvents = currentAdmin.role === 'SuperAdmin' ? eventsData : eventsData.filter(event => event.adminId === currentAdmin.id);
+                if (adminEvents.length > 0) {
+                    setSelectedEventId(adminEvents[0].id);
+                }
+            }
+        });
+    }
     getUsers().then(setUsers);
-  }, [selectedEventId]);
+  }, [currentAdmin, selectedEventId]);
 
   const usersForEvent = selectedEventId ? users.filter(user => user.eventId === selectedEventId) : [];
   
