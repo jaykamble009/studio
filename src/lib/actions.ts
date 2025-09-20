@@ -43,7 +43,7 @@ export async function getPassAction(prevState: any, formData: FormData): Promise
     message: string | null;
     errors?: { identifier?: string[] };
 } | null> {
-  const validatedFields = getPassaSchema.safeParse(Object.fromEntries(formData.entries()));
+  const validatedFields = getPassSchema.safeParse(Object.fromEntries(formData.entries()));
 
   if (!validatedFields.success) {
     return {
