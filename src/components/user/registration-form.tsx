@@ -117,7 +117,7 @@ export function RegistrationForm() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="space-y-2">
             <Label htmlFor="phoneNumber">Contact Number</Label>
-            <Input id="phoneNumber" name="phoneNumber" placeholder="9876543210" required type="tel" maxLength={10} pattern="[0-9]*" onChange={(e) => { e.target.value = e.target.value.replace(/[^0-9]/g, ''); }}/>
+            <Input id="phoneNumber" name="phoneNumber" placeholder="9876543210" required type="tel" maxLength={10} pattern="\d{10}" onChange={(e) => { e.target.value = e.target.value.replace(/[^0-9]/g, ''); }}/>
             {state?.errors?.phoneNumber && <p className="text-sm text-destructive">{state.errors.phoneNumber}</p>}
         </div>
         <div className="space-y-2">

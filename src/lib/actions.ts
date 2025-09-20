@@ -474,8 +474,8 @@ export async function registerUserAction(prevState: any, formData: FormData) {
 
   const now = new Date();
   const activeEvent = events.find(event => {
+    // If no registration dates are set, assume it's always open.
     if (!event.registrationStartDate || !event.registrationEndDate) {
-      // If no registration dates are set, assume it's always open.
       return true;
     }
     const startDate = new Date(event.registrationStartDate + (event.registrationStartTime ? 'T' + event.registrationStartTime : 'T00:00:00'));
