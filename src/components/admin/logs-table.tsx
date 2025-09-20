@@ -33,9 +33,9 @@ export function LogsTable({ logs }: { logs: EntryLog[] }) {
               <TableCell className="font-medium">{log.userName}</TableCell>
               <TableCell>{log.uniqueId}</TableCell>
               <TableCell>
-                {new Date(log.entryTime).toLocaleString()}
+                {new Date(log.entryTime).toLocaleString('en-US')}
               </TableCell>
-              <TableCell>{log.exitTime ? new Date(log.exitTime).toLocaleString() : 'N/A'}</TableCell>
+              <TableCell>{log.exitTime ? new Date(log.exitTime).toLocaleString('en-US') : 'N/A'}</TableCell>
             </TableRow>
           ))}
         </TableBody>

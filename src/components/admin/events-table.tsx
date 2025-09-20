@@ -55,7 +55,7 @@ export function EventsTable({ events }: { events: AppEvent[] }) {
             return (
               <TableRow key={event.id}>
                 <TableCell className="font-medium">{event.name}</TableCell>
-                <TableCell>{new Date(event.date).toLocaleDateString()}</TableCell>
+                <TableCell>{new Date(event.date).toLocaleDateString('en-US', { timeZone: 'UTC' })}</TableCell>
                 <TableCell>{event.venue}</TableCell>
                 <TableCell className="text-right">
                   <DropdownMenu>
