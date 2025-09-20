@@ -258,7 +258,7 @@ const addUserSchema = z.object({
   name: z.string().min(1, "Name is required"),
   standard: z.string().min(1, "Standard is required"),
   location: z.string().optional(),
-  phoneNumber: z.string().length(10, "Contact number must be exactly 10 digits."),
+  phoneNumber: z.string().length(10, "Contact number must be exactly 10 digits.").refine(val => /^\d{10}$/.test(val), "Invalid phone number format."),
   email: z.string().email("Invalid email address"),
   eventId: z.string(),
 });
@@ -435,7 +435,7 @@ export async function removeEventAction(prevState: any, formData: FormData) {
 
 const registrationSchema = z.object({
   name: z.string().min(1, "Name is required"),
-  phoneNumber: z.string().length(10, "Contact number must be exactly 10 digits."),
+  phoneNumber: z.string().length(10, "Contact number must be exactly 10 digits.").refine(val => /^\d{10}$/.test(val), "Invalid phone number format."),
   standard: z.string().min(1, "Standard is required"),
   email: z.string().email("A valid email is required"),
 });
