@@ -6,12 +6,9 @@ import { UsersTable } from "@/components/admin/users-table";
 import { mockUsers } from "@/lib/data";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import Link from "next/link";
-import { CreateEventDialog } from "@/components/admin/create-event-dialog";
-import { PlusCircle } from 'lucide-react';
-
 
 export default function AdminDashboardPage() {
-  const recentUsers = mockUsers.slice(-5).reverse();
+  const pendingUsers = mockUsers.filter(u => u.status === 'Pending').reverse();
 
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
@@ -32,15 +29,21 @@ export default function AdminDashboardPage() {
         </div>
       </div>
       <Analytics />
-      <Card>
-        <CardHeader>
-          <CardTitle>Recent Registrations</CardTitle>
-           <CardDescription>A list of the most recently added users across all events.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <UsersTable users={recentUsers} />
-        </CardContent>
-      </Card>
+      
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-1">
+        <Card className="col-span-1">
+          <CardHeader>
+            <CardTitle>Pending Registration Requests</CardTitle>
+            <CardDescription>
+              Review and approve or reject new user registrations.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <UsersTable users={pendingUsers} />
+          </CardContent>
+        </Card>
+      </div>
+
     </div>
   );
 }
