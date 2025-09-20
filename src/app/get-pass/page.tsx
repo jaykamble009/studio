@@ -5,6 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { QrCode, Home } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { InstagramLogo } from '@/components/icons/instagram-logo';
+import { cn } from '@/lib/utils';
 
 export default function GetPassPage() {
   return (
@@ -34,11 +35,18 @@ export default function GetPassPage() {
           <GetPassForm />
         </CardContent>
       </Card>
-       <div className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
-        <span>Created by Jay Kamble</span>
-        <a href="https://www.instagram.com/jay_kamble_009" target="_blank" rel="noopener noreferrer">
-          <InstagramLogo className="h-5 w-5" />
-        </a>
+       <div
+        className={cn(
+          "relative mt-4 inline-flex items-center justify-center rounded-lg from-pink-500 to-yellow-500 p-0.5 text-sm font-medium text-muted-foreground",
+          "bg-[length:400%_400%] bg-gradient-to-r animate-[background-shine_3s_linear_infinite]"
+        )}
+      >
+        <div className="flex items-center gap-2 rounded-md bg-background px-3 py-1">
+          <span>Created by Jay Kamble</span>
+          <a href="https://www.instagram.com/jay_kamble_009" target="_blank" rel="noopener noreferrer">
+            <InstagramLogo className="h-5 w-5" />
+          </a>
+        </div>
       </div>
     </div>
   );

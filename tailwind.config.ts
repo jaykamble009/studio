@@ -91,12 +91,21 @@ export default {
         glow: {
           '0%': { boxShadow: '0 0 5px hsl(var(--primary) / 0.5), 0 0 10px hsl(var(--primary) / 0.5)' },
           '100%': { boxShadow: '0 0 10px hsl(var(--primary) / 0.8), 0 0 20px hsl(var(--primary) / 0.8)' },
+        },
+        'background-shine': {
+          'from': {
+            'background-position': '0 0'
+          },
+          'to': {
+            'background-position': '-200% 0'
+          }
         }
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
         'glow': 'glow 2s infinite alternate',
+        'background-shine': 'background-shine 2s linear infinite'
       },
     },
   },

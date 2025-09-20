@@ -8,6 +8,7 @@ import QRCode from 'qrcode.react';
 import { Download, MapPin } from 'lucide-react';
 import * as htmlToImage from 'html-to-image';
 import { InstagramLogo } from '../icons/instagram-logo';
+import { cn } from '@/lib/utils';
 
 export function QrPassView({ user, event }: { user: User; event: AppEvent }) {
   const passRef = useRef<HTMLDivElement>(null);
@@ -47,12 +48,19 @@ export function QrPassView({ user, event }: { user: User; event: AppEvent }) {
                 <p className="text-muted-foreground">Unique ID: {user.uniqueId}</p>
                  <a href={`tel:${event.contactInfo}`} className="text-sm text-primary hover:underline">Contact: {event.contactInfo}</a>
             </div>
-             <div className="flex items-center gap-2 text-xs text-muted-foreground font-semibold">
-                <span>Created by Jay Kamble</span>
-                <a href="https://www.instagram.com/jay_kamble_009" target="_blank" rel="noopener noreferrer">
-                  <InstagramLogo className="h-4 w-4" />
-                </a>
-              </div>
+              <div
+                className={cn(
+                  "relative inline-flex items-center justify-center rounded-lg from-pink-500 to-yellow-500 p-0.5 text-xs font-semibold text-muted-foreground",
+                  "bg-[length:400%_400%] bg-gradient-to-r animate-[background-shine_3s_linear_infinite]"
+                )}
+              >
+                <div className="flex items-center gap-2 rounded-md bg-card px-2 py-1">
+                    <span>Created by Jay Kamble</span>
+                    <a href="https://www.instagram.com/jay_kamble_009" target="_blank" rel="noopener noreferrer">
+                    <InstagramLogo className="h-4 w-4" />
+                    </a>
+                </div>
+             </div>
         </CardContent>
         </Card>
       <Button onClick={handleDownload} className="w-full">
