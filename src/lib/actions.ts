@@ -470,9 +470,10 @@ export async function registerUserAction(prevState: any, formData: FormData) {
   // Find the first event that is currently active for registration
   const now = new Date();
   const activeEvent = events.find(event => {
-    const startDate = event.registrationStartDate ? new Date(event.registrationStartDate) : null;
-    const endDate = event.registrationEndDate ? new Date(event.registrationEndDate) : null;
-    if (!startDate || !endDate) return true; // If no dates, registration is always open
+    if (!event.registrationStartDate || !event.registrationEndDate) return true;
+    const startDate = new Date(event.registrationStartDate);
+    const endDate = new Date(event.registrationEndDate);
+    endDate.setHours(23, 59, 59, 999); // End of day
     return now >= startDate && now <= endDate;
   });
 
