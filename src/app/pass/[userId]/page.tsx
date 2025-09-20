@@ -5,7 +5,7 @@ import { AppEvent, User } from '@/lib/definitions';
 import { notFound } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-export default function PublicUserPassPage({ params }: { params: { userId: string } }) {
+export default function PublicUserPassPage({ params: { userId } }: { params: { userId: string } }) {
   const [user, setUser] = useState<User | null>(null);
   const [event, setEvent] = useState<AppEvent | null>(null);
   const [loading, setLoading] = useState(true);
@@ -13,7 +13,7 @@ export default function PublicUserPassPage({ params }: { params: { userId: strin
   useEffect(() => {
     async function fetchData() {
       const users = await getUsers();
-      const foundUser = users.find((u) => u.id === params.userId);
+      const foundUser = users.find((u) => u.id === userId);
       
       if (!foundUser) {
         // We call notFound() directly if the user isn't in the database at all.
@@ -34,7 +34,7 @@ export default function PublicUserPassPage({ params }: { params: { userId: strin
       setLoading(false);
     }
     fetchData();
-  }, [params.userId]);
+  }, [userId]);
 
   if (loading) {
     return (

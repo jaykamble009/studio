@@ -6,7 +6,7 @@ import { AppEvent, User } from '@/lib/definitions';
 import { notFound } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-export default function UserPassPage({ params }: { params: { userId: string } }) {
+export default function UserPassPage({ params: { userId } }: { params: { userId: string } }) {
   const [user, setUser] = useState<User | null>(null);
   const [event, setEvent] = useState<AppEvent | null>(null);
   const [loading, setLoading] = useState(true);
@@ -14,7 +14,7 @@ export default function UserPassPage({ params }: { params: { userId: string } })
   useEffect(() => {
     async function fetchData() {
       const users = await getUsers();
-      const foundUser = users.find((u) => u.id === params.userId);
+      const foundUser = users.find((u) => u.id === userId);
       if (!foundUser) {
         notFound();
       }
@@ -29,7 +29,7 @@ export default function UserPassPage({ params }: { params: { userId: string } })
       setLoading(false);
     }
     fetchData();
-  }, [params.userId]);
+  }, [userId]);
 
   if (loading) {
     return <div>Loading...</div>;

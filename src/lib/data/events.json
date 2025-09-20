@@ -3,13 +3,15 @@
     "id": "evt-1",
     "name": "Freshers Party 2025-26",
     "date": "2025-10-29",
-    "time": "18:00",
+    "time": "10AM",
     "venue": "Deogiri College",
     "address": "CSM Nagar, Aurangabad, Maharashtra 431005",
     "contactInfo": "+919561274934",
     "description": "The annual welcome party for new students of the CS & IT department.",
     "secretKey": "supersecretkey123",
-    "registrationStartDate": "",
-    "registrationEndDate": ""
+    "registrationStartDate": "20/09/25",
+    "registrationEndDate": "20/09/25",
+    "registrationStartTime": "11/05/AM",
+    "registrationEndTime": "05.30PM"
   }
 ]
