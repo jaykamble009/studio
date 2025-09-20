@@ -3,7 +3,7 @@
 import { z } from 'zod';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
-import { mockUsers, mockEvents, deleteUser, deleteEvent, updateEvent } from './data';
+import { mockUsers, mockEvents, deleteUser, deleteEvent, updateUser } from './data';
 import type { User, AppEvent } from './definitions';
 
 const loginSchema = z.object({
@@ -37,12 +37,18 @@ const getPassSchema = z.object({
   identifier: z.string().min(1, 'Unique ID is required'),
 });
 
-export async function getPassAction(prevState: any, formData: FormData) {
+export async function getPassAction(prevState: any, formData: FormData): Promise<{
+    user?: User;
+    event?: AppEvent;
+    message: string | null;
+    errors?: { identifier?: string[] };
+} | null> {
   const validatedFields = getPassSchema.safeParse(Object.fromEntries(formData.entries()));
 
   if (!validatedFields.success) {
     return {
       errors: validatedFields.error.flatten().fieldErrors,
+      message: null,
     };
   }
 
@@ -54,7 +60,7 @@ export async function getPassAction(prevState: any, formData: FormData) {
   }
   
   if (user.status === 'Pending') {
-    return { message: 'Your registration is pending approval.', user };
+    return { message: 'Your registration is pending admin approval. Please wait.', user };
   }
 
   if (user.status === 'Rejected') {
@@ -68,7 +74,7 @@ export async function getPassAction(prevState: any, formData: FormData) {
     return { message: 'Associated event not found.' };
   }
 
-  return { user, event, message: null, errors: null };
+  return { user, event, message: null, errors: undefined };
 }
 
 export async function validateQrAction(qrDataString: string): Promise<{ status: 'success' | 'invalid' | 'error', message: string, user?: User, event?: AppEvent }> {
@@ -118,8 +124,8 @@ export async function validateQrAction(qrDataString: string): Promise<{ status: 
   }
   
   if(!user.entered) {
-    user.entered = true;
-    user.entryTime = new Date().toISOString();
+    updateUser(user.id, { entered: true, entryTime: new Date().toISOString() });
+    revalidatePath('/admin/logs');
   }
 
   return { status: 'success', message: `User validated successfully.`, user, event };
@@ -163,7 +169,7 @@ export async function createEventAction(prevState: any, formData: FormData) {
   mockEvents.unshift(newEvent);
 
   revalidatePath('/admin/events');
-  revalidatePath('/admin');
+  revalidatePath('/admin/users');
   
   return {
     success: true,
@@ -189,7 +195,7 @@ export async function updateEventAction(prevState: any, formData: FormData) {
   const { eventId, ...eventData } = validatedFields.data;
 
   try {
-    const updated = updateEvent(eventId, eventData);
+    const updated = updateUser(eventId, eventData);
     revalidatePath('/admin/events');
     revalidatePath('/admin/users');
     revalidatePath('/admin');
@@ -402,8 +408,7 @@ export async function registerUserAction(prevState: any, formData: FormData) {
   
   const { name, contactNumber, standard, email } = validatedFields.data;
 
-  // Assume one event for simplicity
-  const eventId = mockEvents[0].id;
+  const eventId = mockEvents[0]?.id;
   if (!eventId) {
     return { message: "No active event found for registration." };
   }
@@ -442,13 +447,7 @@ export async function registerUserAction(prevState: any, formData: FormData) {
 
 export async function updateUserStatusAction(userId: string, status: 'Approved' | 'Rejected') {
     try {
-        const userIndex = mockUsers.findIndex(u => u.id === userId);
-        if (userIndex === -1) {
-            return { success: false, message: 'User not found.' };
-        }
-        
-        mockUsers[userIndex].status = status;
-        
+        updateUser(userId, { status });
         revalidatePath('/admin/users');
         revalidatePath('/admin');
 

@@ -37,9 +37,12 @@ export function GetPassForm() {
             <QrPassView user={state.user} event={state.event} />
             <Button variant="outline" onClick={() => {
                 setShowPass(false);
-                // Ideally, you'd reset the action state here, but this is a simple way to allow re-entry
-                (state as any).message = null; 
-                (state as any).user = null;
+                // This is a simple way to allow re-entry without a full state reset hook
+                if (state) {
+                  state.message = null; 
+                  state.user = undefined;
+                  state.event = undefined;
+                }
             }} className="w-full">
                 Back
             </Button>
@@ -59,7 +62,7 @@ export function GetPassForm() {
          <Alert>
           <Clock className="h-4 w-4" />
           <AlertTitle>Pending Approval</AlertTitle>
-          <AlertDescription>{state.message}</AlertDescription>
+          <AlertDescription>Your registration is pending admin approval. Please wait.</AlertDescription>
         </Alert>
       )}
 

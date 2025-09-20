@@ -7,9 +7,9 @@ export let mockEvents: AppEvent[] = [
     date: '2024-10-29',
     time: '18:00',
     venue: 'Deogiri College',
-    address: '123 University Ave, Cityville',
-    contactInfo: 'events@university.edu',
-    description: 'The annual welcome party for new students.',
+    address: 'CSM Nagar, Aurangabad, Maharashtra 431005',
+    contactInfo: '+919561274934',
+    description: 'The annual welcome party for new students of the CS & IT department.',
     secretKey: 'supersecretkey123',
   },
 ];
@@ -70,6 +70,18 @@ export function deleteUser(userId: string) {
   const index = mockUsers.findIndex(u => u.id === userId);
   if (index > -1) {
     mockUsers.splice(index, 1);
+  } else {
+    throw new Error('User not found');
+  }
+}
+
+export function updateUser(userId: string, updatedData: Partial<Omit<User, 'id'>>) {
+  const userIndex = mockUsers.findIndex(u => u.id === userId);
+  if (userIndex > -1) {
+    mockUsers[userIndex] = { ...mockUsers[userIndex], ...updatedData };
+    return mockUsers[userIndex];
+  } else {
+    throw new Error('User not found');
   }
 }
 
@@ -79,6 +91,8 @@ export function deleteEvent(eventId: string) {
     mockEvents.splice(eventIndex, 1);
     // Also remove users associated with this event
     mockUsers = mockUsers.filter(u => u.eventId !== eventId);
+     // Also remove logs associated with this event
+    mockLogs = mockLogs.filter(l => l.eventId !== eventId);
   } else {
     throw new Error('Event not found');
   }

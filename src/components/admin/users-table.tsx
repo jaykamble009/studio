@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Download, MoreHorizontal, Trash, Check, X, ThumbsUp, ThumbsDown } from 'lucide-react';
+import { Download, MoreHorizontal, Trash, ThumbsUp, ThumbsDown } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -23,6 +23,7 @@ import Link from 'next/link';
 import { RemoveUserButton } from './remove-user-button';
 import { updateUserStatusAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
+import { SharePassDialog } from './share-pass-dialog';
 
 function StatusBadge({ status }: { status: User['status'] }) {
     const variant = {
@@ -56,10 +57,13 @@ function StatusActionButton({ userId, status }: { userId: string; status: 'Appro
     const isApprove = status === 'Approved';
 
     return (
-        <Button size="sm" variant={isApprove ? "default" : "destructive"} onClick={handleClick} className="w-full justify-start">
+        <DropdownMenuItem onSelect={(e) => {
+            e.preventDefault();
+            handleClick();
+        }} className="flex items-center cursor-pointer">
             {isApprove ? <ThumbsUp className="mr-2 h-4 w-4" /> : <ThumbsDown className="mr-2 h-4 w-4" />}
             {status}
-        </Button>
+        </DropdownMenuItem>
     );
 }
 
@@ -72,7 +76,6 @@ export function UsersTable({ users }: { users: User[] }) {
             <TableHead>Name</TableHead>
             <TableHead>Unique ID</TableHead>
             <TableHead>Contact</TableHead>
-            <TableHead>Email</TableHead>
             <TableHead>Status</TableHead>
             <TableHead className="text-right">Actions</TableHead>
           </TableRow>
@@ -80,7 +83,7 @@ export function UsersTable({ users }: { users: User[] }) {
         <TableBody>
            {users.length === 0 && (
             <TableRow>
-              <TableCell colSpan={6} className="h-24 text-center">
+              <TableCell colSpan={5} className="h-24 text-center">
                 No users found.
               </TableCell>
             </TableRow>
@@ -91,7 +94,6 @@ export function UsersTable({ users }: { users: User[] }) {
                 <TableCell className="font-medium">{user.name}</TableCell>
                 <TableCell>{user.uniqueId}</TableCell>
                 <TableCell>{user.phoneNumber || 'N/A'}</TableCell>
-                <TableCell>{user.email || 'N/A'}</TableCell>
                 <TableCell>
                   <StatusBadge status={user.status} />
                 </TableCell>
@@ -107,18 +109,19 @@ export function UsersTable({ users }: { users: User[] }) {
                        <DropdownMenuItem asChild>
                          <Link href={`/pass/${user.id}`} target="_blank" className="flex items-center cursor-pointer">
                             <Download className="mr-2 h-4 w-4" />
-                            Download Pass
+                            View/Download Pass
                          </Link>
                       </DropdownMenuItem>
+                       <SharePassDialog user={user}>
+                         <div className='relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors hover:bg-accent'>
+                           AI Share
+                         </div>
+                       </SharePassDialog>
                        {user.status === 'Pending' && (
                            <>
                             <DropdownMenuSeparator />
-                             <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
-                               <StatusActionButton userId={user.id} status="Approved" />
-                             </DropdownMenuItem>
-                             <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
-                               <StatusActionButton userId={user.id} status="Rejected" />
-                            </DropdownMenuItem>
+                             <StatusActionButton userId={user.id} status="Approved" />
+                             <StatusActionButton userId={user.id} status="Rejected" />
                            </>
                        )}
                       <DropdownMenuSeparator />
