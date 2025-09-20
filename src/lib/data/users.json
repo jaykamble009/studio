@@ -88,7 +88,20 @@
     "standard": "Ty",
     "email": "rutuja@gmail.com",
     "eventId": "evt-1",
-    "status": "Pending",
+    "status": "Approved",
+    "location": "",
+    "paymentStatus": "Unpaid",
+    "entered": false
+  },
+  {
+    "id": "usr-1758393608100",
+    "name": "Jaya ",
+    "uniqueId": "S1719843",
+    "phoneNumber": "6494849491",
+    "standard": "Ty",
+    "email": "jay13736@gmail.com",
+    "eventId": "evt-1",
+    "status": "Approved",
     "location": "",
     "paymentStatus": "Unpaid",
     "entered": false
