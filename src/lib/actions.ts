@@ -3,8 +3,8 @@
 import { z } from 'zod';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
-import { mockUsers, mockEvents, deleteUser, deleteEvent, updateUser, updateEvent } from './data';
-import type { User, AppEvent } from './definitions';
+import { mockUsers, mockEvents, deleteUser, deleteEvent, updateUser, updateEvent, mockLogs } from './data';
+import type { User, AppEvent, EntryLog } from './definitions';
 
 const loginSchema = z.object({
   adminId: z.string().min(1, 'Admin ID is required'),
@@ -122,8 +122,20 @@ export async function validateQrAction(qrDataString: string): Promise<{ status: 
   }
   
   if(!user.entered) {
-    updateUser(user.id, { entered: true, entryTime: new Date().toISOString() });
+    const entryTime = new Date().toISOString();
+    updateUser(user.id, { entered: true, entryTime: entryTime });
+    
+    const newLog: EntryLog = {
+      id: `log-${Date.now()}`,
+      userName: user.name,
+      uniqueId: user.uniqueId,
+      entryTime: entryTime,
+      eventId: user.eventId,
+    };
+    mockLogs.push(newLog);
+
     revalidatePath('/admin/logs');
+    revalidatePath('/admin');
   }
 
   return { status: 'success', message: `User validated successfully.`, user, event };
