@@ -9,7 +9,9 @@ export type AppEvent = {
   description: string;
   secretKey: string;
   registrationStartDate?: string;
+  registrationStartTime?: string;
   registrationEndDate?: string;
+  registrationEndTime?: string;
 };
 
 export type User = {

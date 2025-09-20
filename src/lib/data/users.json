@@ -79,5 +79,18 @@
     "paymentStatus": "Unpaid",
     "entered": true,
     "entryTime": "2025-09-20T10:51:43.166Z"
+  },
+  {
+    "id": "usr-1758366481025",
+    "name": "Rutuja",
+    "uniqueId": "R1771612",
+    "phoneNumber": "9464946464",
+    "standard": "Ty",
+    "email": "rutuja@gmail.com",
+    "eventId": "evt-1",
+    "status": "Pending",
+    "location": "",
+    "paymentStatus": "Unpaid",
+    "entered": false
   }
 ]

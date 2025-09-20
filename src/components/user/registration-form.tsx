@@ -28,6 +28,8 @@ export function RegistrationForm() {
   const { toast } = useToast();
   const [registrationActive, setRegistrationActive] = useState(true);
   const [loading, setLoading] = useState(true);
+  const [closedMessage, setClosedMessage] = useState<string | null>(null);
+
 
   useEffect(() => {
     async function checkRegistrationStatus() {
@@ -36,13 +38,23 @@ export function RegistrationForm() {
       
       const activeEvent = events.find(event => {
         if (!event.registrationStartDate || !event.registrationEndDate) return true;
-        const startDate = new Date(event.registrationStartDate);
-        const endDate = new Date(event.registrationEndDate);
-        endDate.setHours(23, 59, 59, 999); // End of day
+        
+        const startDate = new Date(event.registrationStartDate + (event.registrationStartTime ? 'T' + event.registrationStartTime : 'T00:00:00'));
+        const endDate = new Date(event.registrationEndDate + (event.registrationEndTime ? 'T' + event.registrationEndTime : 'T23:59:59'));
+
         return now >= startDate && now <= endDate;
       });
 
-      setRegistrationActive(!!activeEvent);
+      if (!activeEvent && events.length > 0) {
+        setRegistrationActive(false);
+        setClosedMessage(`Registration for this event is closed. Please contact the admin at ${events[0].contactInfo}.`);
+      } else if (events.length === 0) {
+        setRegistrationActive(false);
+        setClosedMessage('Registration is currently closed as no events are available.');
+      } else {
+        setRegistrationActive(true);
+      }
+
       setLoading(false);
     }
     checkRegistrationStatus();
@@ -133,7 +145,7 @@ export function RegistrationForm() {
           <Clock className="h-4 w-4" />
           <AlertTitle>Registration Closed</AlertTitle>
           <AlertDescription>
-            We are not accepting new registrations at this time.
+            {closedMessage || 'We are not accepting new registrations at this time.'}
           </AlertDescription>
         </Alert>
       )}

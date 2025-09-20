@@ -126,7 +126,8 @@ export async function validateQrAction(qrDataString: string): Promise<{ status: 
   }
 
   if (user.entered) {
-    return { status: 'invalid', message: 'User has already checked in.', user };
+    const eventForUser = await getEvents().then(events => events.find(e => e.id === user.eventId));
+    return { status: 'invalid', message: 'User has already checked in.', user, event: eventForUser };
   }
   
   const events = await getEvents();
@@ -137,7 +138,7 @@ export async function validateQrAction(qrDataString: string): Promise<{ status: 
   }
 
   if (user.status !== 'Approved') {
-    return { status: 'invalid', message: `User ${user.name} is not approved for this event. Status: ${user.status}` };
+    return { status: 'invalid', message: `User ${user.name} is not approved for this event. Status: ${user.status}`, user, event };
   }
   
   if(!user.entered) {
@@ -172,7 +173,9 @@ const eventSchema = z.object({
   contactInfo: z.string().min(1, 'Contact info is required'),
   description: z.string().optional(),
   registrationStartDate: z.string().optional(),
+  registrationStartTime: z.string().optional(),
   registrationEndDate: z.string().optional(),
+  registrationEndTime: z.string().optional(),
 });
 
 
@@ -186,7 +189,7 @@ export async function createEventAction(prevState: any, formData: FormData) {
     };
   }
 
-  const { name, date, time, venue, address, contactInfo, description, registrationStartDate, registrationEndDate } = validatedFields.data;
+  const { name, date, time, venue, address, contactInfo, description, registrationStartDate, registrationStartTime, registrationEndDate, registrationEndTime } = validatedFields.data;
 
   const newEvent: AppEvent = {
     id: `evt-${Date.now()}`,
@@ -199,7 +202,9 @@ export async function createEventAction(prevState: any, formData: FormData) {
     description: description || '',
     secretKey: `secret-${Math.random().toString(36).substring(2, 10)}`,
     registrationStartDate,
+    registrationStartTime,
     registrationEndDate,
+    registrationEndTime,
   };
 
   await addEvent(newEvent);
@@ -467,19 +472,26 @@ export async function registerUserAction(prevState: any, formData: FormData) {
     revalidatePath('/admin/events');
   }
 
-  // Find the first event that is currently active for registration
   const now = new Date();
   const activeEvent = events.find(event => {
-    if (!event.registrationStartDate || !event.registrationEndDate) return true;
-    const startDate = new Date(event.registrationStartDate);
-    const endDate = new Date(event.registrationEndDate);
-    endDate.setHours(23, 59, 59, 999); // End of day
+    if (!event.registrationStartDate || !event.registrationEndDate) {
+      // If no registration dates are set, assume it's always open.
+      return true;
+    }
+    const startDate = new Date(event.registrationStartDate + (event.registrationStartTime ? 'T' + event.registrationStartTime : 'T00:00:00'));
+    const endDate = new Date(event.registrationEndDate + (event.registrationEndTime ? 'T' + event.registrationEndTime : 'T23:59:59'));
+    
     return now >= startDate && now <= endDate;
   });
 
 
   if (!activeEvent) {
-    return { success: false, message: "Registration for all events is currently closed." };
+    const firstEvent = events[0];
+    return { 
+      success: false, 
+      message: `Registration for this event is closed. Please contact the admin at ${firstEvent?.contactInfo || 'the organizer'}.`,
+      contactInfo: firstEvent?.contactInfo
+    };
   }
   
   const users = await getUsers();
