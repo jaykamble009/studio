@@ -61,7 +61,7 @@ export function AddUserDialog({ children, eventId, defaultLocation }: { children
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Add New User</DialogTitle>
           <DialogDescription>
@@ -75,19 +75,21 @@ export function AddUserDialog({ children, eventId, defaultLocation }: { children
             <Input id="name" name="name" required/>
             {state?.errors?.name && <p className="text-xs text-destructive">{state.errors.name}</p>}
           </div>
-           <div className="space-y-2">
-            <Label htmlFor="standard">Grade/Class</Label>
-            <Input id="standard" name="standard" required/>
-            {state?.errors?.standard && <p className="text-xs text-destructive">{state.errors.standard}</p>}
-          </div>
-           <div className="space-y-2">
-            <Label htmlFor="location">Location</Label>
-            <Input id="location" name="location" defaultValue={defaultLocation} />
-            {state?.errors?.location && <p className="text-xs text-destructive">{state.errors.location}</p>}
-          </div>
+           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="standard">Grade/Class</Label>
+              <Input id="standard" name="standard" required/>
+              {state?.errors?.standard && <p className="text-xs text-destructive">{state.errors.standard}</p>}
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="location">Location</Label>
+              <Input id="location" name="location" defaultValue={defaultLocation} />
+              {state?.errors?.location && <p className="text-xs text-destructive">{state.errors.location}</p>}
+            </div>
+           </div>
           <div className="space-y-2">
-            <Label htmlFor="phoneNumber">Contact Number</Label>
-            <Input id="phoneNumber" name="phoneNumber" type="tel" />
+            <Label htmlFor="phoneNumber">Contact Number (10 digits)</Label>
+            <Input id="phoneNumber" name="phoneNumber" type="tel" maxLength={10} pattern="\\d{10}" title="Please enter a 10-digit phone number" onChange={(e) => { e.target.value = e.target.value.replace(/[^0-9]/g, ''); }} />
              {state?.errors?.phoneNumber && <p className="text-xs text-destructive">{state.errors.phoneNumber}</p>}
           </div>
            <div className="space-y-2">

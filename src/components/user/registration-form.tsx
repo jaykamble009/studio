@@ -81,7 +81,7 @@ export function RegistrationForm() {
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="space-y-2">
-            <Label htmlFor="phoneNumber">Contact Number</Label>
+            <Label htmlFor="phoneNumber">Contact Number (10 digits)</Label>
             <Input id="phoneNumber" name="phoneNumber" placeholder="9876543210" required type="tel" maxLength={10} pattern="\\d{10}" title="Please enter a 10-digit phone number" onChange={(e) => { e.target.value = e.target.value.replace(/[^0-9]/g, ''); }}/>
             {state?.errors?.phoneNumber && <p className="text-sm text-destructive">{state.errors.phoneNumber}</p>}
         </div>
