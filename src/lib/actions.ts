@@ -64,7 +64,7 @@ export async function getPassAction(prevState: any, formData: FormData): Promise
   }
 
   if (user.status === 'Rejected') {
-    return { message: 'Your registration has been rejected. Please contact the event organizer for more details.', user };
+    return { message: 'Your registration request has been rejected. Please contact the event organizer for more details.', user };
   }
 
   const event = mockEvents.find((e) => e.id === user.eventId);

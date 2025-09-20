@@ -66,20 +66,14 @@ export function GetPassForm() {
         </Alert>
       )}
 
-      {state?.message && state.user?.status !== 'Approved' && state.user?.status !== 'Pending' && (
+      {state?.message && (state.user?.status === 'Rejected' || !state.user) && (
         <Alert variant="destructive">
           <AlertCircle className="h-4 w-4" />
           <AlertTitle>Error</AlertTitle>
           <AlertDescription>{state.message}</AlertDescription>
         </Alert>
       )}
-       {state?.message && !state.user && (
-        <Alert variant="destructive">
-          <AlertCircle className="h-4 w-4" />
-          <AlertTitle>Error</AlertTitle>
-          <AlertDescription>{state.message}</AlertDescription>
-        </Alert>
-      )}
+
       <SubmitButton />
     </form>
   );
