@@ -155,7 +155,8 @@ export function QrScanner() {
                     <CardTitle>{result.user.name}</CardTitle>
                     <CardDescription>Unique ID: {result.user.uniqueId}</CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-2 text-sm">
+                <CardContent className="space-y-2 text-sm text-left">
+                    <p><strong>Phone:</strong> {result.user.phoneNumber || 'N/A'}</p>
                     <p><strong>Standard:</strong> {result.user.standard || 'N/A'}</p>
                     <p><strong>Email:</strong> {result.user.email || 'N/A'}</p>
                 </CardContent>
