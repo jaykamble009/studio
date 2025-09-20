@@ -444,7 +444,7 @@ export async function registerUserAction(prevState: any, formData: FormData) {
 
   const existingUser = mockUsers.find(u => u.email === email || u.phoneNumber === phoneNumber);
   if (existingUser) {
-    return { success: false, message: "This email or contact number has already been registered." };
+    return { success: false, message: "A user with this email or phone number already exists." };
   }
 
   const uniqueId = `R1${Math.floor(100000 + Math.random() * 900000)}`;
