@@ -83,7 +83,7 @@ export function CreateEventDialog({ children, currentAdmin, allAdmins }: { child
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-md md:max-w-lg">
         <DialogHeader>
           <DialogTitle>Create New Event</DialogTitle>
           <DialogDescription>
@@ -182,26 +182,6 @@ export function CreateEventDialog({ children, currentAdmin, allAdmins }: { child
             <Label htmlFor="description">Description</Label>
             <Textarea id="description" name="description" />
           </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                    <Label htmlFor="registrationStartDate">Reg. Start Date</Label>
-                    <Input id="registrationStartDate" name="registrationStartDate" type="text" placeholder="DD/MM/YY" />
-                </div>
-                 <div className="space-y-2">
-                    <Label htmlFor="registrationStartTime">Reg. Start Time</Label>
-                    <Input id="registrationStartTime" name="registrationStartTime" type="text" placeholder="HH.MM AM/PM" />
-                </div>
-            </div>
-             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                    <Label htmlFor="registrationEndDate">Reg. End Date</Label>
-                    <Input id="registrationEndDate" name="registrationEndDate" type="text" placeholder="DD/MM/YY" />
-                </div>
-                 <div className="space-y-2">
-                    <Label htmlFor="registrationEndTime">Reg. End Time</Label>
-                    <Input id="registrationEndTime" name="registrationEndTime" type="text" placeholder="HH.MM AM/PM" />
-                </div>
-            </div>
 
           <DialogFooter>
             <DialogClose asChild>

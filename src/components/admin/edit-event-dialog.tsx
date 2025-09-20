@@ -95,7 +95,7 @@ export function EditEventDialog({ event, children, disabled }: { event: AppEvent
           Edit
         </button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-md md:max-w-lg">
         <DialogHeader>
           <DialogTitle>Edit Event</DialogTitle>
           <DialogDescription>
@@ -173,26 +173,6 @@ export function EditEventDialog({ event, children, disabled }: { event: AppEvent
             <Label htmlFor="description">Description</Label>
             <Textarea id="description" name="description" defaultValue={event.description} />
           </div>
-           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                    <Label htmlFor="registrationStartDate">Reg. Start Date</Label>
-                    <Input id="registrationStartDate" name="registrationStartDate" type="text" placeholder="DD/MM/YY" defaultValue={event.registrationStartDate}/>
-                </div>
-                 <div className="space-y-2">
-                    <Label htmlFor="registrationStartTime">Reg. Start Time</Label>
-                    <Input id="registrationStartTime" name="registrationStartTime" type="text" placeholder="HH.MM AM/PM" defaultValue={event.registrationStartTime}/>
-                </div>
-            </div>
-             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                    <Label htmlFor="registrationEndDate">Reg. End Date</Label>
-                    <Input id="registrationEndDate" name="registrationEndDate" type="text" placeholder="DD/MM/YY" defaultValue={event.registrationEndDate}/>
-                </div>
-                 <div className="space-y-2">
-                    <Label htmlFor="registrationEndTime">Reg. End Time</Label>
-                    <Input id="registrationEndTime" name="registrationEndTime" type="text" placeholder="HH.MM AM/PM" defaultValue={event.registrationEndTime}/>
-                </div>
-            </div>
           <DialogFooter>
             <DialogClose asChild>
               <Button type="button" variant="outline">Cancel</Button>

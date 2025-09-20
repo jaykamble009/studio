@@ -203,10 +203,6 @@ const eventSchema = z.object({
   venue: z.string().min(1, 'Venue is required'),
   address: z.string().min(1, 'Address is required'),
   description: z.string().optional(),
-  registrationStartDate: z.string().optional(),
-  registrationStartTime: z.string().optional(),
-  registrationEndDate: z.string().optional(),
-  registrationEndTime: z.string().optional(),
   adminId: z.string().min(1, 'Event Admin must be assigned'),
 });
 
@@ -216,10 +212,9 @@ export async function createEventAction(prevState: any, formData: FormData) {
   const validatedFields = eventSchema.safeParse(rawData);
   
   if (!validatedFields.success) {
-    const errors = validatedFields.error.flatten().fieldErrors;
-    if (rawData.time_hr && rawData.time_min && rawData.time_ampm && !errors.time) {
-      // a bit of a hack since time is composed of 3 fields
-    } else {
+    const errors: Record<string, any> = validatedFields.error.flatten().fieldErrors;
+    // Special handling for composite time field
+    if (!rawData.time_hr || !rawData.time_min || !rawData.time_ampm) {
        errors.time = ['Time is incomplete.'];
     }
     return {
@@ -228,7 +223,7 @@ export async function createEventAction(prevState: any, formData: FormData) {
     };
   }
 
-  const { name, date, time_hr, time_min, time_ampm, venue, address, description, adminId, ...regFields } = validatedFields.data;
+  const { name, date, time_hr, time_min, time_ampm, venue, address, description, adminId } = validatedFields.data;
   const time = `${time_hr}:${time_min} ${time_ampm}`;
   
   const admins = await getAdmins();
@@ -250,10 +245,6 @@ export async function createEventAction(prevState: any, formData: FormData) {
     contactInfo: eventAdmin.phoneNumber || '',
     description: description || '',
     secretKey: `secret-${Math.random().toString(36).substring(2, 10)}`,
-    registrationStartDate: regFields.registrationStartDate,
-    registrationStartTime: regFields.registrationStartTime,
-    registrationEndDate: regFields.registrationEndDate,
-    registrationEndTime: regFields.registrationEndTime,
     adminId,
   };
 
@@ -278,10 +269,9 @@ export async function updateEventAction(prevState: any, formData: FormData) {
   const validatedFields = updateEventSchema.safeParse(rawData);
 
   if (!validatedFields.success) {
-    const errors = validatedFields.error.flatten().fieldErrors;
-     if (rawData.time_hr && rawData.time_min && rawData.time_ampm && !errors.time) {
-       // a bit of a hack since time is composed of 3 fields
-    } else {
+    const errors: Record<string, any> = validatedFields.error.flatten().fieldErrors;
+    // Special handling for composite time field
+    if (!rawData.time_hr || !rawData.time_min || !rawData.time_ampm) {
        errors.time = ['Time is incomplete.'];
     }
     return {
