@@ -410,6 +410,7 @@ export async function registerUserAction(prevState: any, formData: FormData) {
   
   const { name, contactNumber, standard, email } = validatedFields.data;
 
+  // If no events exist, create a default one to register against.
   if (mockEvents.length === 0) {
     const defaultEvent: AppEvent = {
         id: 'evt-default',
