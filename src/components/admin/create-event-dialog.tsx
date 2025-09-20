@@ -117,7 +117,7 @@ export function CreateEventDialog({ children, adminId }: { children: React.React
             </div>
             <div className="space-y-2">
               <Label htmlFor="time">Time</Label>
-              <Input id="time" name="time" type="time" required />
+              <Input id="time" name="time" type="text" placeholder="HH.MM AM/PM" required />
               {state?.errors?.time && <p className="text-xs text-destructive">{state.errors.time}</p>}
             </div>
           </div>

@@ -130,7 +130,7 @@ export function EditEventDialog({ event, children, disabled }: { event: AppEvent
             </div>
             <div className="space-y-2">
               <Label htmlFor="time">Time</Label>
-              <Input id="time" name="time" type="time" defaultValue={event.time} required />
+              <Input id="time" name="time" type="text" placeholder="HH.MM AM/PM" defaultValue={event.time} required />
               {state?.errors?.time && <p className="text-xs text-destructive">{state.errors.time}</p>}
             </div>
           </div>
