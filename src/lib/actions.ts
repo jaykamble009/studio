@@ -400,7 +400,9 @@ export async function registerUserAction(prevState: any, formData: FormData) {
 
   if (!validatedFields.success) {
     return {
+      success: false,
       errors: validatedFields.error.flatten().fieldErrors,
+      message: "Please check the fields and try again."
     };
   }
   
@@ -424,12 +426,12 @@ export async function registerUserAction(prevState: any, formData: FormData) {
 
   const eventId = mockEvents[0]?.id;
   if (!eventId) {
-    return { message: "No active event found for registration." };
+    return { success: false, message: "No active event found for registration." };
   }
 
   const existingUser = mockUsers.find(u => u.email === email || u.phoneNumber === contactNumber);
   if (existingUser) {
-    return { message: "This email or contact number has already been registered." };
+    return { success: false, message: "This email or contact number has already been registered." };
   }
 
   const uniqueId = `R1${Math.floor(100000 + Math.random() * 900000)}`;
@@ -450,6 +452,7 @@ export async function registerUserAction(prevState: any, formData: FormData) {
 
   mockUsers.push(newUser);
   revalidatePath('/admin/users');
+  revalidatePath('/admin');
 
   return {
     success: true,
