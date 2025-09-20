@@ -6,10 +6,11 @@ import { AppEvent, User } from '@/lib/definitions';
 import { notFound } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-export default function UserPassPage({ params: { userId } }: { params: { userId: string } }) {
+export default function UserPassPage({ params }: { params: { userId: string } }) {
   const [user, setUser] = useState<User | null>(null);
   const [event, setEvent] = useState<AppEvent | null>(null);
   const [loading, setLoading] = useState(true);
+  const { userId } = params;
 
   useEffect(() => {
     async function fetchData() {
