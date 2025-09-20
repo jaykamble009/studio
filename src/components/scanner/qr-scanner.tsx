@@ -178,18 +178,12 @@ export function QrScanner() {
                     <CardDescription>Unique ID: {result.user.uniqueId}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-2 text-sm">
-                    <p><strong>Event:</strong> {result.event.name}</p>
-                    <div className="flex items-start gap-2">
-                        <MapPin className="w-4 h-4 mt-1 text-muted-foreground" />
-                        <span><strong>Venue:</strong> {result.event.venue}, {result.event.address}</span>
-                    </div>
-                     <div className="flex items-center gap-2">
-                        <Calendar className="w-4 h-4 text-muted-foreground" />
-                        <span><strong>Date & Time:</strong> {new Date(result.event.date).toLocaleDateString()} at {result.event.time}</span>
-                    </div>
-                    <p><strong>Contact:</strong> {result.user.phoneNumber || 'N/A'}</p>
                     <p><strong>Standard:</strong> {result.user.standard || 'N/A'}</p>
                     <p><strong>Email:</strong> {result.user.email || 'N/A'}</p>
+                    <div className="flex items-start gap-2 pt-2">
+                         <Calendar className="w-4 h-4 mt-1 text-muted-foreground" />
+                        <span><strong>Event:</strong> {result.event.name}</span>
+                    </div>
                 </CardContent>
               </Card>
             )}

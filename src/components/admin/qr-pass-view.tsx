@@ -40,7 +40,7 @@ export function QrPassView({ user, event }: { user: User; event: AppEvent }) {
             <div className="text-center">
                 <p className="text-lg font-semibold">{event.name}</p>
                 <p className="text-muted-foreground">Unique ID: {user.uniqueId}</p>
-                <p className="text-muted-foreground">Contact: {user.phoneNumber || 'N/A'}</p>
+                 <a href="tel:+919561274934" className="text-sm text-primary hover:underline">Contact: +91 9561274934</a>
             </div>
              <div className="flex items-center gap-2 text-xs text-muted-foreground font-semibold">
                 <span>Created by Jay Kamble</span>

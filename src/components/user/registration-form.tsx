@@ -6,9 +6,10 @@ import { registerUserAction } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { AlertCircle, PartyPopper } from 'lucide-react';
+import { AlertCircle, PartyPopper, Copy } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import Link from 'next/link';
+import { useToast } from '@/hooks/use-toast';
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -22,6 +23,7 @@ function SubmitButton() {
 export function RegistrationForm() {
   const [state, formAction] = useActionState(registerUserAction, null);
   const [uniqueId, setUniqueId] = useState<string | null>(null);
+  const { toast } = useToast();
 
   useEffect(() => {
     if (state?.success && state.uniqueId) {
@@ -33,6 +35,17 @@ export function RegistrationForm() {
     }
   }, [state]);
 
+  const handleCopy = () => {
+    if (uniqueId) {
+        navigator.clipboard.writeText(uniqueId).then(() => {
+            toast({
+                title: "Copied!",
+                description: "Your Unique ID has been copied to the clipboard.",
+            });
+        });
+    }
+  };
+
   if (uniqueId) {
     return (
         <div className="space-y-4 text-center">
@@ -41,7 +54,12 @@ export function RegistrationForm() {
                 <AlertTitle className="font-bold">Registration Successful!</AlertTitle>
                 <AlertDescription>
                     Your Unique ID is:
-                    <p className="font-bold text-2xl my-2 tracking-widest">{uniqueId}</p>
+                    <div className="flex items-center justify-center gap-2 my-2">
+                        <p className="font-bold text-2xl tracking-widest">{uniqueId}</p>
+                        <Button variant="ghost" size="icon" onClick={handleCopy} className="h-8 w-8">
+                            <Copy className="h-4 w-4"/>
+                        </Button>
+                    </div>
                     Please save this ID. You will need it to get your event pass. This will disappear in 15 seconds.
                 </AlertDescription>
              </Alert>
