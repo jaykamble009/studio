@@ -8,7 +8,7 @@ export default function Home() {
   return (
     <div className="flex flex-col items-center justify-center min-h-screen p-4">
       <div className="absolute top-4 right-4 space-x-4">
-        <Button variant="outline" asChild>
+        <Button variant="outline" asChild className="animate-glow">
             <Link href="/get-pass">
                 <Ticket className="mr-2 h-4 w-4"/>
                 Get Pass

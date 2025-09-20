@@ -390,9 +390,11 @@ export async function removeEventAction(prevState: any, formData: FormData) {
 
 const registrationSchema = z.object({
   name: z.string().min(1, "Name is required"),
-  contactNumber: z.string().min(1, "Contact Number is required"),
+  contactNumber: z.string().length(10, "Phone number must be exactly 10 digits."),
   standard: z.string().min(1, "Standard is required"),
-  email: z.string().email("A valid email is required"),
+  email: z.string().email("A valid email is required").refine((email) => email.endsWith('@gmail.com'), {
+    message: "Must be a valid Gmail address.",
+  }),
 });
 
 export async function registerUserAction(prevState: any, formData: FormData) {
