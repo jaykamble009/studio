@@ -37,5 +37,19 @@
     "eventId": "evt-1",
     "email": "charlie@example.com",
     "entered": false
+  },
+  {
+    "id": "usr-1758353848785",
+    "name": "birsone",
+    "uniqueId": "R1984966",
+    "phoneNumber": "7836436468",
+    "standard": "ty",
+    "email": "brisone@gmail.com",
+    "eventId": "evt-1",
+    "status": "Approved",
+    "location": "",
+    "paymentStatus": "Unpaid",
+    "entered": true,
+    "entryTime": "2025-09-20T07:38:44.011Z"
   }
 ]

@@ -5,13 +5,15 @@ import type { AppEvent, User } from '@/lib/definitions';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import QRCode from 'qrcode.react';
-import { Download, Instagram } from 'lucide-react';
+import { Download, Instagram, MapPin } from 'lucide-react';
 import * as htmlToImage from 'html-to-image';
 
 export function QrPassView({ user, event }: { user: User; event: AppEvent }) {
   const passRef = useRef<HTMLDivElement>(null);
 
   const qrData = `/pass/${user.id}`;
+  
+  const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${event.venue}, ${event.address}`)}`;
 
   const handleDownload = () => {
     if (passRef.current) {
@@ -31,7 +33,9 @@ export function QrPassView({ user, event }: { user: User; event: AppEvent }) {
         <Card ref={passRef} className="w-full max-w-sm overflow-hidden p-0 bg-card">
         <div className="bg-primary text-primary-foreground p-6 text-center">
             <h2 className="text-2xl font-bold font-headline">{user.name}</h2>
-            <p className="text-sm opacity-90">{event.venue} | {new Date(event.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
+             <a href={googleMapsUrl} target="_blank" rel="noopener noreferrer" className="text-sm opacity-90 hover:underline inline-flex items-center gap-1">
+                <MapPin className='h-4 w-4' /> {event.venue} | {new Date(event.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+             </a>
         </div>
         <CardContent className="p-8 flex flex-col items-center justify-center space-y-6">
             <div className="bg-white p-4 inline-block rounded-lg shadow-md border">
@@ -40,7 +44,7 @@ export function QrPassView({ user, event }: { user: User; event: AppEvent }) {
             <div className="text-center">
                 <p className="text-lg font-semibold">{event.name}</p>
                 <p className="text-muted-foreground">Unique ID: {user.uniqueId}</p>
-                 <a href="tel:+919561274934" className="text-sm text-primary hover:underline">Contact: +91 9561274934</a>
+                 <a href={`tel:${event.contactInfo}`} className="text-sm text-primary hover:underline">Contact: {event.contactInfo}</a>
             </div>
              <div className="flex items-center gap-2 text-xs text-muted-foreground font-semibold">
                 <span>Created by Jay Kamble</span>

@@ -74,34 +74,34 @@ export function EditEventDialog({ event, children }: { event: AppEvent, children
           <input type="hidden" name="eventId" value={event.id} />
           <div className="space-y-2">
             <Label htmlFor="name">Event Name</Label>
-            <Input id="name" name="name" defaultValue={event.name} />
+            <Input id="name" name="name" defaultValue={event.name} required />
             {state?.errors?.name && <p className="text-xs text-destructive">{state.errors.name}</p>}
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="date">Date</Label>
-              <Input id="date" name="date" type="date" defaultValue={event.date} />
+              <Input id="date" name="date" type="date" defaultValue={event.date} required />
               {state?.errors?.date && <p className="text-xs text-destructive">{state.errors.date}</p>}
             </div>
             <div className="space-y-2">
               <Label htmlFor="time">Time</Label>
-              <Input id="time" name="time" type="time" defaultValue={event.time} />
+              <Input id="time" name="time" type="time" defaultValue={event.time} required />
               {state?.errors?.time && <p className="text-xs text-destructive">{state.errors.time}</p>}
             </div>
           </div>
           <div className="space-y-2">
             <Label htmlFor="venue">Venue</Label>
-            <Input id="venue" name="venue" defaultValue={event.venue} />
+            <Input id="venue" name="venue" defaultValue={event.venue} required />
             {state?.errors?.venue && <p className="text-xs text-destructive">{state.errors.venue}</p>}
           </div>
            <div className="space-y-2">
             <Label htmlFor="address">Address</Label>
-            <Input id="address" name="address" defaultValue={event.address} />
+            <Input id="address" name="address" defaultValue={event.address} required />
             {state?.errors?.address && <p className="text-xs text-destructive">{state.errors.address}</p>}
           </div>
            <div className="space-y-2">
             <Label htmlFor="contactInfo">Contact Info</Label>
-            <Input id="contactInfo" name="contactInfo" defaultValue={event.contactInfo} />
+            <Input id="contactInfo" name="contactInfo" defaultValue={event.contactInfo} required />
             {state?.errors?.contactInfo && <p className="text-xs text-destructive">{state.errors.contactInfo}</p>}
           </div>
           <div className="space-y-2">

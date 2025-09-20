@@ -72,34 +72,34 @@ export function CreateEventDialog({ children }: { children: React.ReactNode }) {
         <form action={formAction} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="name">Event Name</Label>
-            <Input id="name" name="name" />
+            <Input id="name" name="name" required />
             {state?.errors?.name && <p className="text-xs text-destructive">{state.errors.name}</p>}
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="date">Date</Label>
-              <Input id="date" name="date" type="date" />
+              <Input id="date" name="date" type="date" required />
               {state?.errors?.date && <p className="text-xs text-destructive">{state.errors.date}</p>}
             </div>
             <div className="space-y-2">
               <Label htmlFor="time">Time</Label>
-              <Input id="time" name="time" type="time" />
+              <Input id="time" name="time" type="time" required />
               {state?.errors?.time && <p className="text-xs text-destructive">{state.errors.time}</p>}
             </div>
           </div>
           <div className="space-y-2">
             <Label htmlFor="venue">Venue</Label>
-            <Input id="venue" name="venue" defaultValue="Deogiri College" />
+            <Input id="venue" name="venue" defaultValue="Deogiri College" required />
             {state?.errors?.venue && <p className="text-xs text-destructive">{state.errors.venue}</p>}
           </div>
            <div className="space-y-2">
             <Label htmlFor="address">Address</Label>
-            <Input id="address" name="address" />
+            <Input id="address" name="address" required />
             {state?.errors?.address && <p className="text-xs text-destructive">{state.errors.address}</p>}
           </div>
            <div className="space-y-2">
             <Label htmlFor="contactInfo">Contact Info</Label>
-            <Input id="contactInfo" name="contactInfo" />
+            <Input id="contactInfo" name="contactInfo" required />
             {state?.errors?.contactInfo && <p className="text-xs text-destructive">{state.errors.contactInfo}</p>}
           </div>
           <div className="space-y-2">
