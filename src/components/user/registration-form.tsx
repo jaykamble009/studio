@@ -10,8 +10,6 @@ import { AlertCircle, PartyPopper, Copy, Clock } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
-import { getEvents } from '@/lib/data';
-import { AppEvent } from '@/lib/definitions';
 
 function SubmitButton({ disabled }: { disabled?: boolean }) {
   const { pending } = useFormStatus();
@@ -26,39 +24,6 @@ export function RegistrationForm() {
   const [state, formAction] = useActionState(registerUserAction, null);
   const [uniqueId, setUniqueId] = useState<string | null>(null);
   const { toast } = useToast();
-  const [registrationActive, setRegistrationActive] = useState(true);
-  const [loading, setLoading] = useState(true);
-  const [closedMessage, setClosedMessage] = useState<string | null>(null);
-
-
-  useEffect(() => {
-    async function checkRegistrationStatus() {
-      const events = await getEvents();
-      const now = new Date();
-      
-      const activeEvent = events.find(event => {
-        if (!event.registrationStartDate || !event.registrationEndDate) return true;
-        
-        const startDate = new Date(event.registrationStartDate + (event.registrationStartTime ? 'T' + event.registrationStartTime : 'T00:00:00'));
-        const endDate = new Date(event.registrationEndDate + (event.registrationEndTime ? 'T' + event.registrationEndTime : 'T23:59:59'));
-
-        return now >= startDate && now <= endDate;
-      });
-
-      if (!activeEvent && events.length > 0) {
-        setRegistrationActive(false);
-        setClosedMessage(`Registration for this event is closed. Please contact the admin at ${events[0].contactInfo}.`);
-      } else if (events.length === 0) {
-        setRegistrationActive(false);
-        setClosedMessage('Registration is currently closed as no events are available.');
-      } else {
-        setRegistrationActive(true);
-      }
-
-      setLoading(false);
-    }
-    checkRegistrationStatus();
-  }, []);
 
   useEffect(() => {
     if (state?.success && state.uniqueId) {
@@ -140,16 +105,16 @@ export function RegistrationForm() {
         </Alert>
       )}
 
-      {!loading && !registrationActive && (
+      {state?.message && state.contactInfo &&(
          <Alert>
           <Clock className="h-4 w-4" />
           <AlertTitle>Registration Closed</AlertTitle>
           <AlertDescription>
-            {closedMessage || 'We are not accepting new registrations at this time.'}
+            Registration for this event is closed. Please contact the admin at {state.contactInfo}.
           </AlertDescription>
         </Alert>
       )}
-      <SubmitButton disabled={!registrationActive || loading}/>
+      <SubmitButton />
     </form>
   );
 }

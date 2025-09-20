@@ -13,50 +13,8 @@ import {
   addUser, 
   addEvent, 
   addLog,
-  getLogs
 } from './data';
 import type { User, AppEvent, EntryLog } from './definitions';
-
-/**
- * Parses a custom date (DD/MM/YY) and time (HH.MM AM/PM) string into a Date object.
- * @param dateStr - The date string in DD/MM/YY format.
- * @param timeStr - The time string in HH.MM AM/PM or HH:MM format.
- * @returns A Date object or null if parsing fails.
- */
-function parseCustomDateTime(dateStr: string, timeStr: string): Date | null {
-  try {
-    // Parse date
-    const dateParts = dateStr.match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
-    if (!dateParts) return null;
-    const day = parseInt(dateParts[1], 10);
-    const month = parseInt(dateParts[2], 10) - 1; // Month is 0-indexed
-    let year = parseInt(dateParts[3], 10);
-    if (year < 100) {
-      year += 2000; // Assume 21st century for 2-digit years
-    }
-
-    // Parse time
-    const timeRegex = /(\d{1,2})[:.](\d{2})\s*(AM|PM)?/i;
-    const timeParts = timeStr.match(timeRegex);
-    if (!timeParts) return null;
-    
-    let hours = parseInt(timeParts[1], 10);
-    const minutes = parseInt(timeParts[2], 10);
-    const ampm = timeParts[3]?.toUpperCase();
-
-    if (ampm === 'PM' && hours < 12) {
-      hours += 12;
-    }
-    if (ampm === 'AM' && hours === 12) {
-      hours = 0; // Midnight case
-    }
-    
-    return new Date(year, month, day, hours, minutes);
-  } catch (error) {
-    console.error("Error parsing date/time:", error);
-    return null;
-  }
-}
 
 
 const loginSchema = z.object({
@@ -488,29 +446,8 @@ export async function registerUserAction(prevState: any, formData: FormData) {
      return { success: false, message: "No deadlines are available for assignment." };
   }
 
-  const now = new Date();
-  const activeEvent = events.find(event => {
-    if (!event.registrationStartDate || !event.registrationEndDate || !event.registrationStartTime || !event.registrationEndTime) {
-      return true;
-    }
-    const startDate = parseCustomDateTime(event.registrationStartDate, event.registrationStartTime);
-    const endDate = parseCustomDateTime(event.registrationEndDate, event.registrationEndTime);
-    
-    if (!startDate || !endDate) return true;
+  const activeEvent = events[0];
 
-    return now >= startDate && now <= endDate;
-  });
-
-
-  if (!activeEvent) {
-    const firstEvent = events[0];
-    return { 
-      success: false, 
-      message: `The assignment window for this deadline is closed. Please contact the admin.`,
-      contactInfo: firstEvent?.contactInfo
-    };
-  }
-  
   const users = await getUsers();
   const existingUser = users.find(u => u.email === email || u.phoneNumber === phoneNumber);
   if (existingUser) {

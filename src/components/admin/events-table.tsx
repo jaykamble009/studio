@@ -26,13 +26,10 @@ import { cn } from '@/lib/utils';
 export function EventsTable({ events }: { events: AppEvent[] }) {
 
   const handleEventRemoved = () => {
-    // In a real app, you would likely re-fetch data or use a more robust state management.
-    // For this mock data setup, we can't directly revalidate from the client,
-    // but the action itself handles revalidation which should trigger a data refresh.
-    // This function can be used for client-side state updates if needed.
-    console.log("Deadline removed, UI should update.");
+    // This function can be expanded if client-side state updates are needed post-removal.
+    // For now, revalidation from the server action handles the refresh.
+    console.log("Deadline removed, UI should update via revalidation.");
   };
-
 
   return (
     <div className="rounded-md border">
@@ -75,16 +72,18 @@ export function EventsTable({ events }: { events: AppEvent[] }) {
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                       <EditEventDialog event={event}>
-                          <div className={cn(
-                           'relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors hover:bg-accent',
-                           isEventInPast && 'opacity-50 cursor-not-allowed hover:bg-transparent'
+                       <EditEventDialog event={event} disabled={isEventInPast}>
+                         <button
+                           className={cn(
+                             'relative flex w-full cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors hover:bg-accent',
+                             isEventInPast && 'cursor-not-allowed opacity-50 hover:bg-transparent'
                            )}
-                           onClick={(e) => isEventInPast && e.preventDefault()}
-                           >
+                           disabled={isEventInPast}
+                           onClick={(e) => { if (isEventInPast) e.preventDefault(); }}
+                         >
                            <Pencil className="mr-2 h-4 w-4" />
                            Edit
-                         </div>
+                         </button>
                        </EditEventDialog>
                       <DropdownMenuSeparator />
                       <RemoveEventDialog eventId={event.id} onEventRemoved={handleEventRemoved}>

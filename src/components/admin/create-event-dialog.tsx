@@ -59,6 +59,7 @@ export function CreateEventDialog({ children }: { children: React.ReactNode }) {
                 description: state.message,
             });
             setOpen(false);
+            setDate(undefined);
         } else {
              toast({
                 variant: "destructive",
