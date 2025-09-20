@@ -118,7 +118,7 @@ export function CreateEventDialog({ children, currentAdmin, allAdmins }: { child
             <Input id="name" name="name" required />
             {state?.errors?.name && <p className="text-xs text-destructive">{state.errors.name}</p>}
           </div>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="date">Date</Label>
               <input type="hidden" name="date" value={date ? format(date, "yyyy-MM-dd") : ''} />
@@ -182,7 +182,7 @@ export function CreateEventDialog({ children, currentAdmin, allAdmins }: { child
             <Label htmlFor="description">Description</Label>
             <Textarea id="description" name="description" />
           </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                     <Label htmlFor="registrationStartDate">Reg. Start Date</Label>
                     <Input id="registrationStartDate" name="registrationStartDate" type="text" placeholder="DD/MM/YY" />
@@ -192,7 +192,7 @@ export function CreateEventDialog({ children, currentAdmin, allAdmins }: { child
                     <Input id="registrationStartTime" name="registrationStartTime" type="text" placeholder="HH.MM AM/PM" />
                 </div>
             </div>
-             <div className="grid grid-cols-2 gap-4">
+             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                     <Label htmlFor="registrationEndDate">Reg. End Date</Label>
                     <Input id="registrationEndDate" name="registrationEndDate" type="text" placeholder="DD/MM/YY" />

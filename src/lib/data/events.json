@@ -1,21 +1,5 @@
 [
   {
-    "id": "evt-1758398011402",
-    "name": "last day of school",
-    "date": "2025-09-24",
-    "time": "10 10AM",
-    "venue": "cidco 1",
-    "address": "cidco mahanagar1",
-    "contactInfo": "1234567890",
-    "description": "last day of school ",
-    "secretKey": "secret-efws3for",
-    "registrationStartDate": "22-09-25",
-    "registrationStartTime": "10AM",
-    "registrationEndDate": "22_09-25",
-    "registrationEndTime": "10Pm",
-    "adminId": "admin"
-  },
-  {
     "id": "evt-1",
     "name": "Freshers Party 2025-26",
     "date": "2025-10-29",
