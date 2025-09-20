@@ -3,7 +3,7 @@
 import { z } from 'zod';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
-import { mockUsers, mockEvents, deleteUser, deleteEvent, updateUser } from './data';
+import { mockUsers, mockEvents, deleteUser, deleteEvent, updateUser, updateEvent } from './data';
 import type { User, AppEvent } from './definitions';
 
 const loginSchema = z.object({
@@ -91,11 +91,9 @@ export async function validateQrAction(qrDataString: string): Promise<{ status: 
     }
 
     const pathParts = path.split('/');
-    // Expected path: /pass/{userId} OR /admin/users/{userId}/pass
+    // Expected path: /pass/{userId}
     if (pathParts.length === 3 && pathParts[1] === 'pass') {
       userId = pathParts[2];
-    } else if (pathParts.length === 5 && pathParts[1] === 'admin' && pathParts[2] === 'users' && pathParts[4] === 'pass') {
-      userId = pathParts[3];
     } else {
        return { status: 'invalid', message: 'QR Code contains an invalid URL format.' };
     }
@@ -195,7 +193,7 @@ export async function updateEventAction(prevState: any, formData: FormData) {
   const { eventId, ...eventData } = validatedFields.data;
 
   try {
-    const updated = updateUser(eventId, eventData);
+    const updated = updateEvent(eventId, eventData);
     revalidatePath('/admin/events');
     revalidatePath('/admin/users');
     revalidatePath('/admin');
