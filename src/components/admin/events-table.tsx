@@ -10,7 +10,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { Edit, MoreHorizontal, Trash } from 'lucide-react';
+import { Edit, MoreHorizontal, Trash, Pencil } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -78,7 +78,7 @@ export function EventsTable({ events }: { events: AppEvent[] }) {
                            )}
                            onClick={(e) => isEventInPast && e.preventDefault()}
                            >
-                           <Edit className="mr-2 h-4 w-4" />
+                           <Pencil className="mr-2 h-4 w-4" />
                            Edit
                          </div>
                        </EditEventDialog>
