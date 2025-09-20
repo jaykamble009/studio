@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { QrPassView } from '../admin/qr-pass-view';
-import { AlertCircle } from 'lucide-react';
+import { AlertCircle, Clock } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 
 function SubmitButton() {
@@ -24,7 +24,7 @@ export function GetPassForm() {
   const [showPass, setShowPass] = useState(false);
   
   useEffect(() => {
-    if (state?.user && state?.event) {
+    if (state?.user && state?.event && state.user.status === 'Approved') {
       setShowPass(true);
     } else {
       setShowPass(false);
@@ -35,7 +35,12 @@ export function GetPassForm() {
     return (
         <div className="space-y-4 pt-4">
             <QrPassView user={state.user} event={state.event} />
-            <Button variant="outline" onClick={() => setShowPass(false)} className="w-full">
+            <Button variant="outline" onClick={() => {
+                setShowPass(false);
+                // Ideally, you'd reset the action state here, but this is a simple way to allow re-entry
+                (state as any).message = null; 
+                (state as any).user = null;
+            }} className="w-full">
                 Back
             </Button>
         </div>
@@ -49,7 +54,16 @@ export function GetPassForm() {
         <Input id="identifier" name="identifier" placeholder="Enter your Unique ID" required />
         {state?.errors?.identifier && <p className="text-sm text-destructive">{state.errors.identifier}</p>}
       </div>
-      {state?.message && !state?.user && (
+      
+      {state?.message && state.user?.status === 'Pending' && (
+         <Alert>
+          <Clock className="h-4 w-4" />
+          <AlertTitle>Pending Approval</AlertTitle>
+          <AlertDescription>{state.message}</AlertDescription>
+        </Alert>
+      )}
+
+      {state?.message && state.user?.status !== 'Pending' && (
         <Alert variant="destructive">
           <AlertCircle className="h-4 w-4" />
           <AlertTitle>Error</AlertTitle>

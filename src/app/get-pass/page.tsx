@@ -1,11 +1,20 @@
 import Link from 'next/link';
 import { GetPassForm } from '@/components/user/get-pass-form';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { QrCode, Instagram } from 'lucide-react';
+import { QrCode, Instagram, Home } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 export default function GetPassPage() {
   return (
     <div className="flex flex-col items-center justify-center min-h-screen p-4">
+      <div className="absolute top-4 left-4">
+        <Button variant="outline" asChild>
+           <Link href="/">
+             <Home className="mr-2 h-4 w-4" />
+              Home
+           </Link>
+        </Button>
+      </div>
       <div className="absolute top-4 right-4">
         <Link href="/login" className="text-sm font-medium text-primary hover:underline">
           Admin Login
@@ -16,8 +25,8 @@ export default function GetPassPage() {
           <div className="flex justify-center mb-4">
             <QrCode className="w-12 h-12 text-primary" />
           </div>
-          <CardTitle className="text-2xl font-headline">EventPass</CardTitle>
-          <CardDescription>Enter your Unique ID to get your event pass.</CardDescription>
+          <CardTitle className="text-2xl font-headline">Get Your Pass</CardTitle>
+          <CardDescription>Enter your Unique ID to download your event pass.</CardDescription>
         </CardHeader>
         <CardContent>
           <GetPassForm />

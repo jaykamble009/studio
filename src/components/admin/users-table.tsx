@@ -1,3 +1,5 @@
+'use client';
+
 import type { User } from '@/lib/definitions';
 import {
   Table,
@@ -9,7 +11,7 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Download, MoreHorizontal, Trash } from 'lucide-react';
+import { Download, MoreHorizontal, Trash, Check, X, ThumbsUp, ThumbsDown } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -19,6 +21,47 @@ import {
 } from '@/components/ui/dropdown-menu';
 import Link from 'next/link';
 import { RemoveUserButton } from './remove-user-button';
+import { updateUserStatusAction } from '@/lib/actions';
+import { useToast } from '@/hooks/use-toast';
+
+function StatusBadge({ status }: { status: User['status'] }) {
+    const variant = {
+        'Approved': 'default',
+        'Pending': 'secondary',
+        'Rejected': 'destructive',
+    }[status]  as "default" | "secondary" | "destructive" | null | undefined;
+
+    return <Badge variant={variant}>{status}</Badge>
+}
+
+function StatusActionButton({ userId, status }: { userId: string; status: 'Approved' | 'Rejected' }) {
+    const { toast } = useToast();
+    
+    const handleClick = async () => {
+        const result = await updateUserStatusAction(userId, status);
+        if (result.success) {
+            toast({
+                title: 'Success',
+                description: result.message,
+            });
+        } else {
+            toast({
+                variant: 'destructive',
+                title: 'Error',
+                description: result.message,
+            });
+        }
+    };
+    
+    const isApprove = status === 'Approved';
+
+    return (
+        <Button size="sm" variant={isApprove ? "default" : "destructive"} onClick={handleClick} className="w-full justify-start">
+            {isApprove ? <ThumbsUp className="mr-2 h-4 w-4" /> : <ThumbsDown className="mr-2 h-4 w-4" />}
+            {status}
+        </Button>
+    );
+}
 
 export function UsersTable({ users }: { users: User[] }) {
   return (
@@ -30,7 +73,7 @@ export function UsersTable({ users }: { users: User[] }) {
             <TableHead>Unique ID</TableHead>
             <TableHead>Contact</TableHead>
             <TableHead>Email</TableHead>
-            <TableHead>Payment</TableHead>
+            <TableHead>Status</TableHead>
             <TableHead className="text-right">Actions</TableHead>
           </TableRow>
         </TableHeader>
@@ -46,13 +89,11 @@ export function UsersTable({ users }: { users: User[] }) {
             return (
               <TableRow key={user.id}>
                 <TableCell className="font-medium">{user.name}</TableCell>
-                <TableCell>{user.rollNo}</TableCell>
+                <TableCell>{user.uniqueId}</TableCell>
                 <TableCell>{user.phoneNumber || 'N/A'}</TableCell>
                 <TableCell>{user.email || 'N/A'}</TableCell>
                 <TableCell>
-                  <Badge variant={user.paymentStatus === 'Paid' ? 'default' : 'destructive'}>
-                    {user.paymentStatus}
-                  </Badge>
+                  <StatusBadge status={user.status} />
                 </TableCell>
                 <TableCell className="text-right">
                   <DropdownMenu>
@@ -69,6 +110,17 @@ export function UsersTable({ users }: { users: User[] }) {
                             Download Pass
                          </Link>
                       </DropdownMenuItem>
+                       {user.status === 'Pending' && (
+                           <>
+                            <DropdownMenuSeparator />
+                             <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                               <StatusActionButton userId={user.id} status="Approved" />
+                             </DropdownMenuItem>
+                             <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                               <StatusActionButton userId={user.id} status="Rejected" />
+                            </DropdownMenuItem>
+                           </>
+                       )}
                       <DropdownMenuSeparator />
                       <RemoveUserButton userId={user.id}>
                          <div className='relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm text-destructive outline-none transition-colors hover:bg-accent hover:text-destructive-foreground'>

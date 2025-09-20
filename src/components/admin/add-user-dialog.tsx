@@ -76,6 +76,11 @@ export function AddUserDialog({ children, eventId, defaultLocation }: { children
             {state?.errors?.name && <p className="text-xs text-destructive">{state.errors.name}</p>}
           </div>
            <div className="space-y-2">
+            <Label htmlFor="standard">Standard (Year)</Label>
+            <Input id="standard" name="standard" required/>
+            {state?.errors?.standard && <p className="text-xs text-destructive">{state.errors.standard}</p>}
+          </div>
+           <div className="space-y-2">
             <Label htmlFor="location">Location</Label>
             <Input id="location" name="location" defaultValue={defaultLocation} />
             {state?.errors?.location && <p className="text-xs text-destructive">{state.errors.location}</p>}
@@ -86,8 +91,8 @@ export function AddUserDialog({ children, eventId, defaultLocation }: { children
              {state?.errors?.phoneNumber && <p className="text-xs text-destructive">{state.errors.phoneNumber}</p>}
           </div>
            <div className="space-y-2">
-            <Label htmlFor="email">Email (Optional)</Label>
-            <Input id="email" name="email" type="email" />
+            <Label htmlFor="email">Email</Label>
+            <Input id="email" name="email" type="email" required/>
              {state?.errors?.email && <p className="text-xs text-destructive">{state.errors.email}</p>}
           </div>
           <DialogFooter>

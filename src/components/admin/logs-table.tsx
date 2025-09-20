@@ -31,7 +31,7 @@ export function LogsTable({ logs }: { logs: EntryLog[] }) {
           {logs.map((log) => (
             <TableRow key={log.id}>
               <TableCell className="font-medium">{log.userName}</TableCell>
-              <TableCell>{log.rollNo}</TableCell>
+              <TableCell>{log.uniqueId}</TableCell>
               <TableCell>
                 {new Date(log.entryTime).toLocaleString()}
               </TableCell>

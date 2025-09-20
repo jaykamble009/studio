@@ -100,18 +100,23 @@ export function AddUserToEventDialog({ children }: { children: React.ReactNode }
             {state?.errors?.name && <p className="text-xs text-destructive">{state.errors.name}</p>}
           </div>
           <div className="space-y-2">
+            <Label htmlFor="standard-dialog">Standard (Year)</Label>
+            <Input id="standard-dialog" name="standard" required/>
+            {state?.errors?.standard && <p className="text-xs text-destructive">{state.errors.standard}</p>}
+          </div>
+          <div className="space-y-2">
             <Label htmlFor="location-dialog">Location</Label>
             <Input id="location-dialog" name="location" />
              {state?.errors?.location && <p className="text-xs text-destructive">{state.errors.location}</p>}
           </div>
           <div className="space-y-2">
             <Label htmlFor="phoneNumber-dialog">Contact Number</Label>
-            <Input id="phoneNumber-dialog" name="phoneNumber" type="tel" />
+            <Input id="phoneNumber-dialog" name="phoneNumber" type="tel" required/>
              {state?.errors?.phoneNumber && <p className="text-xs text-destructive">{state.errors.phoneNumber}</p>}
           </div>
            <div className="space-y-2">
-            <Label htmlFor="email-dialog">Email (Optional)</Label>
-            <Input id="email-dialog" name="email" type="email" />
+            <Label htmlFor="email-dialog">Email</Label>
+            <Input id="email-dialog" name="email" type="email" required/>
              {state?.errors?.email && <p className="text-xs text-destructive">{state.errors.email}</p>}
           </div>
           <DialogFooter>

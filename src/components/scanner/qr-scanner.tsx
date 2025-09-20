@@ -175,7 +175,7 @@ export function QrScanner() {
               <Card className="w-full">
                 <CardHeader>
                     <CardTitle>{result.user.name}</CardTitle>
-                    <CardDescription>Unique ID: {result.user.rollNo}</CardDescription>
+                    <CardDescription>Unique ID: {result.user.uniqueId}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-2 text-sm">
                     <p><strong>Event:</strong> {result.event.name}</p>
@@ -188,7 +188,7 @@ export function QrScanner() {
                         <span><strong>Date & Time:</strong> {new Date(result.event.date).toLocaleDateString()} at {result.event.time}</span>
                     </div>
                     <p><strong>Contact:</strong> {result.user.phoneNumber || 'N/A'}</p>
-                    <p><strong>Location:</strong> {result.user.location || 'N/A'}</p>
+                    <p><strong>Standard:</strong> {result.user.standard || 'N/A'}</p>
                     <p><strong>Email:</strong> {result.user.email || 'N/A'}</p>
                 </CardContent>
               </Card>

@@ -1,13 +1,20 @@
 import Link from 'next/link';
-import { GetPassForm } from '@/components/user/get-pass-form';
+import { RegistrationForm } from '@/components/user/registration-form';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { QrCode, Instagram } from 'lucide-react';
+import { QrCode, Instagram, Ticket } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 export default function Home() {
   return (
     <div className="flex flex-col items-center justify-center min-h-screen p-4">
-      <div className="absolute top-4 right-4">
-        <Link href="/login" className="text-sm font-medium text-primary hover:underline">
+      <div className="absolute top-4 right-4 space-x-4">
+        <Button variant="outline" asChild>
+            <Link href="/get-pass">
+                <Ticket className="mr-2 h-4 w-4"/>
+                Get Pass
+            </Link>
+        </Button>
+        <Link href="/login" className="text-sm font-medium text-primary hover:underline self-center">
           Admin Login
         </Link>
       </div>
@@ -16,11 +23,11 @@ export default function Home() {
           <div className="flex justify-center mb-4">
             <QrCode className="w-12 h-12 text-primary" />
           </div>
-          <CardTitle className="text-2xl font-headline">EventPass</CardTitle>
-          <CardDescription>Enter your Unique ID to get your event pass.</CardDescription>
+          <CardTitle className="text-2xl font-headline">EventPass Registration</CardTitle>
+          <CardDescription>Register here to get your unique ID for the event.</CardDescription>
         </CardHeader>
         <CardContent>
-          <GetPassForm />
+          <RegistrationForm />
         </CardContent>
       </Card>
       <div className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">

@@ -18,7 +18,7 @@ export function QrPassView({ user, event }: { user: User; event: AppEvent }) {
       htmlToImage.toPng(passRef.current)
         .then(function (dataUrl) {
           const link = document.createElement('a');
-          link.download = `EventPass-${user.rollNo}.png`;
+          link.download = `EventPass-${user.uniqueId}.png`;
           link.href = dataUrl;
           link.click();
         });
@@ -39,7 +39,7 @@ export function QrPassView({ user, event }: { user: User; event: AppEvent }) {
             </div>
             <div className="text-center">
                 <p className="text-lg font-semibold">{event.name}</p>
-                <p className="text-muted-foreground">Unique ID: {user.rollNo}</p>
+                <p className="text-muted-foreground">Unique ID: {user.uniqueId}</p>
                 <p className="text-muted-foreground">Contact: {user.phoneNumber || 'N/A'}</p>
             </div>
              <div className="flex items-center gap-2 text-xs text-muted-foreground font-semibold">

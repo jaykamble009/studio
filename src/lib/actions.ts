@@ -47,10 +47,18 @@ export async function getPassAction(prevState: any, formData: FormData) {
   }
 
   const { identifier } = validatedFields.data;
-  const user = mockUsers.find((u) => u.rollNo.toLowerCase() === identifier.toLowerCase());
+  const user = mockUsers.find((u) => u.uniqueId.toLowerCase() === identifier.toLowerCase());
 
   if (!user) {
     return { message: 'No user found with that Unique ID. Please check the ID and try again.' };
+  }
+  
+  if (user.status === 'Pending') {
+    return { message: 'Your registration is pending approval.', user };
+  }
+
+  if (user.status === 'Rejected') {
+    return { message: 'Your registration has been rejected. Please contact the event organizer.', user };
   }
 
   const event = mockEvents.find((e) => e.id === user.eventId);
@@ -103,6 +111,10 @@ export async function validateQrAction(qrDataString: string): Promise<{ status: 
 
   if (!event) {
     return { status: 'invalid', message: `Event for user ${user.name} not found.` };
+  }
+
+  if (user.status !== 'Approved') {
+    return { status: 'invalid', message: `User ${user.name} is not approved for this event. Status: ${user.status}` };
   }
   
   if(!user.entered) {
@@ -197,9 +209,10 @@ export async function updateEventAction(prevState: any, formData: FormData) {
 
 const addUserSchema = z.object({
   name: z.string().min(1, "Name is required"),
+  standard: z.string().min(1, "Standard is required"),
   location: z.string().optional(),
-  phoneNumber: z.string().optional(),
-  email: z.string().email().optional().or(z.literal('')),
+  phoneNumber: z.string().min(1, "Contact number is required"),
+  email: z.string().email("Invalid email address"),
   eventId: z.string(),
 });
 
@@ -214,18 +227,28 @@ export async function addUserAction(prevState: any, formData: FormData) {
     };
   }
 
-  const { name, eventId, ...otherData } = validatedFields.data;
+  const { name, eventId, email, phoneNumber, ...otherData } = validatedFields.data;
+
+  const existingUser = mockUsers.find(u => u.email === email || u.phoneNumber === phoneNumber);
+  if (existingUser) {
+    return {
+      success: false,
+      message: 'A user with this email or phone number already exists.',
+    };
+  }
   
-  const finalRollNo = `R1${Math.floor(100000 + Math.random() * 900000)}`;
+  const finalUniqueId = `R1${Math.floor(100000 + Math.random() * 900000)}`;
 
   const newUser: User = {
     id: `usr-${Date.now()}`,
-    rollNo: finalRollNo,
+    uniqueId: finalUniqueId,
     name,
     eventId,
+    email,
+    phoneNumber,
+    standard: otherData.standard,
     location: otherData.location || '',
-    email: otherData.email || undefined,
-    phoneNumber: otherData.phoneNumber,
+    status: 'Approved', // Users added by admin are auto-approved
     paymentStatus: 'Paid',
     entered: false,
   };
@@ -237,18 +260,19 @@ export async function addUserAction(prevState: any, formData: FormData) {
 
   return {
     success: true,
-    message: `Successfully added ${name}. Their Unique ID is ${newUser.rollNo}.`,
+    message: `Successfully added ${name}. Their Unique ID is ${newUser.uniqueId}.`,
     user: newUser
   };
 }
 
 const csvUserSchema = z.object({
     name: z.string(),
-    rollNo: z.string().optional(),
+    uniqueId: z.string().optional(),
     location: z.string().optional(),
     email: z.string().email().optional(),
     phoneNumber: z.string().optional(),
     whatsappNumber: z.string().optional(),
+    standard: z.string().optional(),
 });
 
 export async function addUsersFromCsvAction(prevState: any, formData: FormData) {
@@ -265,10 +289,14 @@ export async function addUsersFromCsvAction(prevState: any, formData: FormData) 
 
     const newUsers: User[] = usersToInsert.map((u, index) => ({
         id: `usr-${Date.now()}-${index}`,
-        rollNo: u.rollNo || `R1${Math.floor(100000 + Math.random() * 900000)}`,
-        ...u,
+        uniqueId: u.uniqueId || `R1${Math.floor(100000 + Math.random() * 900000)}`,
+        name: u.name,
+        email: u.email,
+        phoneNumber: u.phoneNumber,
+        standard: u.standard || 'N/A',
         location: u.location || '',
         eventId,
+        status: 'Approved',
         paymentStatus: 'Paid',
         entered: false,
     }));
@@ -285,7 +313,7 @@ export async function addUsersFromCsvAction(prevState: any, formData: FormData) 
     if (error instanceof z.ZodError) {
         return { success: false, message: `CSV validation failed: ${error.errors.map(e => e.message).join(', ')}` };
     }
-    return { success: false, message: 'Failed to process CSV file. Make sure it is formatted correctly with columns: name, location, phoneNumber, email.' };
+    return { success: false, message: 'Failed to process CSV file. Make sure it is formatted correctly with columns: name, location, phoneNumber, email, standard.' };
   }
 }
 
@@ -354,4 +382,78 @@ export async function removeEventAction(prevState: any, formData: FormData) {
       message: 'Failed to remove event.',
     };
   }
+}
+
+const registrationSchema = z.object({
+  name: z.string().min(1, "Name is required"),
+  contactNumber: z.string().min(1, "Contact Number is required"),
+  standard: z.string().min(1, "Standard is required"),
+  email: z.string().email("A valid email is required"),
+});
+
+export async function registerUserAction(prevState: any, formData: FormData) {
+  const validatedFields = registrationSchema.safeParse(Object.fromEntries(formData.entries()));
+
+  if (!validatedFields.success) {
+    return {
+      errors: validatedFields.error.flatten().fieldErrors,
+    };
+  }
+  
+  const { name, contactNumber, standard, email } = validatedFields.data;
+
+  // Assume one event for simplicity
+  const eventId = mockEvents[0].id;
+  if (!eventId) {
+    return { message: "No active event found for registration." };
+  }
+
+  const existingUser = mockUsers.find(u => u.email === email || u.phoneNumber === contactNumber);
+  if (existingUser) {
+    return { message: "This email or contact number has already been registered." };
+  }
+
+  const uniqueId = `R1${Math.floor(100000 + Math.random() * 900000)}`;
+
+  const newUser: User = {
+    id: `usr-${Date.now()}`,
+    name,
+    uniqueId,
+    phoneNumber: contactNumber,
+    standard,
+    email,
+    eventId,
+    status: 'Pending',
+    location: '',
+    paymentStatus: 'Unpaid', // Or based on your logic
+    entered: false,
+  };
+
+  mockUsers.push(newUser);
+  revalidatePath('/admin/users');
+
+  return {
+    success: true,
+    uniqueId: uniqueId,
+    message: 'Registration successful! Your Unique ID is displayed below.'
+  };
+}
+
+
+export async function updateUserStatusAction(userId: string, status: 'Approved' | 'Rejected') {
+    try {
+        const userIndex = mockUsers.findIndex(u => u.id === userId);
+        if (userIndex === -1) {
+            return { success: false, message: 'User not found.' };
+        }
+        
+        mockUsers[userIndex].status = status;
+        
+        revalidatePath('/admin/users');
+        revalidatePath('/admin');
+
+        return { success: true, message: `User status updated to ${status}.` };
+    } catch (error) {
+        return { success: false, message: 'An error occurred while updating user status.' };
+    }
 }

@@ -18,8 +18,10 @@ export let mockUsers: User[] = [
   {
     id: 'usr-101',
     name: 'Alice Johnson',
-    rollNo: 'R101',
+    uniqueId: 'R101',
     location: 'New York, NY',
+    standard: 'FY',
+    status: 'Approved',
     paymentStatus: 'Paid',
     eventId: 'evt-1',
     email: 'alice@example.com',
@@ -30,8 +32,10 @@ export let mockUsers: User[] = [
   {
     id: 'usr-102',
     name: 'Bob Williams',
-    rollNo: 'R102',
+    uniqueId: 'R102',
     location: 'San Francisco, CA',
+    standard: 'SY',
+    status: 'Approved',
     paymentStatus: 'Paid',
     eventId: 'evt-1',
     phoneNumber: '4445556666',
@@ -41,8 +45,10 @@ export let mockUsers: User[] = [
   {
     id: 'usr-103',
     name: 'Charlie Brown',
-    rollNo: 'R103',
+    uniqueId: 'R103',
     location: 'Austin, TX',
+    standard: 'TY',
+    status: 'Pending',
     paymentStatus: 'Unpaid',
     eventId: 'evt-1',
     email: 'charlie@example.com',
@@ -54,7 +60,7 @@ export let mockLogs: EntryLog[] = [
   {
     id: 'log-1',
     userName: 'Bob Williams',
-    rollNo: 'R102',
+    uniqueId: 'R102',
     entryTime: '2024-10-29T09:15:00Z',
     eventId: 'evt-1'
   },
