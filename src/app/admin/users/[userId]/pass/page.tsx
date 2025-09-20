@@ -10,10 +10,10 @@ export default function UserPassPage({ params }: { params: { userId: string } })
   const [user, setUser] = useState<User | null>(null);
   const [event, setEvent] = useState<AppEvent | null>(null);
   const [loading, setLoading] = useState(true);
-  const { userId } = params;
 
   useEffect(() => {
     async function fetchData() {
+      const { userId } = params;
       const users = await getUsers();
       const foundUser = users.find((u) => u.id === userId);
       if (!foundUser) {
@@ -30,7 +30,7 @@ export default function UserPassPage({ params }: { params: { userId: string } })
       setLoading(false);
     }
     fetchData();
-  }, [userId]);
+  }, [params]);
 
   if (loading) {
     return <div>Loading...</div>;

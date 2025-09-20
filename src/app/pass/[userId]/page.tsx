@@ -9,10 +9,10 @@ export default function PublicUserPassPage({ params }: { params: { userId: strin
   const [user, setUser] = useState<User | null>(null);
   const [event, setEvent] = useState<AppEvent | null>(null);
   const [loading, setLoading] = useState(true);
-  const { userId } = params;
-
+  
   useEffect(() => {
     async function fetchData() {
+      const { userId } = params;
       const users = await getUsers();
       const foundUser = users.find((u) => u.id === userId);
       
@@ -35,7 +35,7 @@ export default function PublicUserPassPage({ params }: { params: { userId: strin
       setLoading(false);
     }
     fetchData();
-  }, [userId]);
+  }, [params]);
 
   if (loading) {
     return (
