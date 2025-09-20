@@ -60,7 +60,7 @@ export async function getPassAction(prevState: any, formData: FormData): Promise
   }
   
   if (user.status === 'Pending') {
-    return { message: 'Your request is pending. Do not download the pass until admin approval. Admin may take 5–10 minutes to approve the request.', user };
+    return { message: 'Your registration request is under review. Please wait for admin approval. This may take 5–10 minutes.', user };
   }
 
   if (user.status === 'Rejected') {
