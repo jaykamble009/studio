@@ -17,12 +17,9 @@ import {
   LayoutDashboard,
   Users,
   Calendar,
-  QrCode,
   LogOut,
-  Settings,
-  Moon,
-  Sun,
   Ticket,
+  Clock,
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
 
@@ -36,8 +33,8 @@ export default function AdminLayout({
       <Sidebar>
         <SidebarHeader>
           <div className="flex items-center gap-2">
-            <Ticket className="w-8 h-8 text-primary" />
-            <h1 className="text-xl font-headline font-semibold">EventPass</h1>
+            <Clock className="w-8 h-8 text-primary" />
+            <h1 className="text-xl font-headline font-semibold">DeadlineApp</h1>
           </div>
         </SidebarHeader>
         <SidebarContent>
@@ -54,7 +51,7 @@ export default function AdminLayout({
               <SidebarMenuButton asChild>
                 <Link href="/admin/events">
                   <Calendar />
-                  Events
+                  Deadlines
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -62,23 +59,7 @@ export default function AdminLayout({
               <SidebarMenuButton asChild>
                 <Link href="/admin/users">
                   <Users />
-                  Users & Passes
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-             <SidebarMenuItem>
-              <SidebarMenuButton asChild>
-                <Link href="/admin/logs">
-                  <QrCode />
-                  Entry Logs
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild>
-                <Link href="/scan">
-                  <QrCode />
-                  Scanner
+                  Students
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>

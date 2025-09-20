@@ -47,7 +47,7 @@ export function RemoveUserButton({ userId, children }: { userId: string, childre
         <AlertDialogHeader>
           <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
           <AlertDialogDescription>
-            This action cannot be undone. This will permanently remove the user and their associated data.
+            This action cannot be undone. This will permanently remove the student and their associated data.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -57,7 +57,7 @@ export function RemoveUserButton({ userId, children }: { userId: string, childre
             <AlertDialogAction asChild>
                 <Button type="submit" variant="destructive">
                     <Trash className="mr-2 h-4 w-4" />
-                    Yes, remove user
+                    Yes, remove student
                 </Button>
             </AlertDialogAction>
           </form>

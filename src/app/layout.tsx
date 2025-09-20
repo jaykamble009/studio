@@ -4,8 +4,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { ThemeProvider } from '@/components/theme-provider';
 
 export const metadata: Metadata = {
-  title: 'EventPass',
-  description: 'Event Organizer System',
+  title: 'DeadlineApp',
+  description: 'Deadline Management System',
 };
 
 export default function RootLayout({

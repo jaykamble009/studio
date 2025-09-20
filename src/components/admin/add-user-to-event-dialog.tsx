@@ -38,7 +38,7 @@ function SubmitButton() {
           Adding...
         </>
       ) : (
-        'Add User'
+        'Add Student'
       )}
     </Button>
   );
@@ -83,18 +83,18 @@ export function AddUserToEventDialog({ children }: { children: React.ReactNode }
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Add New User</DialogTitle>
+          <DialogTitle>Add New Student</DialogTitle>
           <DialogDescription>
-            Fill in the user's details and select an event. A Unique ID will be generated automatically.
+            Fill in the student's details and select a deadline. An ID will be generated automatically.
           </DialogDescription>
         </DialogHeader>
         <form action={formAction} className="space-y-4">
           {selectedEventId && <input type="hidden" name="eventId" value={selectedEventId} />}
           <div className="space-y-2">
-            <Label htmlFor="eventId-dialog">Event</Label>
+            <Label htmlFor="eventId-dialog">Deadline</Label>
              <Select name="eventId" value={selectedEventId} onValueChange={setSelectedEventId} required>
                 <SelectTrigger id="eventId-dialog">
-                    <SelectValue placeholder="Select an event" />
+                    <SelectValue placeholder="Select a deadline" />
                 </SelectTrigger>
                 <SelectContent>
                     {events.map(event => (
@@ -111,7 +111,7 @@ export function AddUserToEventDialog({ children }: { children: React.ReactNode }
             {state?.errors?.name && <p className="text-xs text-destructive">{state.errors.name}</p>}
           </div>
           <div className="space-y-2">
-            <Label htmlFor="standard-dialog">Standard (Year)</Label>
+            <Label htmlFor="standard-dialog">Grade/Class</Label>
             <Input id="standard-dialog" name="standard" required/>
             {state?.errors?.standard && <p className="text-xs text-destructive">{state.errors.standard}</p>}
           </div>

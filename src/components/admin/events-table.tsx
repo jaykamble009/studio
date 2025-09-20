@@ -10,7 +10,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { Edit, MoreHorizontal, Trash, Pencil } from 'lucide-react';
+import { MoreHorizontal, Trash, Pencil } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -20,7 +20,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { RemoveEventDialog } from './remove-event-dialog';
 import { EditEventDialog } from './edit-event-dialog';
-import { format, isBefore, startOfToday } from 'date-fns';
+import { format, isBefore, parseISO } from 'date-fns';
 import { cn } from '@/lib/utils';
 
 export function EventsTable({ events }: { events: AppEvent[] }) {
@@ -30,7 +30,7 @@ export function EventsTable({ events }: { events: AppEvent[] }) {
     // For this mock data setup, we can't directly revalidate from the client,
     // but the action itself handles revalidation which should trigger a data refresh.
     // This function can be used for client-side state updates if needed.
-    console.log("Event removed, UI should update.");
+    console.log("Deadline removed, UI should update.");
   };
 
 
@@ -39,9 +39,9 @@ export function EventsTable({ events }: { events: AppEvent[] }) {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Event Name</TableHead>
+            <TableHead>Deadline Name</TableHead>
             <TableHead>Date</TableHead>
-            <TableHead>Venue</TableHead>
+            <TableHead>Status</TableHead>
             <TableHead className="text-right">Actions</TableHead>
           </TableRow>
         </TableHeader>
@@ -49,19 +49,23 @@ export function EventsTable({ events }: { events: AppEvent[] }) {
            {events.length === 0 && (
             <TableRow>
               <TableCell colSpan={4} className="h-24 text-center">
-                No events found.
+                No deadlines found.
               </TableCell>
             </TableRow>
           )}
           {events.map((event) => {
-            const eventDate = new Date(event.date);
-            const isEventInPast = isBefore(eventDate, startOfToday());
+            const eventDate = parseISO(event.date);
+            const isEventInPast = isBefore(eventDate, new Date());
             
             return (
               <TableRow key={event.id}>
                 <TableCell className="font-medium">{event.name}</TableCell>
-                <TableCell>{format(eventDate, 'dd/MM/yy')}</TableCell>
-                <TableCell>{event.venue}</TableCell>
+                <TableCell>{format(eventDate, 'PPP')}</TableCell>
+                <TableCell>
+                  <span className={cn('px-2 py-1 text-xs font-semibold rounded-full', isEventInPast ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800')}>
+                    {isEventInPast ? 'Past' : 'Upcoming'}
+                  </span>
+                </TableCell>
                 <TableCell className="text-right">
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>

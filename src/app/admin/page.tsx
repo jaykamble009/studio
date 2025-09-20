@@ -25,15 +25,9 @@ export default function AdminDashboardPage() {
       <div className="flex items-center justify-between space-y-2">
         <h2 className="text-3xl font-bold tracking-tight font-headline">Dashboard</h2>
         <div className="flex items-center space-x-2">
-           <Button variant="outline" asChild>
-            <Link href="/scan">
-              <QrCode className="mr-2 h-4 w-4" />
-              Scan QR
-            </Link>
-          </Button>
            <AddUserToEventDialog>
              <Button>
-                <UserPlus className="mr-2 h-4 w-4" /> Add User
+                <UserPlus className="mr-2 h-4 w-4" /> Add Student
              </Button>
           </AddUserToEventDialog>
         </div>
@@ -43,9 +37,9 @@ export default function AdminDashboardPage() {
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-1">
         <Card className="col-span-1">
           <CardHeader>
-            <CardTitle>Pending Registration Requests</CardTitle>
+            <CardTitle>Pending Submissions</CardTitle>
             <CardDescription>
-              Review and approve or reject new user registrations.
+              Review and manage pending student submissions.
             </CardDescription>
           </CardHeader>
           <CardContent>
