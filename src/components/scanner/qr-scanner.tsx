@@ -12,7 +12,7 @@ import {
   AlertDialogDescription,
   AlertDialogFooter,
 } from '@/components/ui/alert-dialog';
-import { CheckCircle, XCircle, Loader2, User as UserIcon, Calendar, MapPin, AlertTriangle } from 'lucide-react';
+import { CheckCircle, XCircle, Loader2, AlertTriangle } from 'lucide-react';
 import type { User, AppEvent } from '@/lib/definitions';
 import { Button } from '../ui/button';
 import { Alert, AlertTitle } from '../ui/alert';
@@ -103,30 +103,8 @@ export function QrScanner() {
   }, []);
 
   const handleCloseDialog = () => {
-    setResult({ status: 'idle', message: '' });
-    if(scannerRef.current && !scannerRef.current.isScanning) {
-       scannerRef.current.start(
-         { facingMode: "environment" },
-         { fps: 10, qrbox: 250 },
-         async (decodedText) => {
-           if (scannerRef.current?.isScanning) {
-              setIsScanning(false);
-              await scannerRef.current.stop();
-              const validationResult = await validateQrAction(decodedText);
-              setResult(validationResult);
-           }
-         },
-         (errorMessage) => {}
-       ).then(() => {
-          setIsScanning(true);
-          setResult({ status: 'scanning', message: 'Point camera at a QR code' });
-       }).catch(err => {
-         setResult({ status: 'error', message: 'Failed to restart scanner.' });
-       });
-    } else if (!scannerRef.current) {
-        // Re-initialize if scanner is gone
-        window.location.reload();
-    }
+    // Reload the page to ensure a clean state for the scanner
+    window.location.reload();
   };
   
   const ResultIcon = () => {
@@ -180,10 +158,6 @@ export function QrScanner() {
                 <CardContent className="space-y-2 text-sm">
                     <p><strong>Standard:</strong> {result.user.standard || 'N/A'}</p>
                     <p><strong>Email:</strong> {result.user.email || 'N/A'}</p>
-                    <div className="flex items-start gap-2 pt-2">
-                         <Calendar className="w-4 h-4 mt-1 text-muted-foreground" />
-                        <span><strong>Event:</strong> {result.event.name}</span>
-                    </div>
                 </CardContent>
               </Card>
             )}

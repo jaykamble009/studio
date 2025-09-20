@@ -402,11 +402,9 @@ export async function removeEventAction(prevState: any, formData: FormData) {
 
 const registrationSchema = z.object({
   name: z.string().min(1, "Name is required"),
-  contactNumber: z.string().length(10, "Contact number must be exactly 10 digits."),
+  phoneNumber: z.string().length(10, "Contact number must be exactly 10 digits."),
   standard: z.string().min(1, "Standard is required"),
-  email: z.string().email("A valid email is required").refine((email) => email.endsWith('@gmail.com'), {
-    message: "Must be a valid Gmail address.",
-  }),
+  email: z.string().email("A valid email is required"),
 });
 
 export async function registerUserAction(prevState: any, formData: FormData) {
@@ -420,7 +418,7 @@ export async function registerUserAction(prevState: any, formData: FormData) {
     };
   }
   
-  const { name, contactNumber, standard, email } = validatedFields.data;
+  const { name, phoneNumber, standard, email } = validatedFields.data;
 
   // If no events exist, create a default one to register against.
   if (mockEvents.length === 0) {
@@ -444,7 +442,7 @@ export async function registerUserAction(prevState: any, formData: FormData) {
     return { success: false, message: "No active event found for registration." };
   }
 
-  const existingUser = mockUsers.find(u => u.email === email || u.phoneNumber === contactNumber);
+  const existingUser = mockUsers.find(u => u.email === email || u.phoneNumber === phoneNumber);
   if (existingUser) {
     return { success: false, message: "This email or contact number has already been registered." };
   }
@@ -455,7 +453,7 @@ export async function registerUserAction(prevState: any, formData: FormData) {
     id: `usr-${Date.now()}`,
     name,
     uniqueId,
-    phoneNumber: contactNumber,
+    phoneNumber: phoneNumber,
     standard,
     email,
     eventId,
