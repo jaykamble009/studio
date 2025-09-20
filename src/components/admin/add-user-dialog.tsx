@@ -18,6 +18,7 @@ import { Label } from "@/components/ui/label";
 import { addUserAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
+import { AppEvent } from '@/lib/definitions';
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -35,7 +36,7 @@ function SubmitButton() {
   );
 }
 
-export function AddUserDialog({ children, eventId, defaultLocation }: { children: React.ReactNode, eventId: string, defaultLocation?: string }) {
+export function AddUserDialog({ children, event }: { children: React.ReactNode, event: AppEvent }) {
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
   const [state, formAction] = useActionState(addUserAction, null);
@@ -69,7 +70,7 @@ export function AddUserDialog({ children, eventId, defaultLocation }: { children
           </DialogDescription>
         </DialogHeader>
         <form action={formAction} className="space-y-4">
-          <input type="hidden" name="eventId" value={eventId} />
+          <input type="hidden" name="eventId" value={event.id} />
           <div className="space-y-2">
             <Label htmlFor="name">Full Name</Label>
             <Input id="name" name="name" required/>
@@ -83,13 +84,13 @@ export function AddUserDialog({ children, eventId, defaultLocation }: { children
             </div>
             <div className="space-y-2">
               <Label htmlFor="location">Location</Label>
-              <Input id="location" name="location" defaultValue={defaultLocation} />
+              <Input id="location" name="location" defaultValue={event.venue} />
               {state?.errors?.location && <p className="text-xs text-destructive">{state.errors.location}</p>}
             </div>
            </div>
           <div className="space-y-2">
             <Label htmlFor="phoneNumber">Contact Number (10 digits)</Label>
-            <Input id="phoneNumber" name="phoneNumber" type="tel" maxLength={10} pattern="\\d{10}" title="Please enter a 10-digit phone number" onChange={(e) => { e.target.value = e.target.value.replace(/[^0-9]/g, ''); }} />
+            <Input id="phoneNumber" name="phoneNumber" type="tel" maxLength={10} pattern="\d{10}" title="Please enter a 10-digit phone number" onChange={(e) => { e.target.value = e.target.value.replace(/[^0-9]/g, ''); }} />
              {state?.errors?.phoneNumber && <p className="text-xs text-destructive">{state.errors.phoneNumber}</p>}
           </div>
            <div className="space-y-2">

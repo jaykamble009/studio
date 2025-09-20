@@ -22,6 +22,7 @@ export default function UsersPage() {
   const [events, setEvents] = useState<AppEvent[]>([]);
   const [users, setUsers] = useState<User[]>([]);
   const [allUsers, setAllUsers] = useState<User[]>([]);
+  const [allAdmins, setAllAdmins] = useState<Admin[]>([]);
   const [selectedEventId, setSelectedEventId] = useState<string | undefined>();
   const [currentAdmin, setCurrentAdmin] = useState<Admin | null>(null);
   
@@ -31,6 +32,7 @@ export default function UsersPage() {
       getAdmins().then(admins => {
         const admin = admins.find(a => a.id === adminId);
         setCurrentAdmin(admin || null);
+        setAllAdmins(admins);
       });
     }
   }, []);
@@ -88,7 +90,7 @@ export default function UsersPage() {
               ))}
             </SelectContent>
           </Select>
-          {selectedEventId && (
+          {selectedEventId && currentAdmin?.role === 'SuperAdmin' && (
              <RemoveEventDialog eventId={selectedEventId} onEventRemoved={handleEventRemoved}>
                 <Button variant="destructive" size="icon">
                   <Trash2 className="h-4 w-4" />
@@ -113,7 +115,7 @@ export default function UsersPage() {
                   <Upload className="mr-2 h-4 w-4" /> Upload CSV
                 </Button>
               </UploadCsvDialog>
-              <AddUserDialog eventId={selectedEvent.id} defaultLocation={selectedEvent.venue}>
+              <AddUserDialog event={selectedEvent}>
                 <Button>
                   <PlusCircle className="mr-2 h-4 w-4" /> Add User
                 </Button>
@@ -121,7 +123,7 @@ export default function UsersPage() {
             </div>
           </CardHeader>
           <CardContent>
-            <UsersTable users={users} />
+            <UsersTable users={users} events={events} admins={allAdmins} />
           </CardContent>
         </Card>
       ) : (

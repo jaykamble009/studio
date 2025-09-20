@@ -53,6 +53,12 @@ export async function addUser(user: User): Promise<void> {
     await writeData(usersPath, users);
 }
 
+export async function addAdmin(admin: Admin): Promise<void> {
+    const admins = await getAdmins();
+    admins.push(admin);
+    await writeData(adminsPath, admins);
+}
+
 export async function addLog(log: EntryLog): Promise<void> {
     const logs = await getLogs();
     logs.push(log);
@@ -89,10 +95,17 @@ export async function deleteEvent(eventId: string): Promise<void> {
 
   const eventIndex = events.findIndex(e => e.id === eventId);
   if (eventIndex > -1) {
+    const deletedEvent = events[eventIndex];
     events.splice(eventIndex, 1);
     users = users.filter(u => u.eventId !== eventId);
     logs = logs.filter(l => l.eventId !== eventId);
 
+    if (deletedEvent.adminId) {
+        let admins = await getAdmins();
+        admins = admins.filter(a => a.id !== deletedEvent.adminId || a.role === 'SuperAdmin');
+        await writeData(adminsPath, admins);
+    }
+    
     await writeData(eventsPath, events);
     await writeData(usersPath, users);
     await writeData(logsPath, logs);

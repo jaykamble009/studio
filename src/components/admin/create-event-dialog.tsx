@@ -36,6 +36,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { Admin } from '@/lib/definitions';
+import { Separator } from '../ui/separator';
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -53,7 +54,7 @@ function SubmitButton() {
   );
 }
 
-export function CreateEventDialog({ children, currentAdmin, allAdmins }: { children: React.ReactNode, currentAdmin: Admin, allAdmins: Admin[] }) {
+export function CreateEventDialog({ children, currentAdmin }: { children: React.ReactNode, currentAdmin: Admin }) {
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
   const [state, formAction] = useActionState(createEventAction, null);
@@ -77,8 +78,6 @@ export function CreateEventDialog({ children, currentAdmin, allAdmins }: { child
         }
     }
   }, [state, toast]);
-  
-  const eventAdmins = allAdmins.filter(admin => admin.role === 'EventAdmin');
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -92,25 +91,35 @@ export function CreateEventDialog({ children, currentAdmin, allAdmins }: { child
         </DialogHeader>
         <form action={formAction} className="space-y-4">
           <input type="hidden" name="creatorId" value={currentAdmin.id} />
-          {currentAdmin.role === 'SuperAdmin' ? (
-              <div className="space-y-2">
-                <Label htmlFor="adminId">Assign to Event Admin</Label>
-                <Select name="adminId" required>
-                    <SelectTrigger>
-                        <SelectValue placeholder="Select an Event Admin" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        {eventAdmins.map(admin => (
-                            <SelectItem key={admin.id} value={admin.id}>
-                                {admin.name}
-                            </SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
-                {state?.errors?.adminId && <p className="text-xs text-destructive">{state.errors.adminId}</p>}
-              </div>
-          ) : (
-             <input type="hidden" name="adminId" value={currentAdmin.id} />
+          
+          {currentAdmin.role === 'SuperAdmin' && (
+             <>
+                <Separator />
+                 <div className='space-y-2'>
+                    <h3 className="text-sm font-medium text-muted-foreground">Assign New Event Admin</h3>
+                     <div className="space-y-2">
+                        <Label htmlFor="adminName">Admin Name</Label>
+                        <Input id="adminName" name="adminName" required />
+                        {state?.errors?.adminName && <p className="text-xs text-destructive">{state.errors.adminName}</p>}
+                    </div>
+                     <div className="space-y-2">
+                        <Label htmlFor="adminId">Admin Login ID</Label>
+                        <Input id="adminId" name="adminId" required />
+                        {state?.errors?.adminId && <p className="text-xs text-destructive">{state.errors.adminId}</p>}
+                    </div>
+                     <div className="space-y-2">
+                        <Label htmlFor="adminPassword">Admin Password</Label>
+                        <Input id="adminPassword" name="adminPassword" type="password" required />
+                        {state?.errors?.adminPassword && <p className="text-xs text-destructive">{state.errors.adminPassword}</p>}
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="adminPhoneNumber">Admin Contact (10 digits)</Label>
+                        <Input id="adminPhoneNumber" name="adminPhoneNumber" type="tel" maxLength={10} pattern="\d{10}" required onChange={(e) => { e.target.value = e.target.value.replace(/[^0-9]/g, ''); }}/>
+                        {state?.errors?.adminPhoneNumber && <p className="text-xs text-destructive">{state.errors.adminPhoneNumber}</p>}
+                    </div>
+                 </div>
+                <Separator />
+             </>
           )}
 
           <div className="space-y-2">

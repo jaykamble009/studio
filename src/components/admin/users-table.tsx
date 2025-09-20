@@ -1,6 +1,6 @@
 'use client';
 
-import type { User } from '@/lib/definitions';
+import type { User, AppEvent, Admin } from '@/lib/definitions';
 import {
   Table,
   TableBody,
@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, Trash, ThumbsUp, ThumbsDown, Share2 } from 'lucide-react';
+import { MoreHorizontal, Trash, ThumbsUp, ThumbsDown, Share2, Eye } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -68,7 +68,15 @@ function StatusActionButton({ userId, status }: { userId: string; status: 'Appro
     );
 }
 
-export function UsersTable({ users }: { users: User[] }) {
+export function UsersTable({ users, events, admins }: { users: User[], events: AppEvent[], admins: Admin[] }) {
+  
+  const getUserEventAndAdmin = (user: User) => {
+    const event = events.find(e => e.id === user.eventId);
+    if (!event) return { event: null, admin: null };
+    const admin = admins.find(a => a.id === event.adminId);
+    return { event, admin };
+  };
+
   return (
     <div className="rounded-md border">
       <Table>
@@ -90,6 +98,7 @@ export function UsersTable({ users }: { users: User[] }) {
             </TableRow>
           )}
           {users.map((user) => {
+            const { event, admin } = getUserEventAndAdmin(user);
             return (
               <TableRow key={user.id}>
                 <TableCell className="font-medium">{user.name}</TableCell>
@@ -110,7 +119,10 @@ export function UsersTable({ users }: { users: User[] }) {
                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
                        {user.status === 'Approved' && (
                          <DropdownMenuItem asChild>
-                           <Link href={`/admin/users/${user.id}/pass`}>View Pass</Link>
+                           <Link href={`/admin/users/${user.id}/pass`} className="flex items-center">
+                            <Eye className="mr-2 h-4 w-4" />
+                            View Pass
+                           </Link>
                          </DropdownMenuItem>
                        )}
                        {user.status === 'Pending' && (
@@ -119,12 +131,14 @@ export function UsersTable({ users }: { users: User[] }) {
                              <StatusActionButton userId={user.id} status="Rejected" />
                            </>
                        )}
-                        <SharePassDialog user={user}>
-                            <div className="relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors hover:bg-accent hover:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50">
-                                <Share2 className="mr-2 h-4 w-4" />
-                                Share
-                            </div>
-                        </SharePassDialog>
+                        {event && admin && (
+                            <SharePassDialog user={user} event={event} admin={admin}>
+                                <div className="relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors hover:bg-accent hover:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50">
+                                    <Share2 className="mr-2 h-4 w-4" />
+                                    Share
+                                </div>
+                            </SharePassDialog>
+                        )}
                       <DropdownMenuSeparator />
                       <RemoveUserButton userId={user.id}>
                          <div className='relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm text-destructive outline-none transition-colors hover:bg-accent hover:text-destructive-foreground'>

@@ -14,6 +14,7 @@ import {
   addEvent, 
   addLog,
   getAdmins,
+  addAdmin
 } from './data';
 import type { User, AppEvent, EntryLog, Admin } from './definitions';
 
@@ -203,7 +204,11 @@ const eventSchema = z.object({
   venue: z.string().min(1, 'Venue is required'),
   address: z.string().min(1, 'Address is required'),
   description: z.string().optional(),
-  adminId: z.string().min(1, 'Event Admin must be assigned'),
+  // Admin fields are now conditional
+  adminName: z.string().optional(),
+  adminId: z.string().optional(),
+  adminPassword: z.string().optional(),
+  adminPhoneNumber: z.string().optional(),
 });
 
 
@@ -213,7 +218,6 @@ export async function createEventAction(prevState: any, formData: FormData) {
   
   if (!validatedFields.success) {
     const errors: Record<string, any> = validatedFields.error.flatten().fieldErrors;
-    // Special handling for composite time field
     if (!rawData.time_hr || !rawData.time_min || !rawData.time_ampm) {
        errors.time = ['Time is incomplete.'];
     }
@@ -223,18 +227,43 @@ export async function createEventAction(prevState: any, formData: FormData) {
     };
   }
 
-  const { name, date, time_hr, time_min, time_ampm, venue, address, description, adminId } = validatedFields.data;
-  const time = `${time_hr}:${time_min} ${time_ampm}`;
+  let { 
+    name, date, time_hr, time_min, time_ampm, venue, address, description,
+    adminName, adminId, adminPassword, adminPhoneNumber 
+  } = validatedFields.data;
+
+  const allAdmins = await getAdmins();
+
+  if (adminId && allAdmins.some(a => a.id === adminId)) {
+    return {
+      errors: { adminId: ['This Admin ID is already taken.'] },
+      message: 'Failed to create event.'
+    };
+  }
   
-  const admins = await getAdmins();
-  const eventAdmin = admins.find(a => a.id === adminId);
-  if (!eventAdmin) {
-     return {
-        errors: { adminId: ['Selected admin not found.'] },
-        message: 'Failed to create event. Invalid admin selected.',
+  // Create and add the new admin if details are provided
+  if (adminName && adminId && adminPassword && adminPhoneNumber) {
+     if (adminPhoneNumber.length !== 10 || !/^\d{10}$/.test(adminPhoneNumber)) {
+      return {
+        errors: { adminPhoneNumber: ['Contact number must be exactly 10 digits.'] },
+        message: 'Failed to create event.'
       };
+    }
+    const newAdmin: Admin = {
+      id: adminId,
+      name: adminName,
+      password: adminPassword, // In a real app, hash this password
+      role: 'EventAdmin',
+      phoneNumber: adminPhoneNumber
+    };
+    await addAdmin(newAdmin);
+  } else {
+    return { message: "Event Admin details are required."}
   }
 
+
+  const time = `${time_hr}:${time_min} ${time_ampm}`;
+  
   const newEvent: AppEvent = {
     id: `evt-${Date.now()}`,
     name,
@@ -242,10 +271,10 @@ export async function createEventAction(prevState: any, formData: FormData) {
     time,
     venue,
     address,
-    contactInfo: eventAdmin.phoneNumber || '',
+    contactInfo: adminPhoneNumber,
     description: description || '',
     secretKey: `secret-${Math.random().toString(36).substring(2, 10)}`,
-    adminId,
+    adminId: adminId!, // Must exist at this point
   };
 
   await addEvent(newEvent);
@@ -255,12 +284,12 @@ export async function createEventAction(prevState: any, formData: FormData) {
   
   return {
     success: true,
-    message: 'Event created successfully!',
+    message: 'Event created successfully and new Event Admin assigned!',
     event: newEvent,
   };
 }
 
-const updateEventSchema = eventSchema.omit({ adminId: true }).extend({ // adminId cannot be changed on update
+const updateEventSchema = eventSchema.omit({ adminId: true, adminName: true, adminPassword: true, adminPhoneNumber: true }).extend({
   eventId: z.string(),
 });
 
