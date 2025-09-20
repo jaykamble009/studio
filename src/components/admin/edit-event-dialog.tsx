@@ -27,7 +27,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover"
 import { cn } from '@/lib/utils';
-import { format, parseISO } from 'date-fns';
+import { format } from 'date-fns';
 import { Calendar as CalendarIcon } from 'lucide-react';
 import {
   Select,
@@ -37,6 +37,30 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Separator } from '../ui/separator';
+
+function parseMaybeDDMMYY(dateString?: string): Date | undefined {
+  if (!dateString) return undefined;
+  // Try ISO format first (YYYY-MM-DD)
+  let date = new Date(dateString);
+  if (!isNaN(date.getTime())) {
+    // To account for timezone offset when parsing just a date string
+    return new Date(date.valueOf() + date.getTimezoneOffset() * 60 * 1000);
+  }
+  
+  // Try DD/MM/YY format
+  const parts = dateString.split('/');
+  if (parts.length === 3) {
+    const [day, month, year] = parts.map(Number);
+    // Assuming years like 25 mean 2025
+    const fullYear = year < 100 ? 2000 + year : year;
+    date = new Date(fullYear, month - 1, day);
+    if (!isNaN(date.getTime())) {
+      return date;
+    }
+  }
+
+  return undefined;
+}
 
 
 function SubmitButton() {
@@ -60,9 +84,9 @@ export function EditEventDialog({ event, children, disabled }: { event: AppEvent
   const { toast } = useToast();
   const [state, formAction] = useActionState(updateEventAction, null);
   
-  const [eventDate, setEventDate] = useState<Date | undefined>(event.date ? parseISO(event.date) : undefined);
-  const [regStartDate, setRegStartDate] = useState<Date | undefined>(event.registrationStartDate ? parseISO(event.registrationStartDate) : undefined);
-  const [regEndDate, setRegEndDate] = useState<Date | undefined>(event.registrationEndDate ? parseISO(event.registrationEndDate) : undefined);
+  const [eventDate, setEventDate] = useState<Date | undefined>(parseMaybeDDMMYY(event.date));
+  const [regStartDate, setRegStartDate] = useState<Date | undefined>(parseMaybeDDMMYY(event.registrationStartDate));
+  const [regEndDate, setRegEndDate] = useState<Date | undefined>(parseMaybeDDMMYY(event.registrationEndDate));
 
 
   useEffect(() => {

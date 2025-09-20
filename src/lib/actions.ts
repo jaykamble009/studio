@@ -165,31 +165,35 @@ export async function validateQrAction(qrDataString: string): Promise<{ status: 
   return { status: 'success', message: `User validated successfully.`, user: updatedUser, event };
 }
 
-function parseCustomDateTime(dateStr: string, timeStr: string): Date | null {
+function parseDateTime(dateStr: string, timeStr: string): Date | null {
   try {
-    const [day, month, year] = dateStr.split('/').map(Number);
-    const [time, modifier] = timeStr.split(' ');
-    let [hours, minutes] = time.split('.').map(Number);
+    // Works for 'YYYY-MM-DD' from date picker and 'DD/MM/YY' from old data
+    const dateParts = dateStr.includes('/') ? dateStr.split('/') : dateStr.split('-');
+    const year = dateParts[2].length === 2 ? 2000 + parseInt(dateParts[2]) : parseInt(dateParts[2]);
+    const month = dateParts[0].length === 4 ? parseInt(dateParts[1]) - 1 : parseInt(dateParts[1]) - 1;
+    const day = dateParts[0].length === 4 ? parseInt(dateParts[2]) : parseInt(dateParts[0]);
 
-    if (hours === 12) {
-      hours = modifier.toUpperCase() === 'AM' ? 0 : 12;
-    } else if (modifier.toUpperCase() === 'PM') {
+    const [time, modifier] = timeStr.split(' ');
+    let [hours, minutes] = time.split(/[:.]/).map(Number); // Handles HH:MM and HH.MM
+
+    if (modifier.toUpperCase() === 'PM' && hours < 12) {
       hours += 12;
     }
-    
-    // Assuming years like 25 mean 2025
-    const fullYear = year < 100 ? 2000 + year : year;
+    if (modifier.toUpperCase() === 'AM' && hours === 12) {
+      hours = 0;
+    }
 
-    // Use UTC to avoid timezone issues on the server
-    const date = new Date(Date.UTC(fullYear, month - 1, day, hours, minutes));
+    const date = new Date(Date.UTC(year, month, day, hours, minutes));
     if (isNaN(date.getTime())) {
       return null;
     }
     return date;
   } catch (e) {
+    console.error('Error parsing date/time:', e);
     return null;
   }
 }
+
 
 const eventSchema = z.object({
   creatorId: z.string(),
@@ -272,9 +276,12 @@ export async function createEventAction(prevState: any, formData: FormData) {
       await addAdmin(newAdmin);
       finalAdminId = newAdmin.id;
       finalAdminContact = newAdmin.phoneNumber;
-    } else if (creator.role === 'SuperAdmin') {
+    } else {
        // SuperAdmin must create a new admin for the event
-       return { message: "As SuperAdmin, you must fill out the 'Assign New Event Admin' section to create an event." };
+       return { 
+         errors: { adminName: ['All admin fields are required when creating an event as SuperAdmin.'] },
+         message: "As SuperAdmin, you must fill out the 'Assign New Event Admin' section to create an event." 
+       };
     }
   }
 
@@ -583,20 +590,16 @@ export async function registerUserAction(prevState: any, formData: FormData) {
   const now = new Date();
   let isRegistrationOpen = true;
 
-  // Check if a registration window is defined and if we are within it
   if (activeEvent.registrationStartDate && activeEvent.registrationStartTime && activeEvent.registrationEndDate && activeEvent.registrationEndTime) {
-    // This is a simple string-based date format 'DD/MM/YY' - this is NOT robust.
-    // A real app should use full ISO dates.
-    const startDate = parseCustomDateTime(activeEvent.registrationStartDate.replace(/-/g, '/'), activeEvent.registrationStartTime.replace('.', ':'));
-    const endDate = parseCustomDateTime(activeEvent.registrationEndDate.replace(/-/g, '/'), activeEvent.registrationEndTime.replace('.', ':'));
+    const startDate = parseDateTime(activeEvent.registrationStartDate, activeEvent.registrationStartTime);
+    const endDate = parseDateTime(activeEvent.registrationEndDate, activeEvent.registrationEndTime);
     
     if (startDate && endDate) {
       if (now < startDate || now > endDate) {
         isRegistrationOpen = false;
       }
     } else {
-        // If dates are invalid, maybe default to closed
-        isRegistrationOpen = false;
+        isRegistrationOpen = false; // If dates are invalid, registration is closed.
     }
   }
 
