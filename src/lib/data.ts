@@ -102,8 +102,14 @@ export async function deleteEvent(eventId: string): Promise<void> {
 
     if (deletedEvent.adminId) {
         let admins = await getAdmins();
-        admins = admins.filter(a => a.id !== deletedEvent.adminId || a.role === 'SuperAdmin');
-        await writeData(adminsPath, admins);
+        // Only remove the admin if they are not a super admin and no other events are assigned to them.
+        const otherEventsForAdmin = events.some(e => e.adminId === deletedEvent.adminId);
+        const adminToDelete = admins.find(a => a.id === deletedEvent.adminId);
+
+        if (adminToDelete && adminToDelete.role !== 'SuperAdmin' && !otherEventsForAdmin) {
+            admins = admins.filter(a => a.id !== deletedEvent.adminId);
+            await writeData(adminsPath, admins);
+        }
     }
     
     await writeData(eventsPath, events);

@@ -51,7 +51,7 @@ export function EventsTable({ events }: { events: AppEvent[] }) {
           )}
           {events.map((event) => {
             const eventDate = parseISO(event.date);
-            const isEventInPast = isBefore(eventDate, new Date());
+            const isEventInPast = isBefore(new Date(), eventDate);
             
             return (
               <TableRow key={event.id}>
@@ -71,7 +71,9 @@ export function EventsTable({ events }: { events: AppEvent[] }) {
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                       <EditEventDialog event={event} disabled={isEventInPast} />
+                       <EditEventDialog event={event} disabled={isEventInPast}>
+                         {/* The button is now inside the EditEventDialog */}
+                       </EditEventDialog>
                       <DropdownMenuSeparator />
                       <RemoveEventDialog eventId={event.id} onEventRemoved={handleEventRemoved}>
                          <div className='relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm text-destructive outline-none transition-colors hover:bg-accent hover:text-destructive-foreground'>
