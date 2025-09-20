@@ -19,7 +19,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { updateEventAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Pencil } from 'lucide-react';
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -37,7 +37,7 @@ function SubmitButton() {
   );
 }
 
-export function EditEventDialog({ event, children }: { event: AppEvent, children: React.ReactNode }) {
+export function EditEventDialog({ event, children, disabled }: { event: AppEvent, children: React.ReactNode, disabled?: boolean }) {
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
   const [state, formAction] = useActionState(updateEventAction, null);
@@ -62,7 +62,7 @@ export function EditEventDialog({ event, children }: { event: AppEvent, children
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>{children}</DialogTrigger>
+      <DialogTrigger asChild disabled={disabled}>{children}</DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>Edit Event</DialogTitle>
@@ -80,12 +80,12 @@ export function EditEventDialog({ event, children }: { event: AppEvent, children
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="date">Date</Label>
-              <Input id="date" name="date" type="date" defaultValue={event.date} required />
+              <Input id="date" name="date" type="text" placeholder="DD/MM/YY" defaultValue={event.date} required />
               {state?.errors?.date && <p className="text-xs text-destructive">{state.errors.date}</p>}
             </div>
             <div className="space-y-2">
               <Label htmlFor="time">Time</Label>
-              <Input id="time" name="time" type="time" defaultValue={event.time} required />
+              <Input id="time" name="time" type="text" placeholder="HH.MM AM/PM" defaultValue={event.time} required />
               {state?.errors?.time && <p className="text-xs text-destructive">{state.errors.time}</p>}
             </div>
           </div>
@@ -93,11 +93,11 @@ export function EditEventDialog({ event, children }: { event: AppEvent, children
             <Label>Registration Start</Label>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Input id="registrationStartDate" name="registrationStartDate" type="date" defaultValue={event.registrationStartDate} />
+                <Input id="registrationStartDate" name="registrationStartDate" type="text" placeholder="DD/MM/YY" defaultValue={event.registrationStartDate} />
                 {state?.errors?.registrationStartDate && <p className="text-xs text-destructive">{state.errors.registrationStartDate}</p>}
               </div>
               <div>
-                <Input id="registrationStartTime" name="registrationStartTime" type="time" defaultValue={event.registrationStartTime} />
+                <Input id="registrationStartTime" name="registrationStartTime" type="text" placeholder="HH.MM AM/PM" defaultValue={event.registrationStartTime} />
                 {state?.errors?.registrationStartTime && <p className="text-xs text-destructive">{state.errors.registrationStartTime}</p>}
               </div>
             </div>
@@ -106,11 +106,11 @@ export function EditEventDialog({ event, children }: { event: AppEvent, children
             <Label>Registration End</Label>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Input id="registrationEndDate" name="registrationEndDate" type="date" defaultValue={event.registrationEndDate} />
+                <Input id="registrationEndDate" name="registrationEndDate" type="text" placeholder="DD/MM/YY" defaultValue={event.registrationEndDate} />
                 {state?.errors?.registrationEndDate && <p className="text-xs text-destructive">{state.errors.registrationEndDate}</p>}
               </div>
               <div>
-                <Input id="registrationEndTime" name="registrationEndTime" type="time" defaultValue={event.registrationEndTime} />
+                <Input id="registrationEndTime" name="registrationEndTime" type="text" placeholder="HH.MM AM/PM" defaultValue={event.registrationEndTime} />
                 {state?.errors?.registrationEndTime && <p className="text-xs text-destructive">{state.errors.registrationEndTime}</p>}
               </div>
             </div>

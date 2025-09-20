@@ -78,12 +78,12 @@ export function CreateEventDialog({ children }: { children: React.ReactNode }) {
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="date">Date</Label>
-              <Input id="date" name="date" type="date" required />
+              <Input id="date" name="date" type="text" placeholder="DD/MM/YY" required />
               {state?.errors?.date && <p className="text-xs text-destructive">{state.errors.date}</p>}
             </div>
             <div className="space-y-2">
               <Label htmlFor="time">Time</Label>
-              <Input id="time" name="time" type="time" required />
+              <Input id="time" name="time" type="text" placeholder="HH.MM AM/PM" required />
               {state?.errors?.time && <p className="text-xs text-destructive">{state.errors.time}</p>}
             </div>
           </div>
@@ -91,11 +91,11 @@ export function CreateEventDialog({ children }: { children: React.ReactNode }) {
             <Label>Registration Start</Label>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Input id="registrationStartDate" name="registrationStartDate" type="date" />
+                <Input id="registrationStartDate" name="registrationStartDate" type="text" placeholder="DD/MM/YY" />
                 {state?.errors?.registrationStartDate && <p className="text-xs text-destructive">{state.errors.registrationStartDate}</p>}
               </div>
               <div>
-                <Input id="registrationStartTime" name="registrationStartTime" type="time" />
+                <Input id="registrationStartTime" name="registrationStartTime" type="text" placeholder="HH.MM AM/PM" />
                  {state?.errors?.registrationStartTime && <p className="text-xs text-destructive">{state.errors.registrationStartTime}</p>}
               </div>
             </div>
@@ -104,11 +104,11 @@ export function CreateEventDialog({ children }: { children: React.ReactNode }) {
             <Label>Registration End</Label>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Input id="registrationEndDate" name="registrationEndDate" type="date" />
+                <Input id="registrationEndDate" name="registrationEndDate" type="text" placeholder="DD/MM/YY" />
                 {state?.errors?.registrationEndDate && <p className="text-xs text-destructive">{state.errors.registrationEndDate}</p>}
               </div>
               <div>
-                <Input id="registrationEndTime" name="registrationEndTime" type="time" />
+                <Input id="registrationEndTime" name="registrationEndTime" type="text" placeholder="HH.MM AM/PM" />
                 {state?.errors?.registrationEndTime && <p className="text-xs text-destructive">{state.errors.registrationEndTime}</p>}
               </div>
             </div>

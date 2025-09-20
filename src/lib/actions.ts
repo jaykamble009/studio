@@ -17,6 +17,48 @@ import {
 } from './data';
 import type { User, AppEvent, EntryLog } from './definitions';
 
+/**
+ * Parses a custom date (DD/MM/YY) and time (HH.MM AM/PM) string into a Date object.
+ * @param dateStr - The date string in DD/MM/YY format.
+ * @param timeStr - The time string in HH.MM AM/PM or HH:MM format.
+ * @returns A Date object or null if parsing fails.
+ */
+function parseCustomDateTime(dateStr: string, timeStr: string): Date | null {
+  try {
+    // Parse date
+    const dateParts = dateStr.match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+    if (!dateParts) return null;
+    const day = parseInt(dateParts[1], 10);
+    const month = parseInt(dateParts[2], 10) - 1; // Month is 0-indexed
+    let year = parseInt(dateParts[3], 10);
+    if (year < 100) {
+      year += 2000; // Assume 21st century for 2-digit years
+    }
+
+    // Parse time
+    const timeRegex = /(\d{1,2})[:.](\d{2})\s*(AM|PM)?/i;
+    const timeParts = timeStr.match(timeRegex);
+    if (!timeParts) return null;
+    
+    let hours = parseInt(timeParts[1], 10);
+    const minutes = parseInt(timeParts[2], 10);
+    const ampm = timeParts[3]?.toUpperCase();
+
+    if (ampm === 'PM' && hours < 12) {
+      hours += 12;
+    }
+    if (ampm === 'AM' && hours === 12) {
+      hours = 0; // Midnight case
+    }
+    
+    return new Date(year, month, day, hours, minutes);
+  } catch (error) {
+    console.error("Error parsing date/time:", error);
+    return null;
+  }
+}
+
+
 const loginSchema = z.object({
   adminId: z.string().min(1, 'Admin ID is required'),
   password: z.string().min(1, 'Password is required'),
@@ -475,12 +517,14 @@ export async function registerUserAction(prevState: any, formData: FormData) {
   const now = new Date();
   const activeEvent = events.find(event => {
     // If no registration dates are set, assume it's always open.
-    if (!event.registrationStartDate || !event.registrationEndDate) {
+    if (!event.registrationStartDate || !event.registrationEndDate || !event.registrationStartTime || !event.registrationEndTime) {
       return true;
     }
-    const startDate = new Date(event.registrationStartDate + (event.registrationStartTime ? 'T' + event.registrationStartTime : 'T00:00:00'));
-    const endDate = new Date(event.registrationEndDate + (event.registrationEndTime ? 'T' + event.registrationEndTime : 'T23:59:59'));
+    const startDate = parseCustomDateTime(event.registrationStartDate, event.registrationStartTime);
+    const endDate = parseCustomDateTime(event.registrationEndDate, event.registrationEndTime);
     
+    if (!startDate || !endDate) return true; // Fallback to open if parsing fails
+
     return now >= startDate && now <= endDate;
   });
 
