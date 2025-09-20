@@ -9,6 +9,15 @@ import { Download, MapPin } from 'lucide-react';
 import * as htmlToImage from 'html-to-image';
 import { InstagramLogo } from '../icons/instagram-logo';
 import { cn } from '@/lib/utils';
+import { format } from 'date-fns';
+
+// Helper to format time in HH.MM AM/PM
+const formatTime = (dateString: string, timeString: string) => {
+    const [hours, minutes] = timeString.split(':');
+    const date = new Date(dateString);
+    date.setUTCHours(parseInt(hours, 10), parseInt(minutes, 10));
+    return format(date, 'h.mm a');
+}
 
 export function QrPassView({ user, event }: { user: User; event: AppEvent }) {
   const passRef = useRef<HTMLDivElement>(null);
@@ -36,7 +45,7 @@ export function QrPassView({ user, event }: { user: User; event: AppEvent }) {
         <div className="bg-primary text-primary-foreground p-6 text-center">
             <h2 className="text-2xl font-bold font-headline">{user.name}</h2>
              <a href={googleMapsUrl} target="_blank" rel="noopener noreferrer" className="text-sm opacity-90 hover:underline inline-flex items-center gap-1">
-                <MapPin className='h-4 w-4' /> {event.venue} | {new Date(event.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+                <MapPin className='h-4 w-4' /> {event.venue} | {format(new Date(event.date), 'dd/MM/yy')} at {formatTime(event.date, event.time)}
              </a>
         </div>
         <CardContent className="p-8 flex flex-col items-center justify-center space-y-6">

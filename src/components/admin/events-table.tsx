@@ -20,6 +20,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { RemoveEventDialog } from './remove-event-dialog';
 import { EditEventDialog } from './edit-event-dialog';
+import { format } from 'date-fns';
 
 export function EventsTable({ events }: { events: AppEvent[] }) {
 
@@ -55,7 +56,7 @@ export function EventsTable({ events }: { events: AppEvent[] }) {
             return (
               <TableRow key={event.id}>
                 <TableCell className="font-medium">{event.name}</TableCell>
-                <TableCell>{new Date(event.date).toLocaleDateString('en-US', { timeZone: 'UTC' })}</TableCell>
+                <TableCell>{format(new Date(event.date), 'dd/MM/yy')}</TableCell>
                 <TableCell>{event.venue}</TableCell>
                 <TableCell className="text-right">
                   <DropdownMenu>
