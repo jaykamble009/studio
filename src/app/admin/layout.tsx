@@ -22,6 +22,7 @@ import {
   LogOut,
   Ticket,
   Clock,
+  LogIn,
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { useEffect, useState } from 'react';

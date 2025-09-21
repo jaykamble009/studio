@@ -2,25 +2,15 @@
 import Link from 'next/link';
 import { RegistrationForm } from '@/components/user/registration-form';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { QrCode, Ticket } from 'lucide-react';
+import { QrCode, Ticket, LogIn } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { InstagramLogo } from '@/components/icons/instagram-logo';
 import { cn } from '@/lib/utils';
+import { Separator } from '@/components/ui/separator';
 
 export default function Home() {
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-transparent p-4">
-      <div className="absolute top-4 right-4 flex items-center justify-end gap-3">
-        <Button asChild className="btn-gradient shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-blue-500/50">
-            <Link href="/get-pass">
-                <Ticket className="mr-2 h-4 w-4"/>
-                Get Pass
-            </Link>
-        </Button>
-        <Link href="/login" className="text-sm font-medium text-blue-400 hover:underline">
-          Admin Login
-        </Link>
-      </div>
       <Card className="w-full max-w-md glass-card text-white">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">
@@ -31,6 +21,21 @@ export default function Home() {
         </CardHeader>
         <CardContent>
           <RegistrationForm />
+           <Separator className="my-6 bg-white/20" />
+           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+             <Button asChild className="w-full sm:w-auto btn-gradient shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-blue-500/50">
+                <Link href="/get-pass">
+                    <Ticket className="mr-2 h-4 w-4"/>
+                    Get Pass
+                </Link>
+            </Button>
+             <Button asChild variant="outline" className="w-full sm:w-auto bg-transparent border-blue-400/50 text-blue-300 hover:bg-blue-400/10 hover:text-white transition-all duration-300">
+                <Link href="/login">
+                  <LogIn className="mr-2 h-4 w-4" />
+                  Admin Login
+                </Link>
+             </Button>
+          </div>
         </CardContent>
       </Card>
       <div className="footer-pill mt-6">
