@@ -648,9 +648,11 @@ export async function registerUserAction(prevState: any, formData: FormData) {
         isRegistrationOpen = false;
       }
     } else {
-        isRegistrationOpen = false; // If dates are invalid, registration is closed.
+        // If dates are present but invalid, consider registration closed.
+        isRegistrationOpen = false; 
     }
   }
+  // If no dates are set, registration is considered open (isRegistrationOpen remains true).
 
   if (!isRegistrationOpen) {
     const contactInfo = await getAdminContact();
