@@ -17,7 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { getEvents, getAdmins } from '@/lib/data';
+import { getEvents } from '@/lib/data';
 import { AppEvent } from '@/lib/definitions';
 import { cn } from '@/lib/utils';
 
@@ -57,7 +57,6 @@ export function RegistrationForm({ onBack }: { onBack?: () => void }) {
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
-  const [defaultAdminContact, setDefaultAdminContact] = useState<string | null>(null);
 
   useEffect(() => {
      getEvents().then(async (eventsData) => {
@@ -78,11 +77,6 @@ export function RegistrationForm({ onBack }: { onBack?: () => void }) {
         setEvents(availableEvents);
         if (availableEvents.length > 0) {
             setSelectedEventId(availableEvents[0].id);
-        } else if (eventsData.length > 0) {
-            // If no events are open for registration, get contact for the first event in the list
-            const admins = await getAdmins();
-            const admin = admins.find(a => a.id === eventsData[0].adminId);
-            setDefaultAdminContact(admin?.phoneNumber || eventsData[0].contactInfo);
         }
     });
   }, []);
@@ -90,12 +84,15 @@ export function RegistrationForm({ onBack }: { onBack?: () => void }) {
   useEffect(() => {
     if (state?.success && state.uniqueId) {
       setUniqueId(state.uniqueId);
+      localStorage.setItem('registrationComplete', 'true');
       const timer = setTimeout(() => {
         setUniqueId(null);
-      }, 15000); // 15 seconds
+        if (onBack) onBack(); // Close the dialog
+        window.location.reload(); // Refresh the main page to show the Get Pass button
+      }, 5000); // 5 seconds
       return () => clearTimeout(timer);
     }
-  }, [state]);
+  }, [state, onBack]);
 
   const handleCopy = () => {
     if (uniqueId) {
@@ -204,14 +201,9 @@ export function RegistrationForm({ onBack }: { onBack?: () => void }) {
                             <Copy className="h-4 w-4"/>
                         </Button>
                     </div>
-                    Please save this ID. You will need it to get your event pass. This will disappear in 15 seconds.
+                    Please save this ID. You will need it to get your event pass.
                 </AlertDescription>
              </Alert>
-             <Button asChild className="w-full btn-gradient">
-                <Link href="/get-pass">
-                    Proceed to Get Pass
-                </Link>
-             </Button>
         </div>
     );
   }
@@ -229,8 +221,8 @@ export function RegistrationForm({ onBack }: { onBack?: () => void }) {
         </Button>
       )}
 
-      {events.length === 0 && (
-        <Alert variant="destructive" className="bg-red-500/10 border-2 border-red-500 text-white text-center p-6 space-y-2 animate-blink-border-red">
+      {events.length === 0 && !allEvents.length && (
+         <Alert variant="destructive" className="bg-red-500/10 border-2 border-red-500 text-white text-center p-6 space-y-2 animate-blink-border-red">
           <AlertTitle className="text-xl font-bold uppercase">Registration Closed</AlertTitle>
           <AlertDescription>
             There are no events currently open for registration. For inquiries, please contact the admin.
