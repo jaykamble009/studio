@@ -165,15 +165,37 @@ export async function validateQrAction(qrDataString: string): Promise<{ status: 
   return { status: 'success', message: `User validated successfully.`, user: updatedUser, event };
 }
 
+function parseFlexibleDate(dateString: string): Date | null {
+  if (!dateString) return null;
+  // This handles YYYY-MM-DD
+  if (dateString.includes('-')) {
+    const date = new Date(dateString);
+     if (!isNaN(date.getTime())) {
+      // To account for timezone offset when parsing just a date string
+      return new Date(date.valueOf() + date.getTimezoneOffset() * 60 * 1000);
+    }
+  }
+  // This handles DD/MM/YY
+  if (dateString.includes('/')) {
+    const parts = dateString.split('/');
+    if (parts.length === 3) {
+      const [day, month, year] = parts.map(Number);
+      const fullYear = year < 100 ? 2000 + year : year;
+      const date = new Date(fullYear, month - 1, day);
+      if (!isNaN(date.getTime())) {
+        return date;
+      }
+    }
+  }
+  return null;
+}
+
+
 function parseDateTime(dateStr: string, timeStr: string): Date | null {
   if (!dateStr || !timeStr) return null;
   try {
-    // Works for 'YYYY-MM-DD' from date picker and 'DD/MM/YY' from old data
-    const dateParts = dateStr.includes('/') ? dateStr.split('/') : dateStr.split('-');
-    
-    const year = dateParts[2].length === 2 ? 2000 + parseInt(dateParts[2]) : parseInt(dateParts[2]);
-    const month = dateStr.includes('/') ? parseInt(dateParts[1]) - 1 : parseInt(dateParts[1]) - 1;
-    const day = parseInt(dateParts[0]);
+    const datePart = parseFlexibleDate(dateStr);
+    if (!datePart) return null;
 
     const [time, modifier] = timeStr.split(' ');
     let [hours, minutes] = time.split(/[:.]/).map(Number); // Handles HH:MM and HH.MM
@@ -185,11 +207,13 @@ function parseDateTime(dateStr: string, timeStr: string): Date | null {
       hours = 0;
     }
 
-    const date = new Date(year, month, day, hours, minutes);
-    if (isNaN(date.getTime())) {
+    const finalDate = new Date(datePart);
+    finalDate.setHours(hours, minutes, 0, 0);
+
+    if (isNaN(finalDate.getTime())) {
       return null;
     }
-    return date;
+    return finalDate;
   } catch (e) {
     console.error('Error parsing date/time:', e);
     return null;
@@ -279,7 +303,8 @@ export async function createEventAction(prevState: any, formData: FormData) {
       finalAdminId = newAdmin.id;
       finalAdminContact = newAdmin.phoneNumber;
     } else if (!adminName && !adminId && !adminPassword && !adminPhoneNumber) {
-        // SuperAdmin is creating for themselves
+        // SuperAdmin is creating for themselves, but this shouldn't happen.
+        // Let's assign to self if no other admin is created.
         finalAdminId = creator.id;
         finalAdminContact = creator.phoneNumber;
     } else {
@@ -323,7 +348,7 @@ export async function createEventAction(prevState: any, formData: FormData) {
   
   return {
     success: true,
-    message: creator.role === 'SuperAdmin' ? 'Event created and new Event Admin assigned!' : 'Event created successfully!',
+    message: creator.role === 'SuperAdmin' && adminName ? 'Event created and new Event Admin assigned!' : 'Event created successfully!',
     event: newEvent,
   };
 }
@@ -390,7 +415,7 @@ const addUserSchema = z.object({
   name: z.string().min(1, "Name is required"),
   standard: z.string().min(1, "Grade/Class is required"),
   location: z.string().optional(),
-  phoneNumber: z.string().length(10, "Contact number must be exactly 10 digits.").refine(val => /^\d{10}$/.test(val), "Invalid phone number format.").optional().or(z.literal('')),
+  phoneNumber: z.string().length(10, "Contact number must be exactly 10 digits.").refine(val => /^\d{10}$/.test(val), "Invalid phone number format."),
   email: z.string().email("Invalid email address"),
   eventId: z.string(),
 });
@@ -569,7 +594,7 @@ export async function removeEventAction(prevState: any, formData: FormData) {
 
 const registrationSchema = z.object({
   name: z.string().min(1, "Name is required"),
-  phoneNumber: z.string().optional(),
+  phoneNumber: z.string().length(10, "Contact number must be exactly 10 digits."),
   standard: z.string().min(1, "STD Name is required"),
   department: z.string().min(1, "Department is required"),
   email: z.string().email("A valid email is required"),
