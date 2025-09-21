@@ -114,9 +114,9 @@ export default {
           '50%': { opacity: '0.5' },
         },
         'glow-border': {
-          '0%': { borderColor: 'hsl(var(--destructive) / 0.5)', boxShadow: '0 0 5px hsl(var(--destructive) / 0.3)' },
-          '50%': { borderColor: 'hsl(var(--destructive) / 1)', boxShadow: '0 0 15px hsl(var(--destructive) / 0.7)' },
-          '100%': { borderColor: 'hsl(var(--destructive) / 0.5)', boxShadow: '0 0 5px hsl(var(--destructive) / 0.3)' },
+          '0%': { 'box-shadow': '0 0 5px hsl(var(--destructive) / 0.5), inset 0 0 5px hsl(var(--destructive) / 0.3)' },
+          '50%': { 'box-shadow': '0 0 20px hsl(var(--destructive) / 1), inset 0 0 10px hsl(var(--destructive) / 0.7)' },
+          '100%': { 'box-shadow': '0 0 5px hsl(var(--destructive) / 0.5), inset 0 0 5px hsl(var(--destructive) / 0.3)' },
         }
       },
       animation: {

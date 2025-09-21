@@ -225,26 +225,24 @@ export function RegistrationForm() {
   return (
     <form action={formAction} className="space-y-4">
       {events.length === 0 && (
-         <Alert variant="destructive" className="relative p-0.5 overflow-hidden rounded-lg animate-glow-border">
-            <div className='bg-background p-4 rounded-[5px]'>
-                <Clock className="h-4 w-4" />
-                <AlertTitle>Registration Closed</AlertTitle>
-                <AlertDescription className='animate-blink-text'>
-                    There are no events currently open for registration. For inquiries, please contact the admin
-                    {defaultAdminContact ? (
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                             <a href={`tel:${defaultAdminContact}`} className="underline font-bold ml-1 text-green-500">{defaultAdminContact}</a>
-                          </TooltipTrigger>
-                          <TooltipContent>
-                            <p>Get Help</p>
-                          </TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
-                    ): '...'}
-                </AlertDescription>
-            </div>
+         <Alert variant="destructive" className="animate-glow-border text-destructive-foreground">
+            <Clock className="h-4 w-4" />
+            <AlertTitle>Registration Closed</AlertTitle>
+            <AlertDescription className='animate-blink-text'>
+                There are no events currently open for registration. For inquiries, please contact the admin
+                {defaultAdminContact ? (
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                         <a href={`tel:${defaultAdminContact}`} className="underline font-bold ml-1 text-green-400">{defaultAdminContact}</a>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>Get Help</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                ): '...'}
+            </AlertDescription>
         </Alert>
       )}
 
