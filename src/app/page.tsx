@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { QrCode, Ticket, LogIn } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { InstagramLogo } from '@/components/icons/instagram-logo';
 import { Separator } from '@/components/ui/separator';
 import { RegisterDialog } from '@/components/user/register-dialog';
 import { GetPassDialog } from '@/components/user/get-pass-dialog';
@@ -11,14 +10,6 @@ import { GetPassDialog } from '@/components/user/get-pass-dialog';
 export default function Home() {
   return (
     <main className="flex flex-col items-center justify-center min-h-screen w-full p-4">
-        <div className="footer-pill mb-6">
-            <div>
-                <span>Created by Jay Kamble</span>
-                <a href="https://www.instagram.com/jay_kamble_009" target="_blank" rel="noopener noreferrer">
-                <InstagramLogo className="h-5 w-5" />
-                </a>
-            </div>
-        </div>
       <Card className="w-full max-w-md glass-card text-white responsive-padding">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">
