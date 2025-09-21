@@ -48,9 +48,9 @@ export function QrPassView({ user, event, eventAdmin }: { user: User; event: App
                 <MapPin className='h-4 w-4' /> {event.venue} | {format(new Date(event.date), 'dd/MM/yy')} at {formatTime(event.date, event.time)}
              </a>
         </div>
-        <CardContent className="p-8 flex flex-col items-center justify-center space-y-6">
-            <div className="bg-white p-4 inline-block rounded-lg shadow-md border">
-            <QRCode value={qrData} size={200} level="H" />
+        <CardContent className="p-4 sm:p-8 flex flex-col items-center justify-center space-y-4 sm:space-y-6">
+            <div className="bg-white p-2 sm:p-4 inline-block rounded-lg shadow-md border w-full max-w-[200px] sm:max-w-[250px] aspect-square">
+            <QRCode value={qrData} size={1024} style={{ height: "auto", maxWidth: "100%", width: "100%" }} level="H" />
             </div>
             <div className="text-center">
                 <p className="text-lg font-semibold">{event.name}</p>

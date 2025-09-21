@@ -1,4 +1,3 @@
-
 [
   {
     "id": "evt-1",
@@ -10,12 +9,13 @@
     "contactInfo": "1234567890",
     "description": "The annual welcome party for new students of the CS & IT department.",
     "secretKey": "supersecretkey123",
-    "registrationStartDate": "20/09/25",
-    "registrationEndDate": "20/09/25",
-    "registrationStartTime": "11.05 AM",
-    "registrationEndTime": "05.30 PM",
+    "registrationStartDate": "2025-09-20",
+    "registrationEndDate": "2025-09-22",
     "adminId": "admin",
-    "departments": ["Computer Science", "IT"]
+    "departments": [
+      "Computer Science",
+      "IT"
+    ]
   },
   {
     "id": "evt-2",
@@ -32,6 +32,12 @@
     "registrationStartTime": "10.00 AM",
     "registrationEndTime": "06.00 PM",
     "adminId": "admin2",
-    "departments": ["Computer Science", "IT", "Electronics", "Mechanical", "Civil"]
+    "departments": [
+      "Computer Science",
+      "IT",
+      "Electronics",
+      "Mechanical",
+      "Civil"
+    ]
   }
 ]

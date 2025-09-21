@@ -368,31 +368,24 @@ export async function updateEventAction(prevState: any, formData: FormData) {
     };
   }
   
-  const { 
-    eventId, time_hr, time_min, time_ampm, departments,
-    reg_start_time_hr, reg_start_time_min, reg_start_time_ampm,
-    reg_end_time_hr, reg_end_time_min, reg_end_time_ampm,
-    ...eventData 
-  } = validatedFields.data;
+  const { eventId, time_hr, time_min, time_ampm, departments, reg_start_time_hr, reg_start_time_min, reg_start_time_ampm, reg_end_time_hr, reg_end_time_min, reg_end_time_ampm, ...eventData } = validatedFields.data;
   
   const time = `${time_hr}:${time_min} ${time_ampm}`;
-  const registrationStartTime = (reg_start_time_hr && reg_start_time_min && reg_start_time_ampm)
-    ? `${reg_start_time_hr}:${reg_start_time_min} ${reg_start_time_ampm}`
-    : undefined;
-  const registrationEndTime = (reg_end_time_hr && reg_end_time_min && reg_end_time_ampm)
-    ? `${reg_end_time_hr}:${reg_end_time_min} ${reg_end_time_ampm}`
-    : undefined;
+  const registrationStartTime = (reg_start_time_hr && reg_start_time_min && reg_start_time_ampm) ? `${reg_start_time_hr}:${reg_start_time_min} ${reg_start_time_ampm}` : undefined;
+  const registrationEndTime = (reg_end_time_hr && reg_end_time_min && reg_end_time_ampm) ? `${reg_end_time_hr}:${reg_end_time_min} ${reg_end_time_ampm}` : undefined;
   
   const departmentList = departments ? departments.split(',').map(d => d.trim()).filter(Boolean) : [];
 
+  const updatePayload = {
+    ...eventData, 
+    time,
+    departments: departmentList,
+    registrationStartTime,
+    registrationEndTime
+  };
+
   try {
-    const updated = await updateEvent(eventId, {
-      ...eventData, 
-      time,
-      departments: departmentList,
-      registrationStartTime,
-      registrationEndTime
-    });
+    const updated = await updateEvent(eventId, updatePayload);
     revalidatePath('/admin/events');
     revalidatePath('/admin/users');
     revalidatePath('/admin');
