@@ -129,7 +129,7 @@ export function EditEventDialog({ event, children, disabled }: { event: AppEvent
           Edit
         </button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-md md:max-w-2xl">
+      <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle>Edit Event</DialogTitle>
           <DialogDescription>
