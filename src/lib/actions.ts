@@ -166,12 +166,14 @@ export async function validateQrAction(qrDataString: string): Promise<{ status: 
 }
 
 function parseDateTime(dateStr: string, timeStr: string): Date | null {
+  if (!dateStr || !timeStr) return null;
   try {
     // Works for 'YYYY-MM-DD' from date picker and 'DD/MM/YY' from old data
     const dateParts = dateStr.includes('/') ? dateStr.split('/') : dateStr.split('-');
+    
     const year = dateParts[2].length === 2 ? 2000 + parseInt(dateParts[2]) : parseInt(dateParts[2]);
-    const month = dateParts[0].length === 4 ? parseInt(dateParts[1]) - 1 : parseInt(dateParts[1]) - 1;
-    const day = dateParts[0].length === 4 ? parseInt(dateParts[2]) : parseInt(dateParts[0]);
+    const month = dateStr.includes('/') ? parseInt(dateParts[1]) - 1 : parseInt(dateParts[1]) - 1;
+    const day = parseInt(dateParts[0]);
 
     const [time, modifier] = timeStr.split(' ');
     let [hours, minutes] = time.split(/[:.]/).map(Number); // Handles HH:MM and HH.MM
@@ -183,7 +185,7 @@ function parseDateTime(dateStr: string, timeStr: string): Date | null {
       hours = 0;
     }
 
-    const date = new Date(Date.UTC(year, month, day, hours, minutes));
+    const date = new Date(year, month, day, hours, minutes);
     if (isNaN(date.getTime())) {
       return null;
     }
@@ -276,11 +278,15 @@ export async function createEventAction(prevState: any, formData: FormData) {
       await addAdmin(newAdmin);
       finalAdminId = newAdmin.id;
       finalAdminContact = newAdmin.phoneNumber;
+    } else if (!adminName && !adminId && !adminPassword && !adminPhoneNumber) {
+        // SuperAdmin is creating for themselves
+        finalAdminId = creator.id;
+        finalAdminContact = creator.phoneNumber;
     } else {
-       // SuperAdmin must create a new admin for the event
+       // SuperAdmin must create a new admin for the event or leave all fields blank
        return { 
-         errors: { adminName: ['All admin fields are required when creating an event as SuperAdmin.'] },
-         message: "As SuperAdmin, you must fill out the 'Assign New Event Admin' section to create an event." 
+         errors: { adminName: ['All admin fields are required to create a new Event Admin.'] },
+         message: "To assign a new admin, all 'Assign New Event Admin' fields must be filled out. Otherwise, leave them all blank to assign to yourself." 
        };
     }
   }
@@ -424,6 +430,7 @@ export async function addUserAction(prevState: any, formData: FormData) {
     status: 'Approved', 
     paymentStatus: 'Paid',
     entered: false,
+    department: '', // department is part of user now
   };
 
   await addUser(newUser);
@@ -446,6 +453,7 @@ const csvUserSchema = z.object({
     phoneNumber: z.string().optional(),
     whatsappNumber: z.string().optional(),
     standard: z.string().optional(),
+    department: z.string().optional(),
 });
 
 export async function addUsersFromCsvAction(prevState: any, formData: FormData) {
@@ -468,6 +476,7 @@ export async function addUsersFromCsvAction(prevState: any, formData: FormData) 
             email: u.email,
             phoneNumber: u.phoneNumber,
             standard: u.standard || 'N/A',
+            department: u.department || 'N/A',
             location: u.location || '',
             eventId,
             status: 'Approved',
@@ -560,8 +569,9 @@ export async function removeEventAction(prevState: any, formData: FormData) {
 
 const registrationSchema = z.object({
   name: z.string().min(1, "Name is required"),
-  phoneNumber: z.string().length(10, "Contact number must be exactly 10 digits.").refine(val => /^\d{10}$/.test(val), "Invalid phone number format."),
-  standard: z.string().min(1, "Grade/Class is required"),
+  phoneNumber: z.string().optional(),
+  standard: z.string().min(1, "STD Name is required"),
+  department: z.string().min(1, "Department is required"),
   email: z.string().email("A valid email is required"),
 });
 
@@ -576,7 +586,7 @@ export async function registerUserAction(prevState: any, formData: FormData) {
     };
   }
   
-  const { name, phoneNumber, standard, email } = validatedFields.data;
+  const { name, phoneNumber, standard, email, department } = validatedFields.data;
 
   let events = await getEvents();
   if (events.length === 0) {
@@ -608,7 +618,7 @@ export async function registerUserAction(prevState: any, formData: FormData) {
   }
 
   const users = await getUsers();
-  const existingUser = users.find(u => u.email === email || u.phoneNumber === phoneNumber);
+  const existingUser = users.find(u => u.email === email || (phoneNumber && u.phoneNumber === phoneNumber));
   if (existingUser) {
     return { success: false, message: "A user with this email or phone number already exists." };
   }
@@ -621,6 +631,7 @@ export async function registerUserAction(prevState: any, formData: FormData) {
     uniqueId,
     phoneNumber: phoneNumber,
     standard,
+    department,
     email,
     eventId: activeEvent.id,
     status: 'Pending',

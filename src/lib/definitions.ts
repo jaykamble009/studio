@@ -20,6 +20,7 @@ export type User = {
   name:string;
   uniqueId: string;
   standard: string;
+  department: string;
   location: string;
   status: 'Pending' | 'Approved' | 'Rejected';
   paymentStatus: 'Paid' | 'Unpaid';

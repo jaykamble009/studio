@@ -10,6 +10,13 @@ import { AlertCircle, PartyPopper, Copy, Clock } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 function SubmitButton({ disabled }: { disabled?: boolean }) {
   const { pending } = useFormStatus();
@@ -80,22 +87,47 @@ export function RegistrationForm() {
         {state?.errors?.name && <p className="text-sm text-destructive">{state.errors.name}</p>}
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="space-y-2">
-            <Label htmlFor="phoneNumber">Contact Number (10 digits)</Label>
-            <Input id="phoneNumber" name="phoneNumber" placeholder="9876543210" required type="tel" maxLength={10} pattern="\\d{10}" title="Please enter a 10-digit phone number" onChange={(e) => { e.target.value = e.target.value.replace(/[^0-9]/g, ''); }}/>
-            {state?.errors?.phoneNumber && <p className="text-sm text-destructive">{state.errors.phoneNumber}</p>}
-        </div>
-        <div className="space-y-2">
-            <Label htmlFor="standard">Standard (Year)</Label>
-            <Input id="standard" name="standard" placeholder="e.g., SYBCA" required />
-            {state?.errors?.standard && <p className="text-sm text-destructive">{state.errors.standard}</p>}
-        </div>
+          <div className="space-y-2">
+              <Label htmlFor="standard">STD Name</Label>
+              <Select name="standard" required>
+                  <SelectTrigger id="standard">
+                      <SelectValue placeholder="Select STD Name" />
+                  </SelectTrigger>
+                  <SelectContent>
+                      <SelectItem value="1FY">1FY</SelectItem>
+                      <SelectItem value="2SY">2SY</SelectItem>
+                      <SelectItem value="3TY">3TY</SelectItem>
+                  </SelectContent>
+              </Select>
+              {state?.errors?.standard && <p className="text-sm text-destructive">{state.errors.standard}</p>}
+          </div>
+          <div className="space-y-2">
+              <Label htmlFor="department">Department</Label>
+              <Select name="department" required>
+                  <SelectTrigger id="department">
+                      <SelectValue placeholder="Select Department" />
+                  </SelectTrigger>
+                  <SelectContent>
+                      <SelectItem value="Computer Science">Computer Science</SelectItem>
+                      <SelectItem value="IT">IT</SelectItem>
+                      <SelectItem value="Electronics">Electronics</SelectItem>
+                      <SelectItem value="Mechanical">Mechanical</SelectItem>
+                      <SelectItem value="Civil">Civil</SelectItem>
+                  </SelectContent>
+              </Select>
+              {state?.errors?.department && <p className="text-sm text-destructive">{state.errors.department}</p>}
+          </div>
       </div>
        <div className="space-y-2">
         <Label htmlFor="email">Email</Label>
         <Input id="email" name="email" type="email" placeholder="john.doe@example.com" required />
         {state?.errors?.email && <p className="text-sm text-destructive">{state.errors.email}</p>}
       </div>
+       <div className="space-y-2">
+            <Label htmlFor="phoneNumber">Contact Number (Optional)</Label>
+            <Input id="phoneNumber" name="phoneNumber" placeholder="9876543210" type="tel" onChange={(e) => { e.target.value = e.target.value.replace(/[^0-9]/g, ''); }}/>
+            {state?.errors?.phoneNumber && <p className="text-sm text-destructive">{state.errors.phoneNumber}</p>}
+        </div>
 
       {state?.message && !state?.success &&(
         <Alert variant="destructive">
