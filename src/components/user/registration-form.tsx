@@ -72,9 +72,10 @@ export function RegistrationForm() {
     if (value.length > 0 && !/^[6-9]/.test(value)) {
       setContactError("Invalid contact number. Number must start with 6, 7, 8, or 9.");
     } else if (value.length > 10) {
-       setContactError("Invalid contact number. Number must be 10 digits.");
-    }
-    else {
+      setContactError("Invalid contact number. Number must be 10 digits.");
+    } else if (value.length > 0 && value.length < 10) {
+      setContactError("Invalid contact number. Number must be 10 digits.");
+    } else {
       setContactError(null);
     }
   };
@@ -201,7 +202,7 @@ export function RegistrationForm() {
           <Clock className="h-4 w-4" />
           <AlertTitle>Registration Closed</AlertTitle>
           <AlertDescription>
-            {state.message.substring(0, state.message.lastIndexOf(' ')+1)}
+            {state.message}
             <a href={`tel:${state.contactInfo}`} className="underline font-semibold">{state.contactInfo}</a>.
           </AlertDescription>
         </Alert>
