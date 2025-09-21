@@ -592,10 +592,10 @@ export async function removeEventAction(prevState: any, formData: FormData) {
 }
 
 const registrationSchema = z.object({
-  firstName: z.string().min(1, "First Name is required"),
+  firstName: z.string().min(3, "Please enter a valid name (min 3 characters)."),
   lastName: z.string().min(1, "Last Name is required"),
-  phoneNumber: z.string().refine(val => /^\d{10}$/.test(val), {
-    message: "Contact number must be exactly 10 digits.",
+  phoneNumber: z.string().refine(val => /^[6-9]\d{9}$/.test(val), {
+    message: "Please enter a valid 10-digit contact number starting with 6-9.",
   }),
   standard: z.string().min(1, "STD Name is required"),
   department: z.string().min(1, "Department is required"),
@@ -654,7 +654,6 @@ export async function registerUserAction(prevState: any, formData: FormData) {
         isRegistrationOpen = false; 
     }
   }
-  // If no dates are set, registration is considered open (isRegistrationOpen remains true).
 
   if (!isRegistrationOpen) {
     const contactInfo = await getAdminContact();
@@ -665,7 +664,7 @@ export async function registerUserAction(prevState: any, formData: FormData) {
   const existingUser = users.find(u => u.email === email || (phoneNumber && u.phoneNumber === phoneNumber));
   if (existingUser) {
     const contactInfo = await getAdminContact();
-    return { success: false, message: `A user with this email or phone number already exists. Please contact the admin at ${contactInfo}.`, contactInfo: contactInfo };
+    return { success: false, message: `Registration Failed. A user with this email or phone number already exists. Please contact the admin at ${contactInfo}.`, contactInfo: contactInfo };
   }
 
   const uniqueId = `U${Math.floor(100000 + Math.random() * 900000)}`;
