@@ -47,8 +47,8 @@ export default function EventsPage() {
         </div>
         <div className="flex items-center space-x-2">
           {currentAdmin && (
-            <CreateEventDialog currentAdmin={currentAdmin} allAdmins={admins}>
-              <Button disabled={currentAdmin.role !== 'SuperAdmin'}>
+            <CreateEventDialog currentAdmin={currentAdmin} allAdmins={admins} disabled={currentAdmin.role !== 'SuperAdmin'}>
+              <Button>
                 <PlusCircle className="mr-2 h-4 w-4" /> Create Event
               </Button>
             </CreateEventDialog>

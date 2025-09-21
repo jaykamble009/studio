@@ -54,7 +54,7 @@ function SubmitButton() {
   );
 }
 
-export function CreateEventDialog({ children, currentAdmin, allAdmins }: { children: React.ReactNode, currentAdmin: Admin, allAdmins: Admin[] }) {
+export function CreateEventDialog({ children, currentAdmin, allAdmins, disabled }: { children: React.ReactNode, currentAdmin: Admin, allAdmins: Admin[], disabled?: boolean }) {
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
   const [state, formAction] = useActionState(createEventAction, null);
@@ -86,9 +86,14 @@ export function CreateEventDialog({ children, currentAdmin, allAdmins }: { child
     }
   }, [state, toast]);
 
+  const handleOpenChange = (isOpen: boolean) => {
+    if (disabled) return;
+    setOpen(isOpen);
+  }
+
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>{children}</DialogTrigger>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogTrigger asChild disabled={disabled}>{children}</DialogTrigger>
       <DialogContent className="sm:max-w-md md:max-w-2xl">
         <DialogHeader>
           <DialogTitle>Create New Event</DialogTitle>
