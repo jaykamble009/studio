@@ -645,7 +645,10 @@ export async function registerUserAction(prevState: any, formData: FormData) {
   }
 
   if (!isRegistrationOpen) {
-    return { success: false, message: `Registration for this event is closed. Please contact the admin at ${activeEvent.contactInfo}.`, contactInfo: activeEvent.contactInfo };
+    const allAdmins = await getAdmins();
+    const eventAdmin = allAdmins.find(a => a.id === activeEvent.adminId);
+    const contactInfo = eventAdmin?.phoneNumber || activeEvent.contactInfo;
+    return { success: false, message: `Registration for this event is closed. Please contact the admin at ${contactInfo}.`, contactInfo: contactInfo };
   }
 
   const users = await getUsers();
