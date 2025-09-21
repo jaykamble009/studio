@@ -239,15 +239,17 @@ const baseEventSchema = z.object({
   reg_end_time_ampm: z.string().optional(),
 });
 
-const createEventSchema = baseEventSchema.extend({
-  creatorId: z.string(),
-  // Admin creation fields (for SuperAdmin)
+const createEventAdminSchema = z.object({
   adminName: z.string().optional(),
   adminId: z.string().optional(),
   adminPassword: z.string().optional(),
   adminPhoneNumber: z.string().optional().refine(val => !val || /^\d{10}$/.test(val), {
     message: "Contact number must be exactly 10 digits.",
   }),
+});
+
+const createEventSchema = baseEventSchema.merge(createEventAdminSchema).extend({
+    creatorId: z.string(),
 }).refine(data => {
   const adminFields = [data.adminName, data.adminId, data.adminPassword, data.adminPhoneNumber];
   const filledFields = adminFields.filter(Boolean);
@@ -256,7 +258,6 @@ const createEventSchema = baseEventSchema.extend({
   message: "To assign a new admin, all 'Assign New Event Admin' fields must be filled out. Leave them all blank to assign the event to yourself.",
   path: ['adminName'], // Attach error to a specific field for display
 });
-
 
 export async function createEventAction(prevState: any, formData: FormData) {
   const rawData = Object.fromEntries(formData.entries());
