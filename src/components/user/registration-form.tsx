@@ -17,8 +17,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { getEvents } from '@/lib/data';
-import { AppEvent } from '@/lib/definitions';
+import { getEvents, getAdmins } from '@/lib/data';
+import { AppEvent, Admin } from '@/lib/definitions';
+import { cn } from '@/lib/utils';
 
 function SubmitButton({ disabled }: { disabled?: boolean }) {
   const { pending } = useFormStatus();
@@ -38,6 +39,7 @@ export function RegistrationForm() {
   const [lastNameError, setLastNameError] = useState<string | null>(null);
   const { toast } = useToast();
   const [events, setEvents] = useState<AppEvent[]>([]);
+  const [allEvents, setAllEvents] = useState<AppEvent[]>([]);
   const [selectedEventId, setSelectedEventId] = useState<string | undefined>();
   const [standard, setStandard] = useState('');
   const [department, setDepartment] = useState('');
@@ -45,10 +47,11 @@ export function RegistrationForm() {
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
-
+  const [defaultAdminContact, setDefaultAdminContact] = useState<string | null>(null);
 
   useEffect(() => {
-     getEvents().then(eventsData => {
+     getEvents().then(async (eventsData) => {
+        setAllEvents(eventsData);
         const availableEvents = eventsData.filter(event => {
             if (!event.registrationStartDate || !event.registrationStartTime || !event.registrationEndDate || !event.registrationEndTime) {
                 return true; // No dates set, so it's open
@@ -65,6 +68,11 @@ export function RegistrationForm() {
         setEvents(availableEvents);
         if (availableEvents.length > 0) {
             setSelectedEventId(availableEvents[0].id);
+        } else if (eventsData.length > 0) {
+            // If no events are open for registration, get contact for the first event in the list
+            const admins = await getAdmins();
+            const admin = admins.find(a => a.id === eventsData[0].adminId);
+            setDefaultAdminContact(admin?.phoneNumber || eventsData[0].contactInfo);
         }
     });
   }, []);
@@ -201,10 +209,15 @@ export function RegistrationForm() {
   return (
     <form action={formAction} className="space-y-4">
       {events.length === 0 && (
-         <Alert variant="destructive">
-          <Clock className="h-4 w-4" />
-          <AlertTitle>Registration Closed</AlertTitle>
-          <AlertDescription>There are no events currently open for registration. Please check back later.</AlertDescription>
+         <Alert variant="destructive" className={cn("relative overflow-hidden border-2 border-destructive", "bg-[length:400%_400%] p-0.5 animate-border-shine")}>
+            <div className='bg-background p-4 rounded-[5px]'>
+                <Clock className="h-4 w-4" />
+                <AlertTitle>Registration Closed</AlertTitle>
+                <AlertDescription>
+                    There are no events currently open for registration. For inquiries, please contact the admin
+                    {defaultAdminContact ? <a href={`tel:${defaultAdminContact}`} className="underline font-bold ml-1">{defaultAdminContact}</a> : '...'}
+                </AlertDescription>
+            </div>
         </Alert>
       )}
 
