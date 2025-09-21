@@ -592,8 +592,8 @@ export async function removeEventAction(prevState: any, formData: FormData) {
 }
 
 const registrationSchema = z.object({
-  firstName: z.string().min(3, "First name must be at least 3 characters.").regex(/^[a-zA-Z\s]+$/, 'First name can only contain letters and spaces.'),
-  lastName: z.string().min(1, "Last Name is required").regex(/^[a-zA-Z\s]+$/, 'Last name can only contain letters and spaces.'),
+  firstName: z.string().min(2, "First name must be at least 2 characters.").regex(/^[a-zA-Z\s]+$/, 'First name can only contain letters and spaces.'),
+  lastName: z.string().min(2, "Last name must be at least 2 characters.").regex(/^[a-zA-Z\s]+$/, 'Last name can only contain letters and spaces.'),
   phoneNumber: z.string().refine(val => /^[6-9]\d{9}$/.test(val), {
     message: "Invalid contact number. Please check your contact details. Number must be 10 digits and start with 6, 7, 8, or 9.",
   }),
@@ -638,8 +638,8 @@ export async function registerUserAction(prevState: any, formData: FormData) {
     return eventAdmin?.phoneNumber || activeEvent.contactInfo;
   }
   
-  if (!activeEvent.departments || activeEvent.departments.length === 0) {
-     return { success: false, message: "Registration is blocked because no departments are configured for this event." };
+  if (activeEvent.departments && activeEvent.departments.length > 0 && !activeEvent.departments.includes(department)) {
+     return { success: false, message: "The selected department is not available for this event." };
   }
 
   const now = new Date();
