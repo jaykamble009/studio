@@ -6,17 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { RegisterDialog } from '@/components/user/register-dialog';
 import { GetPassDialog } from '@/components/user/get-pass-dialog';
-import { useEffect, useState } from 'react';
 
 export default function Home() {
-  const [showGetPass, setShowGetPass] = useState(false);
-
-  useEffect(() => {
-    const registrationComplete = localStorage.getItem('registrationComplete');
-    if (registrationComplete === 'true') {
-      setShowGetPass(true);
-    }
-  }, []);
 
   return (
     <main className="flex flex-col items-center justify-center min-h-screen w-full p-4">
@@ -35,14 +26,12 @@ export default function Home() {
                         Register for Event
                     </Button>
                 </RegisterDialog>
-                 {showGetPass && (
-                    <GetPassDialog>
-                        <Button className="w-full btn-gradient shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-blue-500/50">
-                            <Ticket className="mr-2 h-4 w-4"/>
-                            Get Your Pass
-                        </Button>
-                    </GetPassDialog>
-                 )}
+                <GetPassDialog>
+                    <Button className="w-full btn-gradient shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-blue-500/50">
+                        <Ticket className="mr-2 h-4 w-4"/>
+                        Get Your Pass
+                    </Button>
+                </GetPassDialog>
             </div>
            <Separator className="my-4 bg-white/20" />
            <div className="text-center">
