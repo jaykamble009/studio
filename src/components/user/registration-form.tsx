@@ -6,7 +6,7 @@ import { registerUserAction } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { AlertCircle, PartyPopper, Copy, Clock } from 'lucide-react';
+import { AlertCircle, PartyPopper, Copy, Clock, ArrowLeft } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
@@ -40,7 +40,7 @@ function ValidationAlert({ message }: { message: string | null }) {
     )
 }
 
-export function RegistrationForm() {
+export function RegistrationForm({ onBack }: { onBack?: () => void }) {
   const [state, formAction] = useActionState(registerUserAction, null);
   const [uniqueId, setUniqueId] = useState<string | null>(null);
   const [contactError, setContactError] = useState<string | null>(null);
@@ -218,17 +218,23 @@ export function RegistrationForm() {
 
   return (
     <form action={formAction} className="space-y-3">
+      {onBack && (
+        <Button
+          variant="ghost"
+          onClick={onBack}
+          className="absolute top-4 left-4 text-white hover:bg-white/10 hover:text-white"
+        >
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          Back
+        </Button>
+      )}
+
       {events.length === 0 && (
         <Alert variant="destructive" className="bg-red-500/10 border-2 border-red-500 text-white text-center p-6 space-y-2 animate-blink-border-red">
           <AlertTitle className="text-xl font-bold uppercase">Registration Closed</AlertTitle>
           <AlertDescription>
             There are no events currently open for registration. For inquiries, please contact the admin.
           </AlertDescription>
-          {defaultAdminContact && (
-              <a href={`tel:${defaultAdminContact}`} className="block text-2xl font-bold text-sky-400 animate-glow-text">
-                  {defaultAdminContact}
-              </a>
-          )}
         </Alert>
       )}
 
