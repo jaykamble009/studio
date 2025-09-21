@@ -34,6 +34,8 @@ export function RegistrationForm() {
   const [uniqueId, setUniqueId] = useState<string | null>(null);
   const [contactError, setContactError] = useState<string | null>(null);
   const [emailError, setEmailError] = useState<string | null>(null);
+  const [firstNameError, setFirstNameError] = useState<string | null>(null);
+  const [lastNameError, setLastNameError] = useState<string | null>(null);
   const { toast } = useToast();
   const [events, setEvents] = useState<AppEvent[]>([]);
   const [selectedEventId, setSelectedEventId] = useState<string | undefined>();
@@ -69,8 +71,9 @@ export function RegistrationForm() {
   };
 
   const handlePhoneNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
-     if (value.length > 0 && !/^[6-9]/.test(value)) {
+    const value = e.target.value.replace(/[^0-9]/g, '');
+    e.target.value = value;
+    if (value.length > 0 && !/^[6-9]/.test(value)) {
       setContactError("Invalid contact number. Number must start with 6, 7, 8, or 9.");
     } else if (value.length > 0 && value.length < 10) {
       setContactError("Invalid contact number. Number must be 10 digits.");
@@ -96,6 +99,24 @@ export function RegistrationForm() {
         }
     } else {
         setEmailError(null);
+    }
+  };
+
+  const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>, field: 'firstName' | 'lastName') => {
+    const value = e.target.value;
+    const regex = /^[a-zA-Z\s]*$/;
+    if (!regex.test(value)) {
+      if (field === 'firstName') {
+        setFirstNameError("Only letters and spaces are allowed.");
+      } else {
+        setLastNameError("Only letters and spaces are allowed.");
+      }
+    } else {
+      if (field === 'firstName') {
+        setFirstNameError(null);
+      } else {
+        setLastNameError(null);
+      }
     }
   };
   
@@ -154,12 +175,14 @@ export function RegistrationForm() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="space-y-2">
             <Label htmlFor="firstName">First Name</Label>
-            <Input id="firstName" name="firstName" required />
+            <Input id="firstName" name="firstName" required onChange={(e) => handleNameChange(e, 'firstName')}/>
+            {firstNameError && <p className="text-xs text-destructive">{firstNameError}</p>}
             {state?.errors?.firstName && <p className="text-sm text-destructive">{state.errors.firstName}</p>}
         </div>
          <div className="space-y-2">
             <Label htmlFor="lastName">Last Name</Label>
-            <Input id="lastName" name="lastName" required />
+            <Input id="lastName" name="lastName" required onChange={(e) => handleNameChange(e, 'lastName')}/>
+            {lastNameError && <p className="text-xs text-destructive">{lastNameError}</p>}
             {state?.errors?.lastName && <p className="text-sm text-destructive">{state.errors.lastName}</p>}
         </div>
       </div>
@@ -237,7 +260,7 @@ export function RegistrationForm() {
           </AlertDescription>
         </Alert>
       )}
-      <SubmitButton disabled={!!(state?.message && state.contactInfo) || noDepartments || !!contactError || !!emailError} />
+      <SubmitButton disabled={!!(state?.message && state.contactInfo) || noDepartments || !!contactError || !!emailError || !!firstNameError || !!lastNameError} />
     </form>
   );
 }

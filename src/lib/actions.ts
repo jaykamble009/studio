@@ -592,10 +592,10 @@ export async function removeEventAction(prevState: any, formData: FormData) {
 }
 
 const registrationSchema = z.object({
-  firstName: z.string().min(3, "Please enter a valid name."),
-  lastName: z.string().min(1, "Last Name is required"),
+  firstName: z.string().min(3, "First name must be at least 3 characters.").regex(/^[a-zA-Z\s]+$/, 'First name can only contain letters and spaces.'),
+  lastName: z.string().min(1, "Last Name is required").regex(/^[a-zA-Z\s]+$/, 'Last name can only contain letters and spaces.'),
   phoneNumber: z.string().refine(val => /^[6-9]\d{9}$/.test(val), {
-    message: "Please enter a valid 10-digit contact number.",
+    message: "Invalid contact number. Please check your contact details. Number must be 10 digits and start with 6, 7, 8, or 9.",
   }),
   standard: z.string().min(1, "STD Name is required"),
   department: z.string().min(1, "Department is required"),
