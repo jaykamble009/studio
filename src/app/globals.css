@@ -80,19 +80,10 @@
   }
   body {
     @apply bg-background text-foreground;
-    background-image: linear-gradient(to top, #cfd9df 0%, #e2ebf0 100%);
-  }
-
-  .dark body {
-    background-image: linear-gradient(to right, #243949 0%, #517fa4 100%);
   }
 }
 
 @layer utilities {
-  .glassmorphism-card {
-    @apply bg-card/60 backdrop-blur-xl border border-card/30 shadow-lg rounded-xl;
-  }
-
   .animate-glow {
     animation: glow 2s infinite alternate;
   }

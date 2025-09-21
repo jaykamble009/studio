@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
 
 export default function Home() {
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen p-4">
+    <div className="flex flex-col items-center justify-center min-h-screen bg-background p-4">
       <div className="absolute top-4 right-4 space-x-4">
         <Button variant="outline" asChild className="animate-glow">
             <Link href="/get-pass">
@@ -21,7 +21,7 @@ export default function Home() {
           Admin Login
         </Link>
       </div>
-      <Card className="w-full max-w-md glassmorphism-card">
+      <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">
             <QrCode className="w-12 h-12 text-primary" />
