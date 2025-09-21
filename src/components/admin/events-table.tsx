@@ -19,8 +19,21 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { RemoveEventDialog } from './remove-event-dialog';
 import { EditEventDialog } from './edit-event-dialog';
-import { format, isBefore, parseISO } from 'date-fns';
+import { format, isPast } from 'date-fns';
 import { cn } from '@/lib/utils';
+
+// Helper to parse DD/MM/YY or YYYY-MM-DD
+function parseFlexibleDate(dateString: string): Date {
+  if (dateString.includes('/')) {
+    const [day, month, year] = dateString.split('/').map(Number);
+    const fullYear = year < 100 ? 2000 + year : year;
+    // Month is 0-indexed in JS Date
+    return new Date(fullYear, month - 1, day);
+  }
+  // This handles YYYY-MM-DD and other standard formats
+  return new Date(dateString);
+}
+
 
 export function EventsTable({ events }: { events: AppEvent[] }) {
 
@@ -50,16 +63,16 @@ export function EventsTable({ events }: { events: AppEvent[] }) {
             </TableRow>
           )}
           {events.map((event) => {
-            const eventDate = parseISO(event.date);
-            const isEventInPast = isBefore(new Date(), eventDate);
+            const eventDate = parseFlexibleDate(event.date);
+            const eventIsInPast = isPast(eventDate);
             
             return (
               <TableRow key={event.id}>
                 <TableCell className="font-medium">{event.name}</TableCell>
                 <TableCell>{format(eventDate, 'dd/MM/yy')}</TableCell>
                 <TableCell>
-                  <span className={cn('px-2 py-1 text-xs font-semibold rounded-full', isEventInPast ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800')}>
-                    {isEventInPast ? 'Past' : 'Upcoming'}
+                  <span className={cn('px-2 py-1 text-xs font-semibold rounded-full', eventIsInPast ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800')}>
+                    {eventIsInPast ? 'Past' : 'Upcoming'}
                   </span>
                 </TableCell>
                 <TableCell className="text-right">
@@ -71,7 +84,7 @@ export function EventsTable({ events }: { events: AppEvent[] }) {
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                       <EditEventDialog event={event} disabled={isEventInPast}>
+                       <EditEventDialog event={event} disabled={eventIsInPast}>
                          {/* The button is now inside the EditEventDialog */}
                        </EditEventDialog>
                       <DropdownMenuSeparator />
