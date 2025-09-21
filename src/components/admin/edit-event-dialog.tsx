@@ -27,7 +27,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover"
 import { cn } from '@/lib/utils';
-import { format, parse } from 'date-fns';
+import { format, parse, isValid } from 'date-fns';
 import { Calendar as CalendarIcon } from 'lucide-react';
 import {
   Select,
@@ -40,22 +40,28 @@ import { Separator } from '../ui/separator';
 
 function parseFlexibleDate(dateString?: string): Date | undefined {
   if (!dateString) return undefined;
-  try {
-    // Try parsing 'd/M/yy'
-    return parse(dateString, 'd/M/yy', new Date());
-  } catch (e) {
-     try {
-      // Fallback to parsing ISO 8601
-      const d = new Date(dateString);
-      // Check if the date is valid
-      if (!isNaN(d.getTime())) {
-         return new Date(d.valueOf() + d.getTimezoneOffset() * 60 * 1000);
-      }
-    } catch (e2) {
-       console.error("Could not parse date", dateString);
-       return undefined;
-    }
+
+  let date;
+  // Try parsing 'yyyy-MM-dd' (ISO format from file) first
+  date = parse(dateString, 'yyyy-MM-dd', new Date());
+  if (isValid(date)) {
+     // Adjust for timezone offset to prevent date from appearing as the previous day
+    return new Date(date.valueOf() + date.getTimezoneOffset() * 60 * 1000);
   }
+
+  // Fallback to 'd/M/yy'
+  date = parse(dateString, 'd/M/yy', new Date());
+  if (isValid(date)) {
+    return date;
+  }
+
+  // Fallback for other native Date parsing
+  date = new Date(dateString);
+   if (isValid(date)) {
+     return new Date(date.valueOf() + date.getTimezoneOffset() * 60 * 1000);
+  }
+
+  console.error("Could not parse date", dateString);
   return undefined;
 }
 

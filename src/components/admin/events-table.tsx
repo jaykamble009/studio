@@ -19,19 +19,34 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { RemoveEventDialog } from './remove-event-dialog';
 import { EditEventDialog } from './edit-event-dialog';
-import { format, isPast } from 'date-fns';
+import { format, isPast, parse, isValid } from 'date-fns';
 import { cn } from '@/lib/utils';
 
 // Helper to parse DD/MM/YY or YYYY-MM-DD
 function parseFlexibleDate(dateString: string): Date {
-  if (dateString.includes('/')) {
-    const [day, month, year] = dateString.split('/').map(Number);
-    const fullYear = year < 100 ? 2000 + year : year;
-    // Month is 0-indexed in JS Date
-    return new Date(fullYear, month - 1, day);
+  if (!dateString) return new Date(); // Should not happen with valid data
+
+  // Try parsing 'yyyy-MM-dd' (ISO format from file) first
+  let date = parse(dateString, 'yyyy-MM-dd', new Date());
+  if (isValid(date)) {
+    // Adjust for timezone offset to prevent date from appearing as the previous day
+    return new Date(date.valueOf() + date.getTimezoneOffset() * 60 * 1000);
   }
-  // This handles YYYY-MM-DD and other standard formats
-  return new Date(dateString);
+
+  // Fallback to 'd/M/yy'
+  date = parse(dateString, 'd/M/yy', new Date());
+  if (isValid(date)) {
+    return date;
+  }
+
+  // Fallback for other native Date parsing
+  date = new Date(dateString);
+  if(isValid(date)) {
+      return new Date(date.valueOf() + date.getTimezoneOffset() * 60 * 1000);
+  }
+
+  console.error("Could not parse date in EventsTable:", dateString);
+  return new Date(); // Return a default date to avoid crashing
 }
 
 
