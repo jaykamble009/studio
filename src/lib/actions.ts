@@ -593,7 +593,9 @@ export async function removeEventAction(prevState: any, formData: FormData) {
 
 const registrationSchema = z.object({
   name: z.string().min(1, "Name is required"),
-  phoneNumber: z.string().length(10, "Contact number must be exactly 10 digits."),
+  phoneNumber: z.string().refine(val => /^\d{10}$/.test(val), {
+    message: "Contact number must be exactly 10 digits.",
+  }),
   standard: z.string().min(1, "STD Name is required"),
   department: z.string().min(1, "Department is required"),
   email: z.string().email("A valid email is required"),
