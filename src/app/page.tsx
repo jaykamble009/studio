@@ -21,7 +21,7 @@ export default function Home() {
           Admin Login
         </Link>
       </div>
-      <Card className="w-full max-w-md">
+      <Card className="w-full max-w-md glassmorphism-card">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">
             <QrCode className="w-12 h-12 text-primary" />
