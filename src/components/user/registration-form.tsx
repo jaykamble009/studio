@@ -123,6 +123,19 @@ export function RegistrationForm() {
         <Input id="name" name="name" placeholder="John Doe" required />
         {state?.errors?.name && <p className="text-sm text-destructive">{state.errors.name}</p>}
       </div>
+      
+       <div className="space-y-2">
+            <Label htmlFor="phoneNumber">Contact Number</Label>
+            <Input id="phoneNumber" name="phoneNumber" placeholder="9876543210" type="tel" maxLength={10} required onChange={(e) => { e.target.value = e.target.value.replace(/[^0-9]/g, ''); }}/>
+            {state?.errors?.phoneNumber && <p className="text-sm text-destructive">{state.errors.phoneNumber}</p>}
+        </div>
+
+       <div className="space-y-2">
+        <Label htmlFor="email">Email</Label>
+        <Input id="email" name="email" type="email" placeholder="john.doe@example.com" required />
+        {state?.errors?.email && <p className="text-sm text-destructive">{state.errors.email}</p>}
+      </div>
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-2">
               <Label htmlFor="standard">STD Name</Label>
@@ -153,17 +166,7 @@ export function RegistrationForm() {
               {state?.errors?.department && <p className="text-sm text-destructive">{state.errors.department}</p>}
           </div>
       </div>
-       <div className="space-y-2">
-        <Label htmlFor="email">Email</Label>
-        <Input id="email" name="email" type="email" placeholder="john.doe@example.com" required />
-        {state?.errors?.email && <p className="text-sm text-destructive">{state.errors.email}</p>}
-      </div>
-       <div className="space-y-2">
-            <Label htmlFor="phoneNumber">Contact Number</Label>
-            <Input id="phoneNumber" name="phoneNumber" placeholder="9876543210" type="tel" maxLength={10} required onChange={(e) => { e.target.value = e.target.value.replace(/[^0-9]/g, ''); }}/>
-            {state?.errors?.phoneNumber && <p className="text-sm text-destructive">{state.errors.phoneNumber}</p>}
-        </div>
-
+      
       {state?.message && !state?.success &&(
         <Alert variant="destructive">
           <AlertCircle className="h-4 w-4" />
