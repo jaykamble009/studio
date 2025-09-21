@@ -23,6 +23,7 @@ import {
   Ticket,
   Clock,
   LogIn,
+  Shield,
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { useEffect, useState } from 'react';
@@ -111,6 +112,16 @@ export default function AdminLayout({
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
+             {admin?.role === 'SuperAdmin' && (
+                <SidebarMenuItem>
+                <SidebarMenuButton asChild isActive={isPageActive('/admin/admins')}>
+                    <Link href="/admin/admins">
+                    <Shield />
+                    Admins
+                    </Link>
+                </SidebarMenuButton>
+                </SidebarMenuItem>
+            )}
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter>
