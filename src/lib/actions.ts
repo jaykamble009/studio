@@ -592,10 +592,10 @@ export async function removeEventAction(prevState: any, formData: FormData) {
 }
 
 const registrationSchema = z.object({
-  firstName: z.string().min(3, "Please enter a valid name (min 3 characters)."),
+  firstName: z.string().min(3, "Please enter a valid name."),
   lastName: z.string().min(1, "Last Name is required"),
   phoneNumber: z.string().refine(val => /^[6-9]\d{9}$/.test(val), {
-    message: "Please enter a valid 10-digit contact number starting with 6-9.",
+    message: "Please enter a valid 10-digit contact number.",
   }),
   standard: z.string().min(1, "STD Name is required"),
   department: z.string().min(1, "Department is required"),
@@ -627,7 +627,7 @@ export async function registerUserAction(prevState: any, formData: FormData) {
   if (!activeEvent) {
     return { success: false, message: "The selected event could not be found." };
   }
-
+  
   const getAdminContact = async () => {
     const allAdmins = await getAdmins();
     const eventAdmin = allAdmins.find(a => a.id === activeEvent.adminId);
@@ -654,6 +654,9 @@ export async function registerUserAction(prevState: any, formData: FormData) {
       if (now < startDate) {
         isRegistrationOpen = false;
       }
+    } else if (!startDate && !endDate) {
+        // if no dates are set, registration is open
+        isRegistrationOpen = true;
     } else {
         // If dates are present but invalid, or only end date is specified, consider registration closed for safety.
         isRegistrationOpen = false; 
@@ -662,14 +665,14 @@ export async function registerUserAction(prevState: any, formData: FormData) {
 
   if (!isRegistrationOpen) {
     const contactInfo = await getAdminContact();
-    return { success: false, message: `Registration for this event is closed. Please contact the admin at ${contactInfo}.`, contactInfo: contactInfo };
+    return { success: false, message: `Registration for this event is closed. Please contact the admin at `, contactInfo: contactInfo };
   }
 
   const users = await getUsers();
   const existingUser = users.find(u => u.email === email || (phoneNumber && u.phoneNumber === phoneNumber));
   if (existingUser) {
     const contactInfo = await getAdminContact();
-    return { success: false, message: `Registration Failed. A user with this email or phone number already exists. Please contact the admin at ${contactInfo}.`, contactInfo: contactInfo };
+    return { success: false, message: `Registration Failed. A user with this email or phone number already exists. Please contact the admin at `, contactInfo: contactInfo };
   }
 
   const uniqueId = `U${Math.floor(100000 + Math.random() * 900000)}`;
