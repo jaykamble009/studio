@@ -229,10 +229,10 @@ export function RegistrationForm() {
       {events.length === 0 && (
          <Alert variant="destructive" className="animate-glow-border bg-destructive text-destructive-foreground">
             <AlertTitle>Registration Closed</AlertTitle>
-            <AlertDescription>
+            <AlertDescription className="text-xs">
                 There are no events currently open for registration. For inquiries, please contact the admin.
                  {defaultAdminContact && (
-                    <a href={`tel:${defaultAdminContact}`} className="block mt-2 font-semibold text-lg text-white underline">
+                    <a href={`tel:${defaultAdminContact}`} className="block mt-1 font-semibold text-base text-white underline">
                         {defaultAdminContact}
                     </a>
                  )}
