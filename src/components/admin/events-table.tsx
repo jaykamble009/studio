@@ -50,7 +50,7 @@ function parseFlexibleDate(dateString: string): Date {
 }
 
 
-export function EventsTable({ events }: { events: AppEvent[] }) {
+export function EventsTable({ events, currentAdminId }: { events: AppEvent[], currentAdminId?: string | null }) {
 
   const handleEventRemoved = () => {
     // This function can be expanded if client-side state updates are needed post-removal.
@@ -80,6 +80,7 @@ export function EventsTable({ events }: { events: AppEvent[] }) {
           {events.map((event) => {
             const eventDate = parseFlexibleDate(event.date);
             const eventIsInPast = isPast(eventDate);
+            const canEdit = event.adminId === currentAdminId && !eventIsInPast;
             
             return (
               <TableRow key={event.id}>
@@ -99,7 +100,7 @@ export function EventsTable({ events }: { events: AppEvent[] }) {
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                       <EditEventDialog event={event} disabled={eventIsInPast}>
+                       <EditEventDialog event={event} disabled={!canEdit}>
                          {/* The button is now inside the EditEventDialog */}
                        </EditEventDialog>
                       <DropdownMenuSeparator />

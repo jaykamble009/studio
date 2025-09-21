@@ -24,11 +24,11 @@ export default function EventsPage() {
         setAdmins(allAdmins);
 
         if (admin) {
-          if (admin.role === 'SuperAdmin') {
-            setEvents(allEvents);
-          } else {
-            setEvents(allEvents.filter(event => event.adminId === admin.id));
-          }
+          // SuperAdmin sees all events, EventAdmin sees only their own.
+          const filteredEvents = admin.role === 'SuperAdmin' 
+            ? allEvents 
+            : allEvents.filter(event => event.adminId === admin.id);
+          setEvents(filteredEvents);
         }
         setLoading(false);
       });
@@ -48,7 +48,7 @@ export default function EventsPage() {
         <div className="flex items-center space-x-2">
           {currentAdmin && (
             <CreateEventDialog currentAdmin={currentAdmin} allAdmins={admins}>
-              <Button>
+              <Button disabled={currentAdmin.role !== 'SuperAdmin'}>
                 <PlusCircle className="mr-2 h-4 w-4" /> Create Event
               </Button>
             </CreateEventDialog>
@@ -59,11 +59,11 @@ export default function EventsPage() {
         <CardHeader>
           <CardTitle>All Events</CardTitle>
           <CardDescription>
-             A list of all events you've created.
+             A list of all events you have access to.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <EventsTable events={events} />
+          <EventsTable events={events} currentAdminId={currentAdmin?.id} />
         </CardContent>
       </Card>
     </div>

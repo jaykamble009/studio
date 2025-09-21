@@ -1,6 +1,6 @@
 
 'use client';
-import { useActionState, useEffect } from 'react';
+import { useActionState, useEffect, useState } from 'react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -17,7 +17,8 @@ import { removeUserAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Trash } from 'lucide-react';
 
-export function RemoveUserButton({ userId, children }: { userId: string, children: React.ReactNode }) {
+export function RemoveUserButton({ userId, children, disabled }: { userId: string, children: React.ReactNode, disabled?: boolean }) {
+  const [open, setOpen] = useState(false);
   const [state, formAction] = useActionState(removeUserAction, null);
   const { toast } = useToast();
 
@@ -38,9 +39,17 @@ export function RemoveUserButton({ userId, children }: { userId: string, childre
     }
   }, [state, toast]);
 
+  const handleTriggerClick = (e: React.MouseEvent) => {
+    if (disabled) {
+      e.preventDefault();
+      return;
+    }
+    setOpen(true);
+  }
+
   return (
-    <AlertDialog>
-      <AlertDialogTrigger asChild>
+    <AlertDialog open={open} onOpenChange={setOpen}>
+      <AlertDialogTrigger asChild onClick={handleTriggerClick}>
         {children}
       </AlertDialogTrigger>
       <AlertDialogContent>

@@ -64,6 +64,11 @@ export default function UsersPage() {
   }, [selectedEventId, allUsers]);
 
   const selectedEvent = events.find(e => e.id === selectedEventId);
+  const isSuperAdmin = currentAdmin?.role === 'SuperAdmin';
+  // An Event Admin can manage users only if they are the admin of the selected event.
+  // A Super Admin can only view, not manage users here.
+  const canManageUsers = !isSuperAdmin && selectedEvent?.adminId === currentAdmin?.id;
+
 
   const handleEventRemoved = () => {
      if (currentAdmin) {
@@ -122,20 +127,20 @@ export default function UsersPage() {
               </CardDescription>
             </div>
             <div className="flex items-center space-x-2">
-              <UploadCsvDialog eventId={selectedEvent.id}>
-                <Button variant="outline">
+              <UploadCsvDialog eventId={selectedEvent.id} disabled={!canManageUsers}>
+                <Button variant="outline" disabled={!canManageUsers}>
                   <Upload className="mr-2 h-4 w-4" /> Upload CSV
                 </Button>
               </UploadCsvDialog>
-              <AddUserDialog event={selectedEvent}>
-                <Button>
+              <AddUserDialog event={selectedEvent} disabled={!canManageUsers}>
+                <Button disabled={!canManageUsers}>
                   <PlusCircle className="mr-2 h-4 w-4" /> Add User
                 </Button>
               </AddUserDialog>
             </div>
           </CardHeader>
           <CardContent>
-            <UsersTable users={users} events={events} admins={allAdmins} />
+            <UsersTable users={users} events={events} admins={allAdmins} currentAdmin={currentAdmin} />
           </CardContent>
         </Card>
       ) : (

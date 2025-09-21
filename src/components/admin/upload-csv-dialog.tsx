@@ -36,7 +36,7 @@ function SubmitButton() {
   );
 }
 
-export function UploadCsvDialog({ children, eventId }: { children: React.ReactNode, eventId: string }) {
+export function UploadCsvDialog({ children, eventId, disabled }: { children: React.ReactNode, eventId: string, disabled?: boolean }) {
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -82,9 +82,14 @@ export function UploadCsvDialog({ children, eventId }: { children: React.ReactNo
         }
     }
   }, [state, toast]);
+  
+  const handleOpenChange = (isOpen: boolean) => {
+    if (disabled) return;
+    setOpen(isOpen);
+  }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>

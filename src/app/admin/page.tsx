@@ -59,7 +59,7 @@ export default function AdminDashboardPage() {
              </Link>
           </Button>
            <AddUserToEventDialog>
-             <Button>
+             <Button disabled={currentAdmin?.role === 'SuperAdmin'}>
                 <UserPlus className="mr-2 h-4 w-4" /> Add User
              </Button>
           </AddUserToEventDialog>
@@ -76,7 +76,7 @@ export default function AdminDashboardPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <UsersTable users={pendingUsers} events={events} admins={admins} />
+            <UsersTable users={pendingUsers} events={events} admins={admins} currentAdmin={currentAdmin} />
           </CardContent>
         </Card>
       </div>

@@ -103,7 +103,7 @@ export function CreateEventDialog({ children, currentAdmin, allAdmins }: { child
              <>
                 <Separator />
                  <div className='space-y-4'>
-                    <h3 className="text-sm font-medium text-muted-foreground">Assign New Event Admin (Optional)</h3>
+                    <h3 className="text-sm font-medium text-muted-foreground">Assign Event Admin (Optional)</h3>
                      <div className="space-y-2">
                         <Label htmlFor="adminName">Admin Name</Label>
                         <Input id="adminName" name="adminName" />

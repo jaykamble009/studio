@@ -25,6 +25,7 @@ import { updateUserStatusAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { SharePassDialog } from './share-pass-dialog';
 import Link from 'next/link';
+import { cn } from '@/lib/utils';
 
 function StatusBadge({ status }: { status: User['status'] }) {
     const variant = {
@@ -36,10 +37,11 @@ function StatusBadge({ status }: { status: User['status'] }) {
     return <Badge variant={variant}>{status}</Badge>
 }
 
-function StatusActionButton({ userId, status }: { userId: string; status: 'Approved' | 'Rejected' }) {
+function StatusActionButton({ userId, status, disabled }: { userId: string; status: 'Approved' | 'Rejected', disabled?: boolean }) {
     const { toast } = useToast();
     
     const handleClick = async () => {
+        if(disabled) return;
         const result = await updateUserStatusAction(userId, status);
         if (result.success) {
             toast({
@@ -58,17 +60,21 @@ function StatusActionButton({ userId, status }: { userId: string; status: 'Appro
     const isApprove = status === 'Approved';
 
     return (
-        <DropdownMenuItem onSelect={(e) => {
-            e.preventDefault();
-            handleClick();
-        }} className="flex items-center cursor-pointer">
+        <DropdownMenuItem 
+            onSelect={(e) => {
+                e.preventDefault();
+                handleClick();
+            }} 
+            className={cn("flex items-center cursor-pointer", disabled && "cursor-not-allowed text-muted-foreground")}
+            disabled={disabled}
+        >
             {isApprove ? <ThumbsUp className="mr-2 h-4 w-4" /> : <ThumbsDown className="mr-2 h-4 w-4" />}
             {status}
         </DropdownMenuItem>
     );
 }
 
-export function UsersTable({ users, events, admins }: { users: User[], events: AppEvent[], admins: Admin[] }) {
+export function UsersTable({ users, events, admins, currentAdmin }: { users: User[], events: AppEvent[], admins: Admin[], currentAdmin: Admin | null }) {
   
   const getUserEventAndAdmin = (user: User) => {
     const event = events.find(e => e.id === user.eventId);
@@ -76,6 +82,9 @@ export function UsersTable({ users, events, admins }: { users: User[], events: A
     const admin = admins.find(a => a.id === event.adminId);
     return { event, admin };
   };
+
+  const isSuperAdmin = currentAdmin?.role === 'SuperAdmin';
+
 
   return (
     <div className="rounded-md border">
@@ -99,6 +108,8 @@ export function UsersTable({ users, events, admins }: { users: User[], events: A
           )}
           {users.map((user) => {
             const { event, admin } = getUserEventAndAdmin(user);
+            const canManageUser = currentAdmin?.id === event?.adminId;
+
             return (
               <TableRow key={user.id}>
                 <TableCell className="font-medium">{user.name}</TableCell>
@@ -127,21 +138,27 @@ export function UsersTable({ users, events, admins }: { users: User[], events: A
                        )}
                        {user.status === 'Pending' && (
                            <>
-                             <StatusActionButton userId={user.id} status="Approved" />
-                             <StatusActionButton userId={user.id} status="Rejected" />
+                             <StatusActionButton userId={user.id} status="Approved" disabled={!canManageUser} />
+                             <StatusActionButton userId={user.id} status="Rejected" disabled={!canManageUser} />
                            </>
                        )}
                         {user.status === 'Approved' && (
                             <SharePassDialog user={user}>
-                                <div className="relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors hover:bg-accent hover:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50">
+                                <div className={cn(
+                                    "relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors hover:bg-accent hover:text-accent-foreground",
+                                    !canManageUser && "cursor-not-allowed text-muted-foreground hover:bg-transparent"
+                                )}>
                                     <Share2 className="mr-2 h-4 w-4" />
                                     Share
                                 </div>
                             </SharePassDialog>
                         )}
                       <DropdownMenuSeparator />
-                      <RemoveUserButton userId={user.id}>
-                         <div className='relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm text-destructive outline-none transition-colors hover:bg-accent hover:text-destructive-foreground'>
+                      <RemoveUserButton userId={user.id} disabled={!canManageUser}>
+                         <div className={cn(
+                            'relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm text-destructive outline-none transition-colors hover:bg-accent hover:text-destructive-foreground',
+                             !canManageUser && "cursor-not-allowed text-muted-foreground hover:bg-transparent hover:text-muted-foreground"
+                         )}>
                            <Trash className="mr-2 h-4 w-4" />
                            Remove
                         </div>
