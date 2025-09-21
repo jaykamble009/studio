@@ -20,6 +20,13 @@ import {
 import { getEvents, getAdmins } from '@/lib/data';
 import { AppEvent, Admin } from '@/lib/definitions';
 import { cn } from '@/lib/utils';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+
 
 function SubmitButton({ disabled }: { disabled?: boolean }) {
   const { pending } = useFormStatus();
@@ -161,14 +168,14 @@ export function RegistrationForm() {
 
     fieldSetter(value);
 
-    if (!regex.test(value)) {
-        errorSetter(invalidCharError);
-    } else if (value.length > 0 && value.length < 2) {
+    if (value.length > 0 && value.length < 2) {
         errorSetter(minLengthError);
+    } else if (!regex.test(value)) {
+        errorSetter(invalidCharError);
     } else {
         errorSetter(null);
     }
-};
+  };
   
   const selectedEvent = events.find(event => event.id === selectedEventId);
   const noDepartments = selectedEvent && (!selectedEvent.departments || selectedEvent.departments.length === 0);
@@ -179,7 +186,9 @@ export function RegistrationForm() {
     !!contactError || 
     !!emailError || 
     !firstName ||
+    firstName.length < 2 ||
     !lastName ||
+    lastName.length < 2 ||
     phoneNumber.length !== 10 ||
     !email ||
     !standard || 
@@ -222,7 +231,18 @@ export function RegistrationForm() {
                 <AlertTitle>Registration Closed</AlertTitle>
                 <AlertDescription className='animate-blink-text'>
                     There are no events currently open for registration. For inquiries, please contact the admin
-                    {defaultAdminContact ? <a href={`tel:${defaultAdminContact}`} className="underline font-bold ml-1">{defaultAdminContact}</a> : '...'}
+                    {defaultAdminContact ? (
+                      <TooltipProvider>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                             <a href={`tel:${defaultAdminContact}`} className="underline font-bold ml-1 text-green-500">{defaultAdminContact}</a>
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            <p>Get Help</p>
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
+                    ): '...'}
                 </AlertDescription>
             </div>
         </Alert>
