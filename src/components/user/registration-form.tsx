@@ -69,11 +69,12 @@ export function RegistrationForm() {
 
   const handlePhoneNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
-    if (/^[1-5]/.test(value)) {
-      setContactError("Please enter a valid Indian contact number starting with 6, 7, 8, or 9.");
-    } else if (value.length > 0 && !/^[6-9]\d{0,9}$/.test(value)) {
-      setContactError("Please enter a valid 10-digit number.");
-    } else {
+    if (value.length > 0 && !/^[6-9]/.test(value)) {
+      setContactError("Invalid contact number. Number must start with 6, 7, 8, or 9.");
+    } else if (value.length > 10) {
+       setContactError("Invalid contact number. Number must be 10 digits.");
+    }
+    else {
       setContactError(null);
     }
   };
