@@ -40,9 +40,9 @@ function SubmitButton({ disabled }: { disabled?: boolean }) {
 function ValidationAlert({ message }: { message: string | null }) {
     if (!message) return null;
     return (
-        <div className="relative -mb-2 mt-1 rounded-md bg-destructive/10 p-2 text-center text-xs text-destructive-foreground backdrop-blur-sm">
-             <p className="font-semibold text-destructive text-shadow-sm">{message}</p>
-        </div>
+      <div className="relative mt-1 -mb-2 rounded-md bg-destructive/10 p-2 text-center text-xs backdrop-blur-sm">
+        <p className="font-semibold text-destructive text-shadow-sm">{message}</p>
+      </div>
     )
 }
 
@@ -227,12 +227,11 @@ export function RegistrationForm() {
   return (
     <form action={formAction} className="space-y-4">
       {events.length === 0 && (
-         <Alert variant="destructive" className="animate-glow-border">
-            <Clock className="h-4 w-4" />
+         <Alert variant="destructive" className="animate-glow-border bg-destructive text-destructive-foreground">
+            <Clock className="h-4 w-4 text-destructive-foreground" />
             <AlertTitle>Registration Closed</AlertTitle>
             <AlertDescription>
-                There are no events currently open for registration. For inquiries, please contact the admin{' '}
-                <a href={`tel:${defaultAdminContact}`} className="underline font-bold text-blue-400">{defaultAdminContact}</a>.
+                There are no events currently open for registration. For inquiries, please contact the admin.
             </AlertDescription>
         </Alert>
       )}

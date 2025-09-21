@@ -110,8 +110,8 @@ export default {
           }
         },
         'glow-border': {
-          '0%, 100%': { 'box-shadow': '0 0 5px hsl(var(--destructive) / 0.5), inset 0 0 5px hsl(var(--destructive) / 0.3)' },
-          '50%': { 'box-shadow': '0 0 10px hsl(var(--destructive) / 0.8), inset 0 0 8px hsl(var(--destructive) / 0.5)' },
+           '0%, 100%': { 'border-color': 'hsl(var(--destructive) / 0.8)', 'box-shadow': '0 0 5px hsl(var(--destructive) / 0.6)' },
+           '50%': { 'border-color': 'hsl(var(--destructive) / 0.4)', 'box-shadow': '0 0 15px hsl(var(--destructive) / 0.8)' },
         }
       },
       animation: {
