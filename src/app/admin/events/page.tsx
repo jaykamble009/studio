@@ -13,27 +13,29 @@ export default function EventsPage() {
   const [events, setEvents] = useState<AppEvent[]>([]);
   const [currentAdmin, setCurrentAdmin] = useState<Admin | null>(null);
   const [admins, setAdmins] = useState<Admin[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const adminId = localStorage.getItem('adminId');
     if (adminId) {
-      getAdmins().then(allAdmins => {
+      Promise.all([getAdmins(), getEvents()]).then(([allAdmins, allEvents]) => {
         const admin = allAdmins.find(a => a.id === adminId);
         setCurrentAdmin(admin || null);
         setAdmins(allAdmins);
-      });
-    }
-    
-    getEvents().then(allEvents => {
-       if (currentAdmin) {
-        if (currentAdmin.role === 'SuperAdmin') {
-          setEvents(allEvents);
-        } else {
-          setEvents(allEvents.filter(event => event.adminId === currentAdmin.id));
+
+        if (admin) {
+          if (admin.role === 'SuperAdmin') {
+            setEvents(allEvents);
+          } else {
+            setEvents(allEvents.filter(event => event.adminId === admin.id));
+          }
         }
-      }
-    });
-  }, [currentAdmin]);
+        setLoading(false);
+      });
+    } else {
+        setLoading(false);
+    }
+  }, []);
 
 
   return (

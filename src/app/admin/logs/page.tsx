@@ -27,28 +27,40 @@ export default function LogsPage() {
         setCurrentAdmin(admin || null);
       });
     }
+  }, []);
 
-    getEvents().then(eventsData => {
-       if (currentAdmin) {
+  useEffect(() => {
+    if (currentAdmin) {
+      getEvents().then(eventsData => {
+        let adminEvents: AppEvent[];
         if (currentAdmin.role === 'SuperAdmin') {
-          setEvents(eventsData);
+          adminEvents = eventsData;
         } else {
-          const adminEvents = eventsData.filter(event => event.adminId === currentAdmin.id);
-          setEvents(adminEvents);
-          if (adminEvents.length > 0 && !selectedEventId) {
-             setSelectedEventId(adminEvents[0].id);
-          }
+          adminEvents = eventsData.filter(event => event.adminId === currentAdmin.id);
         }
-      }
-    });
-
+        setEvents(adminEvents);
+        
+        if (adminEvents.length > 0 && !selectedEventId) {
+           setSelectedEventId(adminEvents[0].id);
+        } else if (adminEvents.length === 0) {
+          setSelectedEventId(undefined);
+        }
+      });
+    }
     getLogs().then(setAllLogs);
   }, [currentAdmin, selectedEventId]);
 
   useEffect(() => {
-    const filteredLogs = selectedEventId ? allLogs.filter(log => log.eventId === selectedEventId) : [];
-    setLogs(filteredLogs);
-  }, [selectedEventId, allLogs]);
+    const filteredLogs = selectedEventId ? allLogs.filter(log => log.eventId === selectedEventId) : allLogs;
+     if (currentAdmin?.role === 'EventAdmin') {
+        const adminEventIds = events.map(e => e.id);
+        const adminLogs = filteredLogs.filter(log => adminEventIds.includes(log.eventId));
+        setLogs(adminLogs);
+    } else {
+        const finalLogs = selectedEventId ? filteredLogs.filter(log => log.eventId === selectedEventId) : filteredLogs;
+        setLogs(finalLogs);
+    }
+  }, [selectedEventId, allLogs, currentAdmin, events]);
 
 
   return (
@@ -60,7 +72,7 @@ export default function LogsPage() {
         </div>
       </div>
        <div className="mb-4">
-        <Select value={selectedEventId} onValueChange={setSelectedEventId}>
+        <Select value={selectedEventId || ''} onValueChange={setSelectedEventId}>
           <SelectTrigger className="w-[280px]">
             <SelectValue placeholder="Select an event" />
           </SelectTrigger>

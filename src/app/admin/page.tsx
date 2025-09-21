@@ -15,6 +15,7 @@ export default function AdminDashboardPage() {
   const [currentAdmin, setCurrentAdmin] = useState<Admin | null>(null);
   const [events, setEvents] = useState<AppEvent[]>([]);
   const [admins, setAdmins] = useState<Admin[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const adminId = localStorage.getItem('adminId');
@@ -25,19 +26,22 @@ export default function AdminDashboardPage() {
         setAdmins(allAdmins);
       });
     }
+    setLoading(false);
   }, []);
 
   useEffect(() => {
     if (currentAdmin) {
       Promise.all([getUsers(), getEvents()]).then(([allUsers, allEvents]) => {
-        setEvents(allEvents);
-        let userEvents: string[];
+        let relevantEvents;
         if (currentAdmin.role === 'SuperAdmin') {
-          userEvents = allEvents.map(e => e.id);
+          relevantEvents = allEvents;
         } else {
-          userEvents = allEvents.filter(e => e.adminId === currentAdmin.id).map(e => e.id);
+          relevantEvents = allEvents.filter(e => e.adminId === currentAdmin.id);
         }
-        const usersForAdmin = allUsers.filter(u => userEvents.includes(u.eventId));
+        setEvents(relevantEvents);
+        
+        const relevantEventIds = relevantEvents.map(e => e.id);
+        const usersForAdmin = allUsers.filter(u => relevantEventIds.includes(u.eventId));
         setPendingUsers(usersForAdmin.filter(u => u.status === 'Pending').reverse());
       });
     }

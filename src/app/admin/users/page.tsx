@@ -38,19 +38,23 @@ export default function UsersPage() {
   }, []);
 
   useEffect(() => {
-    getEvents().then(eventsData => {
-      if(currentAdmin) {
-        if(currentAdmin.role === 'SuperAdmin') {
-          setEvents(eventsData);
+    if (currentAdmin) {
+      getEvents().then(eventsData => {
+        let adminEvents: AppEvent[];
+        if (currentAdmin.role === 'SuperAdmin') {
+          adminEvents = eventsData;
         } else {
-          const adminEvents = eventsData.filter(e => e.adminId === currentAdmin.id);
-          setEvents(adminEvents);
-          if (adminEvents.length > 0 && !selectedEventId) {
-            setSelectedEventId(adminEvents[0].id);
-          }
+          adminEvents = eventsData.filter(e => e.adminId === currentAdmin.id);
         }
-      }
-    });
+        setEvents(adminEvents);
+        
+        if (adminEvents.length > 0 && !selectedEventId) {
+          setSelectedEventId(adminEvents[0].id);
+        } else if (adminEvents.length === 0) {
+          setSelectedEventId(undefined);
+        }
+      });
+    }
     getUsers().then(setAllUsers);
   }, [currentAdmin, selectedEventId]);
 
@@ -62,11 +66,19 @@ export default function UsersPage() {
   const selectedEvent = events.find(e => e.id === selectedEventId);
 
   const handleEventRemoved = () => {
-    getEvents().then(eventsData => {
-      setEvents(eventsData);
-      const nextEvent = eventsData.length > 0 ? eventsData[0].id : undefined;
-      setSelectedEventId(nextEvent);
-    });
+     if (currentAdmin) {
+      getEvents().then(eventsData => {
+        let adminEvents;
+        if (currentAdmin.role === 'SuperAdmin') {
+          adminEvents = eventsData;
+        } else {
+          adminEvents = eventsData.filter(e => e.adminId === currentAdmin.id);
+        }
+        setEvents(adminEvents);
+        const nextEvent = adminEvents.length > 0 ? adminEvents[0].id : undefined;
+        setSelectedEventId(nextEvent);
+      });
+    }
   };
 
   return (
@@ -77,7 +89,7 @@ export default function UsersPage() {
           <p className="text-muted-foreground">Manage users for your events.</p>
         </div>
         <div className="flex items-center space-x-2">
-           <Select value={selectedEventId} onValueChange={setSelectedEventId}>
+           <Select value={selectedEventId || ''} onValueChange={setSelectedEventId}>
             <SelectTrigger className="w-[280px]">
               <SelectValue placeholder="Select an event" />
             </SelectTrigger>

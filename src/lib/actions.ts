@@ -218,8 +218,7 @@ function parseDateTime(dateStr: string, timeStr: string): Date | null {
 }
 
 
-const eventSchema = z.object({
-  creatorId: z.string(),
+const baseEventSchema = z.object({
   name: z.string().min(1, 'Event name is required'),
   date: z.string().min(1, 'Date is required'),
   time_hr: z.string().min(1, 'Hour is required'),
@@ -230,7 +229,6 @@ const eventSchema = z.object({
   description: z.string().optional(),
   departments: z.string().optional(),
   
-  // Registration window fields
   registrationStartDate: z.string().optional(),
   reg_start_time_hr: z.string().optional(),
   reg_start_time_min: z.string().optional(),
@@ -239,7 +237,10 @@ const eventSchema = z.object({
   reg_end_time_hr: z.string().optional(),
   reg_end_time_min: z.string().optional(),
   reg_end_time_ampm: z.string().optional(),
+});
 
+const createEventSchema = baseEventSchema.extend({
+  creatorId: z.string(),
   // Admin creation fields (for SuperAdmin)
   adminName: z.string().optional(),
   adminId: z.string().optional(),
@@ -247,12 +248,19 @@ const eventSchema = z.object({
   adminPhoneNumber: z.string().optional().refine(val => !val || /^\d{10}$/.test(val), {
     message: "Contact number must be exactly 10 digits.",
   }),
+}).refine(data => {
+  const adminFields = [data.adminName, data.adminId, data.adminPassword, data.adminPhoneNumber];
+  const filledFields = adminFields.filter(Boolean);
+  return filledFields.length === 0 || filledFields.length === 4;
+}, {
+  message: "To assign a new admin, all 'Assign New Event Admin' fields must be filled out. Leave them all blank to assign the event to yourself.",
+  path: ['adminName'], // Attach error to a specific field for display
 });
 
 
 export async function createEventAction(prevState: any, formData: FormData) {
   const rawData = Object.fromEntries(formData.entries());
-  const validatedFields = eventSchema.safeParse(rawData);
+  const validatedFields = createEventSchema.safeParse(rawData);
   
   if (!validatedFields.success) {
     const errors: Record<string, any> = validatedFields.error.flatten().fieldErrors;
@@ -282,33 +290,25 @@ export async function createEventAction(prevState: any, formData: FormData) {
   let finalAdminId = creatorId;
   let finalAdminContact = creator.phoneNumber;
 
-  if (creator.role === 'SuperAdmin') {
-    if (adminName && adminId && adminPassword && adminPhoneNumber) {
-       if (allAdmins.some(a => a.id === adminId)) {
-        return {
-          errors: { adminId: ['This Admin ID is already taken.'] },
-          message: 'Failed to create event.'
-        };
-      }
-      const newAdmin: Admin = {
-        id: adminId,
-        name: adminName,
-        password: adminPassword, // In a real app, this would be hashed
-        role: 'EventAdmin',
-        phoneNumber: adminPhoneNumber
+  if (creator.role === 'SuperAdmin' && adminName && adminId && adminPassword && adminPhoneNumber) {
+     if (allAdmins.some(a => a.id === adminId)) {
+      return {
+        errors: { adminId: ['This Admin ID is already taken.'] },
+        message: 'Failed to create event.'
       };
-      await addAdmin(newAdmin);
-      finalAdminId = newAdmin.id;
-      finalAdminContact = newAdmin.phoneNumber;
-    } else if (adminName || adminId || adminPassword || adminPhoneNumber) {
-       // SuperAdmin must fill all fields to create a new admin
-       return { 
-         errors: { adminName: ['All admin fields are required to create a new Event Admin.'] },
-         message: "To assign a new admin, all 'Assign New Event Admin' fields must be filled out. Leave them blank to assign to yourself." 
-       };
     }
+    const newAdmin: Admin = {
+      id: adminId,
+      name: adminName,
+      password: adminPassword, // In a real app, this would be hashed
+      role: 'EventAdmin',
+      phoneNumber: adminPhoneNumber
+    };
+    await addAdmin(newAdmin);
+    finalAdminId = newAdmin.id;
+    finalAdminContact = newAdmin.phoneNumber;
   }
-
+  
   const time = `${time_hr}:${time_min} ${time_ampm}`;
   const registrationStartTime = (reg_start_time_hr && reg_start_time_min && reg_start_time_ampm) 
     ? `${reg_start_time_hr}:${reg_start_time_min} ${reg_start_time_ampm}`
@@ -349,7 +349,7 @@ export async function createEventAction(prevState: any, formData: FormData) {
   };
 }
 
-const updateEventSchema = eventSchema.omit({ creatorId: true, adminId: true, adminName: true, adminPassword: true, adminPhoneNumber: true }).extend({
+const updateEventSchema = baseEventSchema.extend({
   eventId: z.string(),
 });
 
