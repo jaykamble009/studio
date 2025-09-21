@@ -224,12 +224,16 @@ export function RegistrationForm() {
   return (
     <form action={formAction} className="space-y-4">
       {events.length === 0 && (
-        <Alert variant="destructive" className="animate-glow-border">
-          <AlertTitle className="text-sm">Registration Closed</AlertTitle>
-          <AlertDescription className="text-xs">
-            There are no events currently open for registration. For inquiries,
-            please contact the admin.
+        <Alert variant="destructive" className="bg-gray-900 border-red-500/50 text-white text-center p-6 space-y-2">
+          <AlertTitle className="text-xl font-bold">Registration Closed</AlertTitle>
+          <AlertDescription className="text-base">
+            There are no events currently open for registration. For inquiries, please contact the admin.
           </AlertDescription>
+          {defaultAdminContact && (
+              <a href={`tel:${defaultAdminContact}`} className="block text-2xl font-bold text-sky-400 animate-glow-text">
+                  {defaultAdminContact}
+              </a>
+          )}
         </Alert>
       )}
 

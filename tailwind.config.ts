@@ -66,6 +66,7 @@ export default {
           border: 'hsl(var(--sidebar-border))',
           ring: 'hsl(var(--sidebar-ring))',
         },
+         'sky-blue': '#87CEEB',
       },
       borderRadius: {
         lg: 'var(--radius)',
@@ -89,10 +90,6 @@ export default {
             height: '0',
           },
         },
-        glow: {
-          '0%': { boxShadow: '0 0 5px hsl(var(--primary) / 0.5), 0 0 10px hsl(var(--primary) / 0.5)' },
-          '100%': { boxShadow: '0 0 10px hsl(var(--primary) / 0.8), 0 0 20px hsl(var(--primary) / 0.8)' },
-        },
         'background-shine': {
           'from': {
             'background-position': '0 0'
@@ -112,15 +109,19 @@ export default {
         'glow-border': {
            '0%, 100%': { 'border-color': 'hsl(var(--destructive) / 0.8)', 'box-shadow': '0 0 5px hsl(var(--destructive) / 0.6)' },
            '50%': { 'border-color': 'hsl(var(--destructive) / 0.4)', 'box-shadow': '0 0 15px hsl(var(--destructive) / 0.8)' },
-        }
+        },
+        'glow-text': {
+          '0%, 100%': { 'text-shadow': '0 0 8px currentColor' },
+          '50%': { 'text-shadow': '0 0 16px currentColor' },
+        },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
-        'glow': 'glow 2s infinite alternate',
         'background-shine': 'background-shine 2s linear infinite',
         'border-shine': 'border-shine 2s linear infinite',
         'glow-border': 'glow-border 1.5s ease-in-out infinite',
+        'glow-text': 'glow-text 2s ease-in-out infinite',
       },
        textShadow: {
         sm: '0 1px 2px var(--tw-shadow-color)',
