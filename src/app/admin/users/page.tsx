@@ -90,7 +90,7 @@ export default function UsersPage() {
               ))}
             </SelectContent>
           </Select>
-          {selectedEventId && currentAdmin?.role === 'SuperAdmin' && (
+          {selectedEventId && currentAdmin?.role === 'SuperAdmin' && selectedEvent && (
              <RemoveEventDialog eventId={selectedEventId} onEventRemoved={handleEventRemoved}>
                 <Button variant="destructive" size="icon">
                   <Trash2 className="h-4 w-4" />

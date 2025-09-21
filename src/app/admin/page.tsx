@@ -7,19 +7,22 @@ import { UsersTable } from "@/components/admin/users-table";
 import { getUsers, getEvents, getAdmins } from "@/lib/data";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import Link from "next/link";
-import { User, Admin } from "@/lib/definitions";
+import { User, Admin, AppEvent } from "@/lib/definitions";
 import { useEffect, useState } from "react";
 
 export default function AdminDashboardPage() {
   const [pendingUsers, setPendingUsers] = useState<User[]>([]);
   const [currentAdmin, setCurrentAdmin] = useState<Admin | null>(null);
+  const [events, setEvents] = useState<AppEvent[]>([]);
+  const [admins, setAdmins] = useState<Admin[]>([]);
 
   useEffect(() => {
     const adminId = localStorage.getItem('adminId');
     if (adminId) {
-      getAdmins().then(admins => {
-        const admin = admins.find(a => a.id === adminId);
+      getAdmins().then(allAdmins => {
+        const admin = allAdmins.find(a => a.id === adminId);
         setCurrentAdmin(admin || null);
+        setAdmins(allAdmins);
       });
     }
   }, []);
@@ -27,6 +30,7 @@ export default function AdminDashboardPage() {
   useEffect(() => {
     if (currentAdmin) {
       Promise.all([getUsers(), getEvents()]).then(([allUsers, allEvents]) => {
+        setEvents(allEvents);
         let userEvents: string[];
         if (currentAdmin.role === 'SuperAdmin') {
           userEvents = allEvents.map(e => e.id);
@@ -68,7 +72,7 @@ export default function AdminDashboardPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <UsersTable users={pendingUsers} />
+            <UsersTable users={pendingUsers} events={events} admins={admins} />
           </CardContent>
         </Card>
       </div>
