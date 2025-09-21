@@ -19,18 +19,13 @@ import {
 } from "@/components/ui/select";
 import { getEvents, getAdmins } from '@/lib/data';
 import { AppEvent } from '@/lib/definitions';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { cn } from '@/lib/utils';
 
 
 function SubmitButton({ disabled }: { disabled?: boolean }) {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" className="w-full" disabled={pending || disabled}>
+    <Button type="submit" className={cn("w-full transition-all duration-300", disabled ? 'btn-disabled' : 'btn-accent hover:scale-105')} disabled={pending || disabled}>
       {pending ? 'Registering...' : 'Register'}
     </Button>
   );
@@ -198,21 +193,21 @@ export function RegistrationForm() {
   if (uniqueId) {
     return (
         <div className="space-y-4 text-center">
-             <Alert className="bg-green-100 dark:bg-green-900/20 border-green-500 text-green-700 dark:text-green-400 [&>svg]:text-green-700 dark:[&>svg]:text-green-400">
+             <Alert className="bg-green-500/20 border-green-500 text-white">
                 <PartyPopper className="h-4 w-4" />
                 <AlertTitle className="font-bold">Registration Successful!</AlertTitle>
                 <AlertDescription>
                     Your Unique ID is:
                     <div className="flex items-center justify-center gap-2 my-2">
                         <p className="font-bold text-2xl tracking-widest">{uniqueId}</p>
-                        <Button variant="ghost" size="icon" onClick={handleCopy} className="h-8 w-8">
+                        <Button variant="ghost" size="icon" onClick={handleCopy} className="h-8 w-8 text-white">
                             <Copy className="h-4 w-4"/>
                         </Button>
                     </div>
                     Please save this ID. You will need it to get your event pass. This will disappear in 15 seconds.
                 </AlertDescription>
              </Alert>
-             <Button asChild className="w-full">
+             <Button asChild className="w-full btn-gradient">
                 <Link href="/get-pass">
                     Proceed to Get Pass
                 </Link>
@@ -224,9 +219,9 @@ export function RegistrationForm() {
   return (
     <form action={formAction} className="space-y-4">
       {events.length === 0 && (
-        <Alert variant="destructive" className="bg-gray-900 border-red-500/50 text-white text-center p-6 space-y-2">
-          <AlertTitle className="text-xl font-bold">Registration Closed</AlertTitle>
-          <AlertDescription className="text-base">
+        <Alert variant="destructive" className="bg-red-500/10 border-2 border-red-500 text-white text-center p-6 space-y-2 animate-blink-border-red">
+          <AlertTitle className="text-xl font-bold uppercase">Registration Closed</AlertTitle>
+          <AlertDescription>
             There are no events currently open for registration. For inquiries, please contact the admin.
           </AlertDescription>
           {defaultAdminContact && (
@@ -241,7 +236,7 @@ export function RegistrationForm() {
         <div className="space-y-2">
           <Label htmlFor="eventId">Event</Label>
           <Select name="eventId" value={selectedEventId} onValueChange={setSelectedEventId} required>
-            <SelectTrigger id="eventId">
+            <SelectTrigger id="eventId" className="form-field">
               <SelectValue placeholder="Select an event" />
             </SelectTrigger>
             <SelectContent>
@@ -262,13 +257,13 @@ export function RegistrationForm() {
         <div className="space-y-2">
             <Label htmlFor="firstName">First Name</Label>
             <ValidationAlert message={firstNameError} />
-            <Input id="firstName" name="firstName" required onChange={(e) => handleNameChange(e, 'firstName')} value={firstName} />
+            <Input id="firstName" name="firstName" required onChange={(e) => handleNameChange(e, 'firstName')} value={firstName} className="form-field"/>
             {state?.errors?.firstName && <p className="text-sm text-destructive">{state.errors.firstName}</p>}
         </div>
          <div className="space-y-2">
             <Label htmlFor="lastName">Last Name</Label>
             <ValidationAlert message={lastNameError} />
-            <Input id="lastName" name="lastName" required onChange={(e) => handleNameChange(e, 'lastName')} value={lastName}/>
+            <Input id="lastName" name="lastName" required onChange={(e) => handleNameChange(e, 'lastName')} value={lastName} className="form-field"/>
             {state?.errors?.lastName && <p className="text-sm text-destructive">{state.errors.lastName}</p>}
         </div>
       </div>
@@ -276,14 +271,14 @@ export function RegistrationForm() {
        <div className="space-y-2">
             <Label htmlFor="phoneNumber">Contact Number</Label>
             <ValidationAlert message={contactError} />
-            <Input id="phoneNumber" name="phoneNumber" type="tel" maxLength={10} required onChange={handlePhoneNumberChange} value={phoneNumber} />
+            <Input id="phoneNumber" name="phoneNumber" type="tel" maxLength={10} required onChange={handlePhoneNumberChange} value={phoneNumber} className="form-field"/>
             {state?.errors?.phoneNumber && <p className="text-sm text-destructive">{state.errors.phoneNumber}</p>}
         </div>
 
        <div className="space-y-2">
         <Label htmlFor="email">Email</Label>
         <ValidationAlert message={emailError} />
-        <Input id="email" name="email" type="email" required onChange={handleEmailChange} value={email} />
+        <Input id="email" name="email" type="email" required onChange={handleEmailChange} value={email} className="form-field"/>
         {state?.errors?.email && <p className="text-sm text-destructive">{state.errors.email}</p>}
       </div>
 
@@ -291,7 +286,7 @@ export function RegistrationForm() {
           <div className="space-y-2">
               <Label htmlFor="standard">STD Name</Label>
               <Select name="standard" required onValueChange={setStandard} value={standard}>
-                  <SelectTrigger id="standard">
+                  <SelectTrigger id="standard" className="form-field">
                       <SelectValue placeholder="Select STD Name" />
                   </SelectTrigger>
                   <SelectContent>
@@ -305,7 +300,7 @@ export function RegistrationForm() {
           <div className="space-y-2">
               <Label htmlFor="department">Department</Label>
               <Select name="department" required={!noDepartments} disabled={noDepartments} onValueChange={setDepartment} value={department}>
-                  <SelectTrigger id="department">
+                  <SelectTrigger id="department" className="form-field">
                       <SelectValue placeholder={noDepartments ? "No departments" : "Select Department"} />
                   </SelectTrigger>
                   <SelectContent>

@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
 
 export default function GetPassPage() {
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-background p-4">
+    <div className="flex flex-col items-center justify-center min-h-screen bg-transparent p-4">
       <div className="absolute top-4 left-4">
         <Button variant="outline" asChild>
            <Link href="/">
@@ -23,30 +23,25 @@ export default function GetPassPage() {
           Admin Login
         </Link>
       </div>
-      <Card className="w-full max-w-md">
+      <Card className="w-full max-w-md glass-card text-white">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">
-            <QrCode className="w-12 h-12 text-primary" />
+            <QrCode className="w-12 h-12 text-blue-400" />
           </div>
-          <CardTitle className="text-2xl font-headline">Get Your Pass</CardTitle>
-          <CardDescription>Enter your Unique ID to download your event pass.</CardDescription>
+          <CardTitle className="text-3xl font-headline">Get Your Pass</CardTitle>
+          <CardDescription className="text-gray-300">Enter your Unique ID to download your event pass.</CardDescription>
         </CardHeader>
         <CardContent>
           <GetPassForm />
         </CardContent>
       </Card>
-       <div
-        className={cn(
-          "relative mt-4 inline-flex items-center justify-center rounded-lg from-pink-500 to-yellow-500 p-0.5 text-sm font-medium text-muted-foreground",
-          "bg-[length:400%_400%] bg-gradient-to-r animate-[background-shine_3s_linear_infinite]"
-        )}
-      >
-        <div className="flex items-center gap-2 rounded-md bg-background px-3 py-1">
-          <span>Created by Jay Kamble</span>
-          <a href="https://www.instagram.com/jay_kamble_009" target="_blank" rel="noopener noreferrer">
-            <InstagramLogo className="h-5 w-5" />
-          </a>
-        </div>
+       <div className="footer-pill mt-6">
+          <div>
+            <span>Created by Jay Kamble</span>
+            <a href="https://www.instagram.com/jay_kamble_009" target="_blank" rel="noopener noreferrer">
+              <InstagramLogo className="h-5 w-5" />
+            </a>
+          </div>
       </div>
     </div>
   );

@@ -4,6 +4,8 @@
 
 @layer base {
   :root {
+    --background-start-rgb: 15 23 42; /* slate-900 */
+    --background-end-rgb: 0 0 0;
     --background: 235 53% 95%; /* very light Indigo */
     --foreground: 231 20% 20%;
     --card: 235 53% 99%;
@@ -28,7 +30,7 @@
     --chart-3: 197 37% 24%;
     --chart-4: 43 74% 66%;
     --chart-5: 27 87% 67%;
-    --radius: 0.5rem;
+    --radius: 1rem;
     --sidebar-background: 231 40% 98%;
     --sidebar-foreground: 231 20% 20%;
     --sidebar-primary: 231 39% 49%;
@@ -39,6 +41,8 @@
     --sidebar-ring: 231 39% 49%;
   }
   .dark {
+    --background-start-rgb: 15 23 42; /* slate-900 */
+    --background-end-rgb: 0 0 0;
     --background: 231 20% 12%;
     --foreground: 0 0% 98%;
     --card: 231 20% 15%;
@@ -79,11 +83,46 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
+     @apply bg-gradient-to-br from-slate-900 to-black text-foreground;
   }
 }
 
 @layer utilities {
+  .glass-card {
+    @apply bg-white/10 backdrop-blur-lg border border-white/20 rounded-2xl shadow-lg;
+  }
+  .form-field {
+    @apply w-full rounded-xl border border-white/20 bg-white/10 px-4 py-2 text-white placeholder:text-gray-400/80 transition-all duration-300 focus:border-blue-400 focus:ring-2 focus:ring-blue-400/50 focus:outline-none;
+  }
+   .form-field:disabled {
+      @apply cursor-not-allowed opacity-50;
+   }
+  
+  .btn-gradient {
+    @apply bg-gradient-to-r from-blue-500 to-purple-600 text-white font-bold;
+  }
+
+  .btn-accent {
+    @apply bg-green-500 text-white font-bold hover:bg-green-600 transition-all duration-300;
+  }
+  .btn-disabled {
+    @apply bg-transparent border border-gray-600 text-gray-400 cursor-not-allowed;
+  }
+
+  .footer-pill {
+     @apply relative inline-flex items-center justify-center rounded-full bg-black/30 p-1 text-sm font-medium text-gray-300;
+  }
+
+  .footer-pill:hover::before {
+      content: '';
+      @apply absolute -inset-0.5 rounded-full bg-gradient-to-r from-pink-500 to-yellow-500 blur-sm;
+      animation: border-shine 2s linear infinite;
+      background-size: 200% 200%;
+  }
+   .footer-pill > div {
+     @apply relative z-10 flex items-center gap-2 rounded-full bg-gray-900/80 px-4 py-1.5 transition-all duration-300;
+   }
+
   .animate-glow {
     animation: glow 2s infinite alternate;
   }
@@ -115,6 +154,14 @@
     }
   }
   
+  @keyframes blink-border-red {
+    0%, 100% { border-color: hsl(var(--destructive)); box-shadow: 0 0 8px hsl(var(--destructive)); }
+    50% { border-color: transparent; box-shadow: none; }
+  }
+  .animate-blink-border-red {
+    animation: blink-border-red 1.5s infinite;
+  }
+
   .text-shadow {
     text-shadow: 1px 1px 2px rgb(0 0 0 / 0.5);
   }

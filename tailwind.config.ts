@@ -66,12 +66,13 @@ export default {
           border: 'hsl(var(--sidebar-border))',
           ring: 'hsl(var(--sidebar-ring))',
         },
-         'sky-blue': '#87CEEB',
+        'sky-blue': '#87CEEB',
       },
       borderRadius: {
         lg: 'var(--radius)',
         md: 'calc(var(--radius) - 2px)',
         sm: 'calc(var(--radius) - 4px)',
+        xl: 'calc(var(--radius) + 2px)',
       },
       keyframes: {
         'accordion-down': {
@@ -114,6 +115,10 @@ export default {
           '0%, 100%': { 'text-shadow': '0 0 8px currentColor' },
           '50%': { 'text-shadow': '0 0 16px currentColor' },
         },
+        'blink-border-red': {
+          '0%, 100%': { borderColor: 'hsl(var(--destructive))', boxShadow: '0 0 8px hsl(var(--destructive))' },
+          '50%': { borderColor: 'transparent', boxShadow: 'none' },
+        }
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
@@ -122,6 +127,7 @@ export default {
         'border-shine': 'border-shine 2s linear infinite',
         'glow-border': 'glow-border 1.5s ease-in-out infinite',
         'glow-text': 'glow-text 2s ease-in-out infinite',
+        'blink-border-red': 'blink-border-red 1.5s infinite',
       },
        textShadow: {
         sm: '0 1px 2px var(--tw-shadow-color)',
