@@ -88,7 +88,9 @@ export function RegistrationForm() {
             // If no events are open for registration, get contact for the first event in the list
             const admins = await getAdmins();
             const admin = admins.find(a => a.id === eventsData[0].adminId);
-            setDefaultAdminContact(admin?.phoneNumber || eventsData[0].contactInfo);
+            setDefaultAdminContact(admin?.phoneNumber || eventsData[0].contactInfo || "9561274934");
+        } else {
+            setDefaultAdminContact("9561274934");
         }
     });
   }, []);
@@ -225,23 +227,12 @@ export function RegistrationForm() {
   return (
     <form action={formAction} className="space-y-4">
       {events.length === 0 && (
-         <Alert variant="destructive" className="animate-glow-border text-destructive-foreground">
+         <Alert variant="destructive" className="animate-glow-border">
             <Clock className="h-4 w-4" />
             <AlertTitle>Registration Closed</AlertTitle>
-            <AlertDescription className='animate-blink-text'>
-                There are no events currently open for registration. For inquiries, please contact the admin
-                {defaultAdminContact ? (
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                         <a href={`tel:${defaultAdminContact}`} className="underline font-bold ml-1 text-green-400">{defaultAdminContact}</a>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p>Get Help</p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-                ): '...'}
+            <AlertDescription>
+                There are no events currently open for registration. For inquiries, please contact the admin{' '}
+                <a href={`tel:${defaultAdminContact}`} className="underline font-bold text-blue-400">{defaultAdminContact}</a>.
             </AlertDescription>
         </Alert>
       )}

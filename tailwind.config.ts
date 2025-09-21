@@ -109,14 +109,9 @@ export default {
             'background-position': '200% 0'
           }
         },
-        'blink-text': {
-          '0%, 100%': { opacity: '1' },
-          '50%': { opacity: '0.5' },
-        },
         'glow-border': {
-          '0%': { 'box-shadow': '0 0 5px hsl(var(--destructive) / 0.5), inset 0 0 5px hsl(var(--destructive) / 0.3)' },
-          '50%': { 'box-shadow': '0 0 20px hsl(var(--destructive) / 1), inset 0 0 10px hsl(var(--destructive) / 0.7)' },
-          '100%': { 'box-shadow': '0 0 5px hsl(var(--destructive) / 0.5), inset 0 0 5px hsl(var(--destructive) / 0.3)' },
+          '0%, 100%': { 'box-shadow': '0 0 5px hsl(var(--destructive) / 0.5), inset 0 0 5px hsl(var(--destructive) / 0.3)' },
+          '50%': { 'box-shadow': '0 0 10px hsl(var(--destructive) / 0.8), inset 0 0 8px hsl(var(--destructive) / 0.5)' },
         }
       },
       animation: {
@@ -125,8 +120,7 @@ export default {
         'glow': 'glow 2s infinite alternate',
         'background-shine': 'background-shine 2s linear infinite',
         'border-shine': 'border-shine 2s linear infinite',
-        'blink-text': 'blink-text 1.5s ease-in-out infinite',
-        'glow-border': 'glow-border 2s linear infinite',
+        'glow-border': 'glow-border 1.5s ease-in-out infinite',
       },
        textShadow: {
         sm: '0 1px 2px var(--tw-shadow-color)',
