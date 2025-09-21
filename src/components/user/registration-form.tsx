@@ -32,6 +32,7 @@ function SubmitButton({ disabled }: { disabled?: boolean }) {
 export function RegistrationForm() {
   const [state, formAction] = useActionState(registerUserAction, null);
   const [uniqueId, setUniqueId] = useState<string | null>(null);
+  const [contactError, setContactError] = useState<string | null>(null);
   const { toast } = useToast();
   const [events, setEvents] = useState<AppEvent[]>([]);
   const [selectedEventId, setSelectedEventId] = useState<string | undefined>();
@@ -67,16 +68,13 @@ export function RegistrationForm() {
   };
 
   const handlePhoneNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value.replace(/[^0-9]/g, '');
-    if (value.length > 0 && parseInt(value[0], 10) >= 1 && parseInt(value[0], 10) <= 5) {
-      toast({
-        variant: "destructive",
-        title: "Invalid Contact Number",
-        description: "Please enter a valid Indian contact number starting with 6, 7, 8, or 9.",
-      });
-      e.target.value = '';
+    const value = e.target.value;
+    if (/^[1-5]/.test(value)) {
+      setContactError("Please enter a valid Indian contact number starting with 6, 7, 8, or 9.");
+    } else if (value.length > 0 && !/^[6-9]\d{0,9}$/.test(value)) {
+      setContactError("Please enter a valid 10-digit number.");
     } else {
-      e.target.value = value;
+      setContactError(null);
     }
   };
   
@@ -135,25 +133,26 @@ export function RegistrationForm() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="space-y-2">
             <Label htmlFor="firstName">First Name</Label>
-            <Input id="firstName" name="firstName" placeholder="John" required />
+            <Input id="firstName" name="firstName" required />
             {state?.errors?.firstName && <p className="text-sm text-destructive">{state.errors.firstName}</p>}
         </div>
          <div className="space-y-2">
             <Label htmlFor="lastName">Last Name</Label>
-            <Input id="lastName" name="lastName" placeholder="Doe" required />
+            <Input id="lastName" name="lastName" required />
             {state?.errors?.lastName && <p className="text-sm text-destructive">{state.errors.lastName}</p>}
         </div>
       </div>
       
        <div className="space-y-2">
             <Label htmlFor="phoneNumber">Contact Number</Label>
+            {contactError && <p className="text-xs text-destructive">{contactError}</p>}
             <Input id="phoneNumber" name="phoneNumber" type="tel" maxLength={10} required onChange={handlePhoneNumberChange} />
             {state?.errors?.phoneNumber && <p className="text-sm text-destructive">{state.errors.phoneNumber}</p>}
         </div>
 
        <div className="space-y-2">
         <Label htmlFor="email">Email</Label>
-        <Input id="email" name="email" type="email" placeholder="john.doe@example.com" required />
+        <Input id="email" name="email" type="email" required />
         {state?.errors?.email && <p className="text-sm text-destructive">{state.errors.email}</p>}
       </div>
 
@@ -216,7 +215,7 @@ export function RegistrationForm() {
           </AlertDescription>
         </Alert>
       )}
-      <SubmitButton disabled={!!(state?.message && state.contactInfo) || noDepartments} />
+      <SubmitButton disabled={!!(state?.message && state.contactInfo) || noDepartments || !!contactError} />
     </form>
   );
 }
