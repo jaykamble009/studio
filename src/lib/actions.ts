@@ -649,8 +649,13 @@ export async function registerUserAction(prevState: any, formData: FormData) {
       if (now < startDate || now > endDate) {
         isRegistrationOpen = false;
       }
+    } else if (startDate && !endDate) {
+      // If only start date is specified, assume it's open indefinitely after start
+      if (now < startDate) {
+        isRegistrationOpen = false;
+      }
     } else {
-        // If dates are present but invalid, consider registration closed.
+        // If dates are present but invalid, or only end date is specified, consider registration closed for safety.
         isRegistrationOpen = false; 
     }
   }

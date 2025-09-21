@@ -174,7 +174,7 @@ export function RegistrationForm() {
           </div>
       </div>
       
-      {state?.message && !state?.success &&(
+      {state?.message && !state?.success && !state.contactInfo && (
         <Alert variant="destructive">
           <AlertCircle className="h-4 w-4" />
           <AlertTitle>Registration Failed</AlertTitle>
@@ -182,15 +182,17 @@ export function RegistrationForm() {
         </Alert>
       )}
 
-      {state?.message && state.contactInfo &&(
+      {state?.message && !state.success && state.contactInfo && (
          <Alert>
           <Clock className="h-4 w-4" />
           <AlertTitle>Registration Closed</AlertTitle>
           <AlertDescription>
-            Registration for this event is closed. Please contact the admin at {state.contactInfo}.
+            {state.message.substring(0, state.message.lastIndexOf(' ')+1)}
+            <a href={`tel:${state.contactInfo}`} className="underline font-semibold">{state.contactInfo}</a>.
           </AlertDescription>
         </Alert>
       )}
+
        {noDepartments &&(
          <Alert variant="destructive">
           <AlertCircle className="h-4 w-4" />
