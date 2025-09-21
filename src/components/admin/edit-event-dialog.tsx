@@ -27,7 +27,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover"
 import { cn } from '@/lib/utils';
-import { format } from 'date-fns';
+import { format, parse } from 'date-fns';
 import { Calendar as CalendarIcon } from 'lucide-react';
 import {
   Select,
@@ -38,27 +38,24 @@ import {
 } from "@/components/ui/select";
 import { Separator } from '../ui/separator';
 
-function parseMaybeDDMMYY(dateString?: string): Date | undefined {
+function parseFlexibleDate(dateString?: string): Date | undefined {
   if (!dateString) return undefined;
-  // Try ISO format first (YYYY-MM-DD)
-  let date = new Date(dateString);
-  if (!isNaN(date.getTime())) {
-    // To account for timezone offset when parsing just a date string
-    return new Date(date.valueOf() + date.getTimezoneOffset() * 60 * 1000);
-  }
-  
-  // Try DD/MM/YY format
-  const parts = dateString.split('/');
-  if (parts.length === 3) {
-    const [day, month, year] = parts.map(Number);
-    // Assuming years like 25 mean 2025
-    const fullYear = year < 100 ? 2000 + year : year;
-    date = new Date(fullYear, month - 1, day);
-    if (!isNaN(date.getTime())) {
-      return date;
+  try {
+    // Try parsing 'd/M/yy'
+    return parse(dateString, 'd/M/yy', new Date());
+  } catch (e) {
+     try {
+      // Fallback to parsing ISO 8601
+      const d = new Date(dateString);
+      // Check if the date is valid
+      if (!isNaN(d.getTime())) {
+         return new Date(d.valueOf() + d.getTimezoneOffset() * 60 * 1000);
+      }
+    } catch (e2) {
+       console.error("Could not parse date", dateString);
+       return undefined;
     }
   }
-
   return undefined;
 }
 
@@ -84,9 +81,9 @@ export function EditEventDialog({ event, children, disabled }: { event: AppEvent
   const { toast } = useToast();
   const [state, formAction] = useActionState(updateEventAction, null);
   
-  const [eventDate, setEventDate] = useState<Date | undefined>(parseMaybeDDMMYY(event.date));
-  const [regStartDate, setRegStartDate] = useState<Date | undefined>(parseMaybeDDMMYY(event.registrationStartDate));
-  const [regEndDate, setRegEndDate] = useState<Date | undefined>(parseMaybeDDMMYY(event.registrationEndDate));
+  const [eventDate, setEventDate] = useState<Date | undefined>(parseFlexibleDate(event.date));
+  const [regStartDate, setRegStartDate] = useState<Date | undefined>(parseFlexibleDate(event.registrationStartDate));
+  const [regEndDate, setRegEndDate] = useState<Date | undefined>(parseFlexibleDate(event.registrationEndDate));
 
 
   useEffect(() => {
@@ -203,6 +200,11 @@ export function EditEventDialog({ event, children, disabled }: { event: AppEvent
           <div className="space-y-2">
             <Label htmlFor="description">Description</Label>
             <Textarea id="description" name="description" defaultValue={event.description} />
+          </div>
+           <div className="space-y-2">
+            <Label htmlFor="departments">Available Departments (comma-separated)</Label>
+            <Textarea id="departments" name="departments" placeholder="e.g. Computer Science, IT, Electronics" defaultValue={event.departments?.join(', ')} />
+            {state?.errors?.departments && <p className="text-xs text-destructive">{state.errors.departments}</p>}
           </div>
 
           <Separator />

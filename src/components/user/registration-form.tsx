@@ -17,6 +17,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { getEvents } from '@/lib/data';
+import { AppEvent } from '@/lib/definitions';
 
 function SubmitButton({ disabled }: { disabled?: boolean }) {
   const { pending } = useFormStatus();
@@ -31,6 +33,17 @@ export function RegistrationForm() {
   const [state, formAction] = useActionState(registerUserAction, null);
   const [uniqueId, setUniqueId] = useState<string | null>(null);
   const { toast } = useToast();
+  const [events, setEvents] = useState<AppEvent[]>([]);
+  const [selectedEventId, setSelectedEventId] = useState<string | undefined>();
+
+  useEffect(() => {
+     getEvents().then(eventsData => {
+        setEvents(eventsData);
+        if (eventsData.length > 0) {
+            setSelectedEventId(eventsData[0].id);
+        }
+    });
+  }, []);
 
   useEffect(() => {
     if (state?.success && state.uniqueId) {
@@ -52,6 +65,9 @@ export function RegistrationForm() {
         });
     }
   };
+  
+  const selectedEvent = events.find(event => event.id === selectedEventId);
+  const noDepartments = selectedEvent && (!selectedEvent.departments || selectedEvent.departments.length === 0);
 
   if (uniqueId) {
     return (
@@ -81,6 +97,27 @@ export function RegistrationForm() {
 
   return (
     <form action={formAction} className="space-y-4">
+      {events.length > 1 && (
+        <div className="space-y-2">
+          <Label htmlFor="eventId">Event</Label>
+          <Select name="eventId" value={selectedEventId} onValueChange={setSelectedEventId} required>
+            <SelectTrigger id="eventId">
+              <SelectValue placeholder="Select an event" />
+            </SelectTrigger>
+            <SelectContent>
+              {events.map(event => (
+                <SelectItem key={event.id} value={event.id}>
+                  {event.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      )}
+      {events.length === 1 && selectedEventId && (
+        <input type="hidden" name="eventId" value={selectedEventId} />
+      )}
+
       <div className="space-y-2">
         <Label htmlFor="name">Full Name</Label>
         <Input id="name" name="name" placeholder="John Doe" required />
@@ -103,16 +140,14 @@ export function RegistrationForm() {
           </div>
           <div className="space-y-2">
               <Label htmlFor="department">Department</Label>
-              <Select name="department" required>
+              <Select name="department" required disabled={noDepartments}>
                   <SelectTrigger id="department">
-                      <SelectValue placeholder="Select Department" />
+                      <SelectValue placeholder={noDepartments ? "No departments available" : "Select Department"} />
                   </SelectTrigger>
                   <SelectContent>
-                      <SelectItem value="Computer Science">Computer Science</SelectItem>
-                      <SelectItem value="IT">IT</SelectItem>
-                      <SelectItem value="Electronics">Electronics</SelectItem>
-                      <SelectItem value="Mechanical">Mechanical</SelectItem>
-                      <SelectItem value="Civil">Civil</SelectItem>
+                     {selectedEvent?.departments?.map(dept => (
+                         <SelectItem key={dept} value={dept}>{dept}</SelectItem>
+                     ))}
                   </SelectContent>
               </Select>
               {state?.errors?.department && <p className="text-sm text-destructive">{state.errors.department}</p>}
@@ -146,7 +181,16 @@ export function RegistrationForm() {
           </AlertDescription>
         </Alert>
       )}
-      <SubmitButton disabled={!!(state?.message && state.contactInfo)} />
+       {noDepartments &&(
+         <Alert variant="destructive">
+          <AlertCircle className="h-4 w-4" />
+          <AlertTitle>Registration Blocked</AlertTitle>
+          <AlertDescription>
+            No departments have been set up for this event. Please contact the event admin.
+          </AlertDescription>
+        </Alert>
+      )}
+      <SubmitButton disabled={!!(state?.message && state.contactInfo) || noDepartments} />
     </form>
   );
 }

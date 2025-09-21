@@ -1,3 +1,4 @@
+
 [
   {
     "id": "evt-1",
@@ -13,7 +14,8 @@
     "registrationEndDate": "20/09/25",
     "registrationStartTime": "11.05 AM",
     "registrationEndTime": "05.30 PM",
-    "adminId": "admin"
+    "adminId": "admin",
+    "departments": ["Computer Science", "IT"]
   },
   {
     "id": "evt-2",
@@ -29,6 +31,7 @@
     "registrationEndDate": "10/11/25",
     "registrationStartTime": "10.00 AM",
     "registrationEndTime": "06.00 PM",
-    "adminId": "admin2"
+    "adminId": "admin2",
+    "departments": ["Computer Science", "IT", "Electronics", "Mechanical", "Civil"]
   }
 ]

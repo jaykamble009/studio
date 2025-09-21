@@ -54,7 +54,7 @@ function SubmitButton() {
   );
 }
 
-export function CreateEventDialog({ children, currentAdmin }: { children: React.ReactNode, currentAdmin: Admin }) {
+export function CreateEventDialog({ children, currentAdmin, allAdmins }: { children: React.ReactNode, currentAdmin: Admin, allAdmins: Admin[] }) {
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
   const [state, formAction] = useActionState(createEventAction, null);
@@ -194,6 +194,12 @@ export function CreateEventDialog({ children, currentAdmin }: { children: React.
           <div className="space-y-2">
             <Label htmlFor="description">Description</Label>
             <Textarea id="description" name="description" />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="departments">Available Departments (comma-separated)</Label>
+            <Textarea id="departments" name="departments" placeholder="e.g. Computer Science, IT, Electronics" />
+            {state?.errors?.departments && <p className="text-xs text-destructive">{state.errors.departments}</p>}
           </div>
 
           <Separator />

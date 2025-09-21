@@ -13,6 +13,7 @@ export type AppEvent = {
   registrationEndDate?: string;
   registrationEndTime?: string;
   adminId: string;
+  departments?: string[];
 };
 
 export type User = {
