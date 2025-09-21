@@ -156,7 +156,7 @@ export function RegistrationForm({ onBack }: { onBack?: () => void }) {
 
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>, field: 'firstName' | 'lastName') => {
     const value = e.target.value;
-    const capitalizedValue = value.charAt(0).toUpperCase() + value.slice(1);
+    const uppercaseValue = value.toUpperCase();
     const regex = /^[a-zA-Z\s]*$/;
     let errorSetter;
     let fieldSetter: (value: string) => void;
@@ -173,11 +173,11 @@ export function RegistrationForm({ onBack }: { onBack?: () => void }) {
         minLengthError = "Last name must be at least 2 characters.";
     }
 
-    fieldSetter(capitalizedValue);
+    fieldSetter(uppercaseValue);
 
-    if (capitalizedValue.length > 0 && capitalizedValue.length < 2) {
+    if (uppercaseValue.length > 0 && uppercaseValue.length < 2) {
         errorSetter(minLengthError);
-    } else if (!regex.test(capitalizedValue)) {
+    } else if (!regex.test(uppercaseValue)) {
         errorSetter(invalidCharError);
     } else {
         errorSetter(null);
