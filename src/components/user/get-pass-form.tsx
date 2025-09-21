@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { QrPassView } from '../admin/qr-pass-view';
-import { AlertCircle, Clock } from 'lucide-react';
+import { AlertCircle, Clock, ArrowLeft } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import { Admin, AppEvent, User } from '@/lib/definitions';
 import { getAdmins } from '@/lib/data';
@@ -15,7 +15,7 @@ import { getAdmins } from '@/lib/data';
 function SubmitButton() {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" className="w-full" disabled={pending}>
+    <Button type="submit" className="w-full btn-gradient hover:scale-105" disabled={pending}>
       {pending ? 'Searching...' : 'Get My Pass'}
     </Button>
   );
@@ -42,18 +42,23 @@ export function GetPassForm() {
     }
   }, [state]);
 
+  const handleBack = () => {
+    setShowPass(false);
+    // Reset state to allow for a new search
+    if (state) {
+      state.message = null; 
+      state.user = undefined;
+      state.event = undefined;
+      state.errors = undefined;
+    }
+  }
+
   if (showPass && state?.user && state?.event) {
     return (
         <div className="space-y-4 pt-4">
             <QrPassView user={state.user} event={state.event} eventAdmin={eventAdmin} />
-            <Button variant="outline" onClick={() => {
-                setShowPass(false);
-                if (state) {
-                  state.message = null; 
-                  state.user = undefined;
-                  state.event = undefined;
-                }
-            }} className="w-full">
+            <Button variant="outline" onClick={handleBack} className="w-full bg-transparent text-white hover:bg-white/10">
+                <ArrowLeft className="mr-2 h-4 w-4" />
                 Back
             </Button>
         </div>
@@ -63,13 +68,13 @@ export function GetPassForm() {
   return (
     <form action={formAction} className="space-y-4">
       <div className="space-y-2">
-        <Label htmlFor="identifier">Unique ID</Label>
-        <Input id="identifier" name="identifier" placeholder="Enter your Unique ID" required />
+        <Label htmlFor="identifier" className="text-white/80">Unique ID</Label>
+        <Input id="identifier" name="identifier" placeholder="Enter your Unique ID" required className="form-field" />
         {state?.errors?.identifier && <p className="text-sm text-destructive">{state.errors.identifier}</p>}
       </div>
       
       {state?.message && state.user?.status === 'Pending' && (
-         <Alert>
+         <Alert className="bg-yellow-500/10 border-yellow-500/50 text-white">
           <Clock className="h-4 w-4" />
           <AlertTitle>Pending Approval</AlertTitle>
           <AlertDescription>{state.message}</AlertDescription>
@@ -77,7 +82,7 @@ export function GetPassForm() {
       )}
 
       {state?.message && (state.user?.status === 'Rejected' || !state.user) && (
-        <Alert variant="destructive">
+        <Alert variant="destructive" className="bg-red-500/10 border-red-500/50 text-white">
           <AlertCircle className="h-4 w-4" />
           <AlertTitle>Error</AlertTitle>
           <AlertDescription>{state.message}</AlertDescription>

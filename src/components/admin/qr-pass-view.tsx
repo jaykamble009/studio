@@ -13,10 +13,24 @@ import { format } from 'date-fns';
 
 // Helper to format time in HH.MM AM/PM
 const formatTime = (dateString: string, timeString: string) => {
-    const [hours, minutes] = timeString.split(':');
-    const date = new Date(dateString);
-    date.setUTCHours(parseInt(hours, 10), parseInt(minutes, 10));
-    return format(date, 'h.mm a');
+    if (!dateString || !timeString) return '';
+    try {
+        const [time, modifier] = timeString.split(' ');
+        let [hours, minutes] = time.split(/[:.]/).map(Number);
+    
+        if (modifier && modifier.toUpperCase() === 'PM' && hours < 12) {
+          hours += 12;
+        }
+        if (modifier && modifier.toUpperCase() === 'AM' && hours === 12) {
+          hours = 0;
+        }
+    
+        const date = new Date(dateString);
+        date.setUTCHours(hours, minutes);
+        return format(date, 'h:mm a');
+    } catch(e) {
+        return timeString; // fallback
+    }
 }
 
 export function QrPassView({ user, event, eventAdmin }: { user: User; event: AppEvent, eventAdmin: Admin | null }) {
@@ -40,28 +54,30 @@ export function QrPassView({ user, event, eventAdmin }: { user: User; event: App
 
 
   return (
-    <div className="space-y-4">
-        <Card ref={passRef} className="w-full max-w-sm overflow-hidden p-0 bg-card">
+    <div className="space-y-4 w-full max-w-sm mx-auto">
+        <Card ref={passRef} className="w-full overflow-hidden p-0 bg-card">
         <div className="bg-primary text-primary-foreground p-6 text-center">
             <h2 className="text-2xl font-bold font-headline">{user.name}</h2>
              <a href={googleMapsUrl} target="_blank" rel="noopener noreferrer" className="text-sm opacity-90 hover:underline inline-flex items-center gap-1">
                 <MapPin className='h-4 w-4' /> {event.venue} | {format(new Date(event.date), 'dd/MM/yy')} at {formatTime(event.date, event.time)}
              </a>
         </div>
-        <CardContent className="p-4 sm:p-8 flex flex-col items-center justify-center space-y-4 sm:space-y-6">
-            <div className="bg-white p-2 sm:p-4 inline-block rounded-lg shadow-md border w-full max-w-[200px] sm:max-w-[250px] aspect-square">
-            <QRCode value={qrData} size={1024} style={{ height: "auto", maxWidth: "100%", width: "100%" }} level="H" />
+        <CardContent className="p-4 sm:p-6 flex flex-col items-center justify-center space-y-4">
+            <div className="bg-white p-2 sm:p-3 inline-block rounded-lg shadow-md border w-full max-w-[280px] aspect-square">
+                <QRCode value={qrData} size={1024} style={{ height: "auto", maxWidth: "100%", width: "100%" }} level="H" />
             </div>
             <div className="text-center">
                 <p className="text-lg font-semibold">{event.name}</p>
-                <p className="text-muted-foreground">Unique ID: {user.uniqueId}</p>
+                <p className="text-muted-foreground font-mono tracking-widest text-lg">
+                    ID: {user.uniqueId}
+                </p>
                  {eventAdmin ? (
-                    <div className="text-sm text-primary flex items-center justify-center gap-1">
+                    <div className="text-sm text-primary flex items-center justify-center gap-1 mt-1">
                       <UserIcon className="h-4 w-4" />
                       <span>{eventAdmin.name}</span>
                     </div>
                  ) : (
-                    <a href={`tel:${event.contactInfo}`} className="text-sm text-primary hover:underline">Contact: {event.contactInfo}</a>
+                    <a href={`tel:${event.contactInfo}`} className="text-sm text-primary hover:underline mt-1">Contact: {event.contactInfo}</a>
                  )}
             </div>
               <div
