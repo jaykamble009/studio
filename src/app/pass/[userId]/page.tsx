@@ -80,7 +80,7 @@ export default function PublicUserPassPage({ params }: { params: { userId: strin
   return (
     <div className="flex flex-col min-h-screen items-center justify-center bg-muted p-4">
        <header className="w-full max-w-sm text-center p-4 mb-4 rounded-md border bg-card">
-        <h1 className="text-lg font-bold text-primary">Your Event Pass</h1>
+        <h1 className="text-lg font-bold text-primary">Your event pass is ready! Thank you for registering.</h1>
       </header>
       <QrPassView user={user} event={event} eventAdmin={eventAdmin} />
     </div>
