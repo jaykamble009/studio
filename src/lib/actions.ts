@@ -599,7 +599,11 @@ const registrationSchema = z.object({
   }),
   standard: z.string().min(1, "STD Name is required"),
   department: z.string().min(1, "Department is required"),
-  email: z.string().email("A valid email is required"),
+  email: z.string().email("A valid email is required").refine(val => val.endsWith('@gmail.com'), {
+    message: "Only Gmail addresses are allowed."
+  }).refine(val => !/^(test|asdf|dummy|abc|123)/.test(val.split('@')[0]), {
+    message: "Please avoid using dummy or test email addresses."
+  }),
   eventId: z.string().optional(),
 });
 
@@ -654,14 +658,11 @@ export async function registerUserAction(prevState: any, formData: FormData) {
       if (now < startDate) {
         isRegistrationOpen = false;
       }
-    } else if (!startDate && !endDate) {
-        // if no dates are set, registration is open
-        isRegistrationOpen = true;
-    } else {
-        // If dates are present but invalid, or only end date is specified, consider registration closed for safety.
-        isRegistrationOpen = false; 
     }
+  } else {
+      isRegistrationOpen = true;
   }
+  
 
   if (!isRegistrationOpen) {
     const contactInfo = await getAdminContact();

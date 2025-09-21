@@ -33,6 +33,7 @@ export function RegistrationForm() {
   const [state, formAction] = useActionState(registerUserAction, null);
   const [uniqueId, setUniqueId] = useState<string | null>(null);
   const [contactError, setContactError] = useState<string | null>(null);
+  const [emailError, setEmailError] = useState<string | null>(null);
   const { toast } = useToast();
   const [events, setEvents] = useState<AppEvent[]>([]);
   const [selectedEventId, setSelectedEventId] = useState<string | undefined>();
@@ -69,14 +70,32 @@ export function RegistrationForm() {
 
   const handlePhoneNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
-    if (value.length > 0 && !/^[6-9]/.test(value)) {
+     if (value.length > 0 && !/^[6-9]/.test(value)) {
       setContactError("Invalid contact number. Number must start with 6, 7, 8, or 9.");
-    } else if (value.length > 10) {
-      setContactError("Invalid contact number. Number must be 10 digits.");
     } else if (value.length > 0 && value.length < 10) {
       setContactError("Invalid contact number. Number must be 10 digits.");
     } else {
       setContactError(null);
+    }
+  };
+
+  const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value.toLowerCase();
+    const gmailRegex = /@gmail\.com$/;
+    const dummyPatterns = /^(test|asdf|dummy|abc|123)/;
+
+    if (value.length > 0) {
+        if (!gmailRegex.test(value)) {
+            setEmailError("Please enter a valid Gmail address.");
+        } else if (dummyPatterns.test(value.split('@')[0])) {
+            setEmailError("Please avoid using dummy or test email addresses.");
+        } else if (value.split('@')[0].length < 4) {
+             setEmailError("Please enter a valid Gmail address.");
+        } else {
+            setEmailError(null);
+        }
+    } else {
+        setEmailError(null);
     }
   };
   
@@ -147,14 +166,15 @@ export function RegistrationForm() {
       
        <div className="space-y-2">
             <Label htmlFor="phoneNumber">Contact Number</Label>
-            {contactError && <p className="text-xs text-destructive">{contactError}</p>}
+             {contactError && <p className="text-xs text-destructive">{contactError}</p>}
             <Input id="phoneNumber" name="phoneNumber" type="tel" maxLength={10} required onChange={handlePhoneNumberChange} />
             {state?.errors?.phoneNumber && <p className="text-sm text-destructive">{state.errors.phoneNumber}</p>}
         </div>
 
        <div className="space-y-2">
         <Label htmlFor="email">Email</Label>
-        <Input id="email" name="email" type="email" required />
+        {emailError && <p className="text-xs text-destructive">{emailError}</p>}
+        <Input id="email" name="email" type="email" required onChange={handleEmailChange} />
         {state?.errors?.email && <p className="text-sm text-destructive">{state.errors.email}</p>}
       </div>
 
@@ -217,7 +237,7 @@ export function RegistrationForm() {
           </AlertDescription>
         </Alert>
       )}
-      <SubmitButton disabled={!!(state?.message && state.contactInfo) || noDepartments || !!contactError} />
+      <SubmitButton disabled={!!(state?.message && state.contactInfo) || noDepartments || !!contactError || !!emailError} />
     </form>
   );
 }
