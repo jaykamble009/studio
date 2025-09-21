@@ -107,10 +107,10 @@ export function RegistrationForm() {
     }
   };
 
-  const handlePhoneNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+ const handlePhoneNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value.replace(/[^0-9]/g, '');
     setPhoneNumber(value);
-    
+
     if (value.length > 0 && !/^[6-9]/.test(value)) {
       setContactError("Invalid contact number. Must start with 6, 7, 8, or 9.");
     } else if (value.length > 0 && value.length !== 10) {
@@ -216,11 +216,11 @@ export function RegistrationForm() {
   return (
     <form action={formAction} className="space-y-4">
       {events.length === 0 && (
-         <Alert variant="destructive" className={cn("relative overflow-hidden border-2 border-destructive", "bg-[length:400%_400%] p-0.5 animate-border-shine")}>
+         <Alert variant="destructive" className="relative p-0.5 overflow-hidden rounded-lg animate-glow-border">
             <div className='bg-background p-4 rounded-[5px]'>
                 <Clock className="h-4 w-4" />
                 <AlertTitle>Registration Closed</AlertTitle>
-                <AlertDescription>
+                <AlertDescription className='animate-blink-text'>
                     There are no events currently open for registration. For inquiries, please contact the admin
                     {defaultAdminContact ? <a href={`tel:${defaultAdminContact}`} className="underline font-bold ml-1">{defaultAdminContact}</a> : '...'}
                 </AlertDescription>
