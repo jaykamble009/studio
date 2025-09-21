@@ -226,8 +226,8 @@ export function RegistrationForm() {
   return (
     <form action={formAction} className="space-y-4">
       {events.length === 0 && (
-         <Alert variant="destructive" className="animate-glow-border bg-destructive/80 text-destructive-foreground">
-            <AlertTitle className="text-base">Registration Closed</AlertTitle>
+         <Alert variant="destructive" className="animate-glow-border">
+            <AlertTitle className="text-sm">Registration Closed</AlertTitle>
             <AlertDescription className="text-xs">
                 There are no events currently open for registration. For inquiries, please contact the admin.
                  {defaultAdminContact && (
