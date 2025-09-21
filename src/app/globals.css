@@ -126,6 +126,15 @@
   .animate-glow {
     animation: glow 2s infinite alternate;
   }
+  
+  .responsive-padding {
+    @apply p-6;
+  }
+  @screen sm {
+    .responsive-padding {
+      @apply p-8;
+    }
+  }
 
   @keyframes glow {
     0% {

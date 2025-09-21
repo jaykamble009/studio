@@ -5,13 +5,20 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { QrCode, Ticket, LogIn } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { InstagramLogo } from '@/components/icons/instagram-logo';
-import { cn } from '@/lib/utils';
 import { Separator } from '@/components/ui/separator';
 
 export default function Home() {
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-transparent p-4">
-      <Card className="w-full max-w-md glass-card text-white">
+    <main className="flex flex-col items-center justify-center min-h-screen w-full p-4">
+        <div className="footer-pill mb-6">
+            <div>
+                <span>Created by Jay Kamble</span>
+                <a href="https://www.instagram.com/jay_kamble_009" target="_blank" rel="noopener noreferrer">
+                <InstagramLogo className="h-5 w-5" />
+                </a>
+            </div>
+        </div>
+      <Card className="w-full max-w-md glass-card text-white responsive-padding">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">
             <QrCode className="w-12 h-12 text-blue-400" />
@@ -21,7 +28,7 @@ export default function Home() {
         </CardHeader>
         <CardContent>
           <RegistrationForm />
-           <Separator className="my-6 bg-white/20" />
+           <Separator className="my-4 bg-white/20" />
            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
              <Button asChild className="w-full sm:w-auto btn-gradient shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-blue-500/50">
                 <Link href="/get-pass">
@@ -38,14 +45,6 @@ export default function Home() {
           </div>
         </CardContent>
       </Card>
-      <div className="footer-pill mt-6">
-          <div>
-            <span>Created by Jay Kamble</span>
-            <a href="https://www.instagram.com/jay_kamble_009" target="_blank" rel="noopener noreferrer">
-              <InstagramLogo className="h-5 w-5" />
-            </a>
-          </div>
-      </div>
-    </div>
+    </main>
   );
 }

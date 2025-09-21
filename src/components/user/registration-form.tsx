@@ -34,7 +34,7 @@ function SubmitButton({ disabled }: { disabled?: boolean }) {
 function ValidationAlert({ message }: { message: string | null }) {
     if (!message) return null;
     return (
-      <div className="relative mt-1 -mb-2 rounded-md bg-destructive/10 p-2 text-center text-xs backdrop-blur-sm">
+      <div className="relative mt-1 rounded-md bg-destructive/10 p-2 text-center text-xs backdrop-blur-sm">
         <p className="font-semibold text-destructive text-shadow-sm">{message}</p>
       </div>
     )
@@ -217,7 +217,7 @@ export function RegistrationForm() {
   }
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form action={formAction} className="space-y-3">
       {events.length === 0 && (
         <Alert variant="destructive" className="bg-red-500/10 border-2 border-red-500 text-white text-center p-6 space-y-2 animate-blink-border-red">
           <AlertTitle className="text-xl font-bold uppercase">Registration Closed</AlertTitle>
@@ -233,7 +233,7 @@ export function RegistrationForm() {
       )}
 
       {events.length > 1 && (
-        <div className="space-y-2">
+        <div className="space-y-1">
           <Label htmlFor="eventId">Event</Label>
           <Select name="eventId" value={selectedEventId} onValueChange={setSelectedEventId} required>
             <SelectTrigger id="eventId" className="form-field">
@@ -253,37 +253,37 @@ export function RegistrationForm() {
         <input type="hidden" name="eventId" value={selectedEventId} />
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="space-y-2">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div className="space-y-1">
             <Label htmlFor="firstName">First Name</Label>
             <ValidationAlert message={firstNameError} />
             <Input id="firstName" name="firstName" required onChange={(e) => handleNameChange(e, 'firstName')} value={firstName} className="form-field"/>
-            {state?.errors?.firstName && <p className="text-sm text-destructive">{state.errors.firstName}</p>}
+            {state?.errors?.firstName && <p className="text-xs text-destructive">{state.errors.firstName}</p>}
         </div>
-         <div className="space-y-2">
+         <div className="space-y-1">
             <Label htmlFor="lastName">Last Name</Label>
             <ValidationAlert message={lastNameError} />
             <Input id="lastName" name="lastName" required onChange={(e) => handleNameChange(e, 'lastName')} value={lastName} className="form-field"/>
-            {state?.errors?.lastName && <p className="text-sm text-destructive">{state.errors.lastName}</p>}
+            {state?.errors?.lastName && <p className="text-xs text-destructive">{state.errors.lastName}</p>}
         </div>
       </div>
       
-       <div className="space-y-2">
+       <div className="space-y-1">
             <Label htmlFor="phoneNumber">Contact Number</Label>
             <ValidationAlert message={contactError} />
             <Input id="phoneNumber" name="phoneNumber" type="tel" maxLength={10} required onChange={handlePhoneNumberChange} value={phoneNumber} className="form-field"/>
             {state?.errors?.phoneNumber && <p className="text-sm text-destructive">{state.errors.phoneNumber}</p>}
         </div>
 
-       <div className="space-y-2">
+       <div className="space-y-1">
         <Label htmlFor="email">Email</Label>
         <ValidationAlert message={emailError} />
         <Input id="email" name="email" type="email" required onChange={handleEmailChange} value={email} className="form-field"/>
         {state?.errors?.email && <p className="text-sm text-destructive">{state.errors.email}</p>}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="space-y-2">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="space-y-1">
               <Label htmlFor="standard">STD Name</Label>
               <Select name="standard" required onValueChange={setStandard} value={standard}>
                   <SelectTrigger id="standard" className="form-field">
@@ -295,9 +295,9 @@ export function RegistrationForm() {
                       <SelectItem value="3TY">3TY</SelectItem>
                   </SelectContent>
               </Select>
-              {state?.errors?.standard && <p className="text-sm text-destructive">{state.errors.standard}</p>}
+              {state?.errors?.standard && <p className="text-xs text-destructive">{state.errors.standard}</p>}
           </div>
-          <div className="space-y-2">
+          <div className="space-y-1">
               <Label htmlFor="department">Department</Label>
               <Select name="department" required={!noDepartments} disabled={noDepartments} onValueChange={setDepartment} value={department}>
                   <SelectTrigger id="department" className="form-field">
@@ -309,7 +309,7 @@ export function RegistrationForm() {
                       ))}
                   </SelectContent>
               </Select>
-              {state?.errors?.department && <p className="text-sm text-destructive">{state.errors.department}</p>}
+              {state?.errors?.department && <p className="text-xs text-destructive">{state.errors.department}</p>}
           </div>
       </div>
       
