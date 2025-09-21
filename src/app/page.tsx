@@ -10,14 +10,14 @@ import { cn } from '@/lib/utils';
 export default function Home() {
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-transparent p-4">
-      <div className="absolute top-4 right-4 flex flex-col sm:flex-row items-end sm:items-center gap-2 sm:gap-4">
+      <div className="absolute top-4 right-4 flex items-center justify-end gap-3">
         <Button asChild className="btn-gradient shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-blue-500/50">
             <Link href="/get-pass">
                 <Ticket className="mr-2 h-4 w-4"/>
                 Get Pass
             </Link>
         </Button>
-        <Link href="/login" className="text-sm font-medium text-blue-400 hover:underline self-end sm:self-center">
+        <Link href="/login" className="text-sm font-medium text-blue-400 hover:underline">
           Admin Login
         </Link>
       </div>
