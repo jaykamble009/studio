@@ -125,7 +125,7 @@ export function RegistrationForm() {
       </div>
       
        <div className="space-y-2">
-            <Label htmlFor="phoneNumber">Contact Number</Label>
+            <Label htmlFor="phoneNumber">Contact Number (10 digits)</Label>
             <Input id="phoneNumber" name="phoneNumber" placeholder="9876543210" type="tel" maxLength={10} required onChange={(e) => { e.target.value = e.target.value.replace(/[^0-9]/g, ''); }}/>
             {state?.errors?.phoneNumber && <p className="text-sm text-destructive">{state.errors.phoneNumber}</p>}
         </div>
