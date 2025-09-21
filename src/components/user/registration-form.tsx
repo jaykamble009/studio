@@ -221,7 +221,7 @@ export function RegistrationForm({ onBack }: { onBack?: () => void }) {
         </Button>
       )}
 
-      {events.length === 0 && !allEvents.length && (
+      {events.length === 0 && allEvents.length > 0 && (
          <Alert variant="destructive" className="bg-red-500/10 border-2 border-red-500 text-white text-center p-6 space-y-2 animate-blink-border-red">
           <AlertTitle className="text-xl font-bold uppercase">Registration Closed</AlertTitle>
           <AlertDescription>
