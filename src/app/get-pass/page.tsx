@@ -2,10 +2,9 @@
 import Link from 'next/link';
 import { GetPassForm } from '@/components/user/get-pass-form';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { QrCode, Home } from 'lucide-react';
+import { Ticket, Home } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { InstagramLogo } from '@/components/icons/instagram-logo';
-import { cn } from '@/lib/utils';
 
 export default function GetPassPage() {
   return (
@@ -26,7 +25,7 @@ export default function GetPassPage() {
       <Card className="w-full max-w-md glass-card text-white">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">
-            <QrCode className="w-12 h-12 text-blue-400" />
+            <Ticket className="w-12 h-12 text-blue-400" />
           </div>
           <CardTitle className="text-3xl font-headline">Get Your Pass</CardTitle>
           <CardDescription className="text-gray-300">Enter your Unique ID to download your event pass.</CardDescription>
