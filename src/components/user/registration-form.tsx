@@ -18,8 +18,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { getEvents, getAdmins } from '@/lib/data';
-import { AppEvent, Admin } from '@/lib/definitions';
-import { cn } from '@/lib/utils';
+import { AppEvent } from '@/lib/definitions';
 import {
   Tooltip,
   TooltipContent,
@@ -227,12 +226,12 @@ export function RegistrationForm() {
   return (
     <form action={formAction} className="space-y-4">
       {events.length === 0 && (
-         <Alert variant="destructive" className="animate-glow-border bg-destructive text-destructive-foreground">
-            <AlertTitle>Registration Closed</AlertTitle>
+         <Alert variant="destructive" className="animate-glow-border bg-destructive/80 text-destructive-foreground">
+            <AlertTitle className="text-base">Registration Closed</AlertTitle>
             <AlertDescription className="text-xs">
                 There are no events currently open for registration. For inquiries, please contact the admin.
                  {defaultAdminContact && (
-                    <a href={`tel:${defaultAdminContact}`} className="block mt-1 font-semibold text-base text-white underline">
+                    <a href={`tel:${defaultAdminContact}`} className="block mt-1 font-semibold text-sm underline">
                         {defaultAdminContact}
                     </a>
                  )}
