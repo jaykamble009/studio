@@ -118,10 +118,17 @@ export function RegistrationForm() {
         <input type="hidden" name="eventId" value={selectedEventId} />
       )}
 
-      <div className="space-y-2">
-        <Label htmlFor="name">Full Name</Label>
-        <Input id="name" name="name" placeholder="John Doe" required />
-        {state?.errors?.name && <p className="text-sm text-destructive">{state.errors.name}</p>}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="space-y-2">
+            <Label htmlFor="firstName">First Name</Label>
+            <Input id="firstName" name="firstName" placeholder="John" required />
+            {state?.errors?.firstName && <p className="text-sm text-destructive">{state.errors.firstName}</p>}
+        </div>
+         <div className="space-y-2">
+            <Label htmlFor="lastName">Last Name</Label>
+            <Input id="lastName" name="lastName" placeholder="Doe" required />
+            {state?.errors?.lastName && <p className="text-sm text-destructive">{state.errors.lastName}</p>}
+        </div>
       </div>
       
        <div className="space-y-2">
