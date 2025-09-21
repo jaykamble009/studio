@@ -65,6 +65,20 @@ export function RegistrationForm() {
         });
     }
   };
+
+  const handlePhoneNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value.replace(/[^0-9]/g, '');
+    if (value.length > 0 && parseInt(value[0], 10) >= 1 && parseInt(value[0], 10) <= 5) {
+      toast({
+        variant: "destructive",
+        title: "Invalid Contact Number",
+        description: "Please enter a valid Indian contact number starting with 6, 7, 8, or 9.",
+      });
+      e.target.value = '';
+    } else {
+      e.target.value = value;
+    }
+  };
   
   const selectedEvent = events.find(event => event.id === selectedEventId);
   const noDepartments = selectedEvent && (!selectedEvent.departments || selectedEvent.departments.length === 0);
@@ -133,7 +147,7 @@ export function RegistrationForm() {
       
        <div className="space-y-2">
             <Label htmlFor="phoneNumber">Contact Number</Label>
-            <Input id="phoneNumber" name="phoneNumber" type="tel" maxLength={10} required onChange={(e) => { e.target.value = e.target.value.replace(/[^0-9]/g, ''); }}/>
+            <Input id="phoneNumber" name="phoneNumber" type="tel" maxLength={10} required onChange={handlePhoneNumberChange} />
             {state?.errors?.phoneNumber && <p className="text-sm text-destructive">{state.errors.phoneNumber}</p>}
         </div>
 
