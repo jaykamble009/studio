@@ -39,12 +39,28 @@ export function RegistrationForm() {
   const { toast } = useToast();
   const [events, setEvents] = useState<AppEvent[]>([]);
   const [selectedEventId, setSelectedEventId] = useState<string | undefined>();
+  const [standard, setStandard] = useState('');
+  const [department, setDepartment] = useState('');
+
 
   useEffect(() => {
      getEvents().then(eventsData => {
-        setEvents(eventsData);
-        if (eventsData.length > 0) {
-            setSelectedEventId(eventsData[0].id);
+        const availableEvents = eventsData.filter(event => {
+            if (!event.registrationStartDate || !event.registrationStartTime || !event.registrationEndDate || !event.registrationEndTime) {
+                return true; // No dates set, so it's open
+            }
+            try {
+                const now = new Date();
+                const startDate = new Date(`${event.registrationStartDate} ${event.registrationStartTime}`);
+                const endDate = new Date(`${event.registrationEndDate} ${event.registrationEndTime}`);
+                return now >= startDate && now <= endDate;
+            } catch(e) {
+                return true; // if dates are invalid, assume it's open
+            }
+        });
+        setEvents(availableEvents);
+        if (availableEvents.length > 0) {
+            setSelectedEventId(availableEvents[0].id);
         }
     });
   }, []);
@@ -74,9 +90,9 @@ export function RegistrationForm() {
     const value = e.target.value.replace(/[^0-9]/g, '');
     e.target.value = value;
     if (value.length > 0 && !/^[6-9]/.test(value)) {
-      setContactError("Invalid contact number. Number must start with 6, 7, 8, or 9.");
+      setContactError("Number must start with 6, 7, 8, or 9.");
     } else if (value.length > 0 && value.length < 10) {
-      setContactError("Invalid contact number. Number must be 10 digits.");
+      setContactError("Number must be 10 digits.");
     } else {
       setContactError(null);
     }
@@ -85,7 +101,7 @@ export function RegistrationForm() {
   const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value.toLowerCase();
     const gmailRegex = /@gmail\.com$/;
-    const dummyPatterns = /^(test|asdf|dummy|abc|123)/;
+    const dummyPatterns = /^(test|asdf|dummy|abc|123|qwert)/;
 
     if (value.length > 0) {
         if (!gmailRegex.test(value)) {
@@ -93,7 +109,7 @@ export function RegistrationForm() {
         } else if (dummyPatterns.test(value.split('@')[0])) {
             setEmailError("Please avoid using dummy or test email addresses.");
         } else if (value.split('@')[0].length < 4) {
-             setEmailError("Please enter a valid Gmail address.");
+             setEmailError("Username must be at least 4 characters long.");
         } else {
             setEmailError(null);
         }
@@ -122,6 +138,8 @@ export function RegistrationForm() {
   
   const selectedEvent = events.find(event => event.id === selectedEventId);
   const noDepartments = selectedEvent && (!selectedEvent.departments || selectedEvent.departments.length === 0);
+  const isFormInvalid = !!contactError || !!emailError || !!firstNameError || !!lastNameError || !standard || (!!selectedEvent?.departments && selectedEvent.departments.length > 0 && !department) || events.length === 0;
+
 
   if (uniqueId) {
     return (
@@ -151,6 +169,14 @@ export function RegistrationForm() {
 
   return (
     <form action={formAction} className="space-y-4">
+      {events.length === 0 && (
+         <Alert variant="destructive">
+          <Clock className="h-4 w-4" />
+          <AlertTitle>Registration Closed</AlertTitle>
+          <AlertDescription>There are no events currently open for registration. Please check back later.</AlertDescription>
+        </Alert>
+      )}
+
       {events.length > 1 && (
         <div className="space-y-2">
           <Label htmlFor="eventId">Event</Label>
@@ -175,14 +201,14 @@ export function RegistrationForm() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="space-y-2">
             <Label htmlFor="firstName">First Name</Label>
-            <Input id="firstName" name="firstName" required onChange={(e) => handleNameChange(e, 'firstName')}/>
             {firstNameError && <p className="text-xs text-destructive">{firstNameError}</p>}
+            <Input id="firstName" name="firstName" required onChange={(e) => handleNameChange(e, 'firstName')}/>
             {state?.errors?.firstName && <p className="text-sm text-destructive">{state.errors.firstName}</p>}
         </div>
          <div className="space-y-2">
             <Label htmlFor="lastName">Last Name</Label>
-            <Input id="lastName" name="lastName" required onChange={(e) => handleNameChange(e, 'lastName')}/>
             {lastNameError && <p className="text-xs text-destructive">{lastNameError}</p>}
+            <Input id="lastName" name="lastName" required onChange={(e) => handleNameChange(e, 'lastName')}/>
             {state?.errors?.lastName && <p className="text-sm text-destructive">{state.errors.lastName}</p>}
         </div>
       </div>
@@ -204,7 +230,7 @@ export function RegistrationForm() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-2">
               <Label htmlFor="standard">STD Name</Label>
-              <Select name="standard" required>
+              <Select name="standard" required onValueChange={setStandard} value={standard}>
                   <SelectTrigger id="standard">
                       <SelectValue placeholder="Select STD Name" />
                   </SelectTrigger>
@@ -218,49 +244,33 @@ export function RegistrationForm() {
           </div>
           <div className="space-y-2">
               <Label htmlFor="department">Department</Label>
-              <Select name="department" required disabled={noDepartments}>
+              <Select name="department" required disabled={noDepartments} onValueChange={setDepartment} value={department}>
                   <SelectTrigger id="department">
-                      <SelectValue placeholder={noDepartments ? "No departments available" : "Select Department"} />
+                      <SelectValue placeholder={noDepartments ? "No departments" : "Select Department"} />
                   </SelectTrigger>
                   <SelectContent>
-                     {selectedEvent?.departments?.map(dept => (
-                         <SelectItem key={dept} value={dept}>{dept}</SelectItem>
-                     ))}
+                      {selectedEvent?.departments?.map(dept => (
+                          <SelectItem key={dept} value={dept}>{dept}</SelectItem>
+                      ))}
                   </SelectContent>
               </Select>
+              {noDepartments && <p className="text-xs text-destructive">No departments available for this event.</p>}
               {state?.errors?.department && <p className="text-sm text-destructive">{state.errors.department}</p>}
           </div>
       </div>
       
-      {state?.message && !state?.success && !state.contactInfo && (
+      {state?.message && !state.success && (
         <Alert variant="destructive">
           <AlertCircle className="h-4 w-4" />
           <AlertTitle>Registration Failed</AlertTitle>
-          <AlertDescription>{state.message}</AlertDescription>
-        </Alert>
-      )}
-
-      {state?.message && !state.success && state.contactInfo && (
-         <Alert>
-          <Clock className="h-4 w-4" />
-          <AlertTitle>Registration Closed</AlertTitle>
           <AlertDescription>
             {state.message}
-            <a href={`tel:${state.contactInfo}`} className="underline font-semibold">{state.contactInfo}</a>.
-          </AlertDescription>
+            {state.contactInfo && <a href={`tel:${state.contactInfo}`} className="underline font-bold ml-1">{state.contactInfo}</a>}
+            </AlertDescription>
         </Alert>
       )}
 
-       {noDepartments &&(
-         <Alert variant="destructive">
-          <AlertCircle className="h-4 w-4" />
-          <AlertTitle>Registration Blocked</AlertTitle>
-          <AlertDescription>
-            No departments have been set up for this event. Please contact the event admin.
-          </AlertDescription>
-        </Alert>
-      )}
-      <SubmitButton disabled={!!(state?.message && state.contactInfo) || noDepartments || !!contactError || !!emailError || !!firstNameError || !!lastNameError} />
+      <SubmitButton disabled={isFormInvalid} />
     </form>
   );
 }
