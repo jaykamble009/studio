@@ -625,6 +625,12 @@ export async function registerUserAction(prevState: any, formData: FormData) {
   if (!activeEvent) {
     return { success: false, message: "The selected event could not be found." };
   }
+
+  const getAdminContact = async () => {
+    const allAdmins = await getAdmins();
+    const eventAdmin = allAdmins.find(a => a.id === activeEvent.adminId);
+    return eventAdmin?.phoneNumber || activeEvent.contactInfo;
+  }
   
   if (!activeEvent.departments || activeEvent.departments.length === 0) {
      return { success: false, message: "Registration is blocked because no departments are configured for this event." };
@@ -647,16 +653,15 @@ export async function registerUserAction(prevState: any, formData: FormData) {
   }
 
   if (!isRegistrationOpen) {
-    const allAdmins = await getAdmins();
-    const eventAdmin = allAdmins.find(a => a.id === activeEvent.adminId);
-    const contactInfo = eventAdmin?.phoneNumber || activeEvent.contactInfo;
+    const contactInfo = await getAdminContact();
     return { success: false, message: `Registration for this event is closed. Please contact the admin at ${contactInfo}.`, contactInfo: contactInfo };
   }
 
   const users = await getUsers();
   const existingUser = users.find(u => u.email === email || (phoneNumber && u.phoneNumber === phoneNumber));
   if (existingUser) {
-    return { success: false, message: "A user with this email or phone number already exists." };
+    const contactInfo = await getAdminContact();
+    return { success: false, message: `A user with this email or phone number already exists. Please contact the admin at ${contactInfo}.` };
   }
 
   const uniqueId = `U${Math.floor(100000 + Math.random() * 900000)}`;
