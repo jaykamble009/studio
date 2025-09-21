@@ -89,30 +89,35 @@ export async function updateUser(userId: string, updatedData: Partial<Omit<User,
 }
 
 export async function deleteEvent(eventId: string): Promise<void> {
-  let events = await getEvents();
+  let allEvents = await getEvents();
   let users = await getUsers();
   let logs = await getLogs();
 
-  const eventIndex = events.findIndex(e => e.id === eventId);
+  const eventIndex = allEvents.findIndex(e => e.id === eventId);
   if (eventIndex > -1) {
-    const deletedEvent = events[eventIndex];
-    events.splice(eventIndex, 1);
+    const deletedEvent = allEvents[eventIndex];
+    
+    // Filter out the deleted event
+    const remainingEvents = allEvents.filter(e => e.id !== eventId);
+    
+    // Filter users and logs associated with the deleted event
     users = users.filter(u => u.eventId !== eventId);
     logs = logs.filter(l => l.eventId !== eventId);
 
     if (deletedEvent.adminId) {
         let admins = await getAdmins();
-        // Only remove the admin if they are not a super admin and no other events are assigned to them.
-        const otherEventsForAdmin = events.some(e => e.adminId === deletedEvent.adminId);
         const adminToDelete = admins.find(a => a.id === deletedEvent.adminId);
+        
+        // Check if the admin is assigned to any of the *remaining* events.
+        const isAssignedToOtherEvents = remainingEvents.some(e => e.adminId === deletedEvent.adminId);
 
-        if (adminToDelete && adminToDelete.role !== 'SuperAdmin' && !otherEventsForAdmin) {
+        if (adminToDelete && adminToDelete.role !== 'SuperAdmin' && !isAssignedToOtherEvents) {
             admins = admins.filter(a => a.id !== deletedEvent.adminId);
             await writeData(adminsPath, admins);
         }
     }
     
-    await writeData(eventsPath, events);
+    await writeData(eventsPath, remainingEvents);
     await writeData(usersPath, users);
     await writeData(logsPath, logs);
   } else {

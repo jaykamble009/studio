@@ -17,8 +17,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { getEvents } from '@/lib/data';
-import { AppEvent } from '@/lib/definitions';
+import { getAdmins, getEvents } from '@/lib/data';
+import { Admin, AppEvent } from '@/lib/definitions';
 import { cn } from '@/lib/utils';
 
 
@@ -57,6 +57,7 @@ export function RegistrationForm({ onBack }: { onBack?: () => void }) {
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
+  const [adminContact, setAdminContact] = useState<string | null>(null);
 
   useEffect(() => {
      getEvents().then(async (eventsData) => {
@@ -93,6 +94,20 @@ export function RegistrationForm({ onBack }: { onBack?: () => void }) {
       return () => clearTimeout(timer);
     }
   }, [state, onBack]);
+
+  useEffect(() => {
+    const fetchAdminContact = async () => {
+        const activeEvent = allEvents[0];
+        if (activeEvent?.adminId) {
+            const allAdmins = await getAdmins();
+            const eventAdmin = allAdmins.find((a: Admin) => a.id === activeEvent.adminId);
+            setAdminContact(eventAdmin?.phoneNumber || activeEvent.contactInfo || null);
+        }
+    };
+    if (events.length === 0 && allEvents.length > 0) {
+        fetchAdminContact();
+    }
+  }, [events, allEvents]);
 
   const handleCopy = () => {
     if (uniqueId) {
@@ -227,9 +242,11 @@ export function RegistrationForm({ onBack }: { onBack?: () => void }) {
           <AlertDescription className="text-white/80">
             There are no events currently open for registration. For inquiries, please contact the admin.
           </AlertDescription>
-          <a href="tel:9561274934" className="block text-sky-blue text-lg font-bold tracking-widest animate-glow-text hover:scale-105 transition-transform duration-300">
-            9561274934
-          </a>
+          {adminContact && (
+            <a href={`tel:${adminContact}`} className="block text-sky-blue text-lg font-bold tracking-widest animate-glow-text hover:scale-105 transition-transform duration-300">
+                {adminContact}
+            </a>
+          )}
         </Alert>
       )}
 
