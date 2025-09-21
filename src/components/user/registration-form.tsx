@@ -87,9 +87,7 @@ export function RegistrationForm() {
             // If no events are open for registration, get contact for the first event in the list
             const admins = await getAdmins();
             const admin = admins.find(a => a.id === eventsData[0].adminId);
-            setDefaultAdminContact(admin?.phoneNumber || eventsData[0].contactInfo || "9561274934");
-        } else {
-            setDefaultAdminContact("9561274934");
+            setDefaultAdminContact(admin?.phoneNumber || eventsData[0].contactInfo);
         }
     });
   }, []);
@@ -226,16 +224,12 @@ export function RegistrationForm() {
   return (
     <form action={formAction} className="space-y-4">
       {events.length === 0 && (
-         <Alert variant="destructive" className="animate-glow-border">
-            <AlertTitle className="text-sm">Registration Closed</AlertTitle>
-            <AlertDescription className="text-xs">
-                There are no events currently open for registration. For inquiries, please contact the admin.
-                 {defaultAdminContact && (
-                    <a href={`tel:${defaultAdminContact}`} className="block mt-1 font-semibold text-sm underline">
-                        {defaultAdminContact}
-                    </a>
-                 )}
-            </AlertDescription>
+        <Alert variant="destructive" className="animate-glow-border">
+          <AlertTitle className="text-sm">Registration Closed</AlertTitle>
+          <AlertDescription className="text-xs">
+            There are no events currently open for registration. For inquiries,
+            please contact the admin.
+          </AlertDescription>
         </Alert>
       )}
 
