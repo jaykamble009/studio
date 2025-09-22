@@ -21,6 +21,10 @@ import { RemoveEventDialog } from './remove-event-dialog';
 import { EditEventDialog } from './edit-event-dialog';
 import { format, isPast, parse, isValid } from 'date-fns';
 import { cn } from '@/lib/utils';
+import { Switch } from '../ui/switch';
+import { Label } from '../ui/label';
+import { useToast } from '@/hooks/use-toast';
+import { updateEventStatusAction } from '@/lib/actions';
 
 // Helper to parse DD/MM/YY or YYYY-MM-DD
 function parseFlexibleDate(dateString: string): Date {
@@ -51,12 +55,30 @@ function parseFlexibleDate(dateString: string): Date {
 
 
 export function EventsTable({ events, currentAdminId }: { events: AppEvent[], currentAdminId?: string | null }) {
+  const { toast } = useToast();
 
   const handleEventRemoved = () => {
     // This function can be expanded if client-side state updates are needed post-removal.
     // For now, revalidation from the server action handles the refresh.
     console.log("Event removed, UI should update via revalidation.");
   };
+
+  const handleStatusChange = async (eventId: string, newStatus: boolean) => {
+    const status = newStatus ? 'Open' : 'Closed';
+    const result = await updateEventStatusAction(eventId, status);
+    if(result.success) {
+      toast({
+        title: 'Success',
+        description: result.message
+      });
+    } else {
+       toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: result.message
+      });
+    }
+  }
 
   return (
     <div className="rounded-md border">
@@ -65,14 +87,15 @@ export function EventsTable({ events, currentAdminId }: { events: AppEvent[], cu
           <TableRow>
             <TableHead>Event Name</TableHead>
             <TableHead>Date</TableHead>
-            <TableHead>Status</TableHead>
+            <TableHead>Event Status</TableHead>
+            <TableHead>Registration</TableHead>
             <TableHead className="text-right">Actions</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
            {events.length === 0 && (
             <TableRow>
-              <TableCell colSpan={4} className="h-24 text-center">
+              <TableCell colSpan={5} className="h-24 text-center">
                 No events found.
               </TableCell>
             </TableRow>
@@ -90,6 +113,20 @@ export function EventsTable({ events, currentAdminId }: { events: AppEvent[], cu
                   <span className={cn('px-2 py-1 text-xs font-semibold rounded-full', eventIsInPast ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800')}>
                     {eventIsInPast ? 'Past' : 'Upcoming'}
                   </span>
+                </TableCell>
+                <TableCell>
+                  <div className='flex items-center gap-2'>
+                    <Switch 
+                      id={`status-${event.id}`}
+                      checked={event.registrationStatus === 'Open'}
+                      onCheckedChange={(checked) => handleStatusChange(event.id, checked)}
+                      disabled={!canEdit}
+                      aria-label="Toggle registration status"
+                    />
+                     <Label htmlFor={`status-${event.id}`} className={cn(event.registrationStatus === 'Open' ? 'text-green-600' : 'text-red-600', 'font-medium')}>
+                       {event.registrationStatus}
+                    </Label>
+                  </div>
                 </TableCell>
                 <TableCell className="text-right">
                   <DropdownMenu>

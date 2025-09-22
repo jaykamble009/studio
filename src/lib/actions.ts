@@ -228,6 +228,7 @@ const baseEventSchema = z.object({
   address: z.string().min(1, 'Address is required'),
   description: z.string().optional(),
   departments: z.string().optional(),
+  registrationStatus: z.enum(['Open', 'Closed']),
   
   registrationStartDate: z.string().optional(),
   reg_start_time_hr: z.string().optional(),
@@ -278,7 +279,7 @@ export async function createEventAction(prevState: any, formData: FormData) {
     creatorId, name, date, time_hr, time_min, time_ampm, venue, address, description, departments,
     registrationStartDate, reg_start_time_hr, reg_start_time_min, reg_start_time_ampm,
     registrationEndDate, reg_end_time_hr, reg_end_time_min, reg_end_time_ampm,
-    adminName, adminId, adminPassword, adminPhoneNumber 
+    adminName, adminId, adminPassword, adminPhoneNumber, registrationStatus
   } = validatedFields.data;
 
   const allAdmins = await getAdmins();
@@ -332,6 +333,7 @@ export async function createEventAction(prevState: any, formData: FormData) {
     secretKey: `secret-${Math.random().toString(36).substring(2, 10)}`,
     adminId: finalAdminId,
     departments: departmentList,
+    registrationStatus,
     registrationStartDate,
     registrationStartTime,
     registrationEndDate,
@@ -620,10 +622,10 @@ export async function registerUserAction(prevState: any, formData: FormData) {
      return { success: false, message: "No events are available for registration." };
   }
 
-  const activeEvent = eventId ? events.find(e => e.id === eventId) : events[0];
+  const activeEvent = eventId ? events.find(e => e.id === eventId) : events.find(e => e.registrationStatus === 'Open');
 
-  if (!activeEvent) {
-    return { success: false, message: "The selected event could not be found." };
+  if (!activeEvent || activeEvent.registrationStatus !== 'Open') {
+    return { success: false, message: "The selected event is not open for registration." };
   }
   
   const getAdminContact = async () => {
@@ -636,41 +638,17 @@ export async function registerUserAction(prevState: any, formData: FormData) {
      return { success: false, message: "The selected department is not available for this event." };
   }
 
-  const now = new Date();
-  let isRegistrationOpen = true;
-
-  if (activeEvent.registrationStartDate && activeEvent.registrationStartTime && activeEvent.registrationEndDate && activeEvent.registrationEndTime) {
-    const startDate = parseDateTime(activeEvent.registrationStartDate, activeEvent.registrationStartTime);
-    const endDate = parseDateTime(activeEvent.registrationEndDate, activeEvent.registrationEndTime);
-    
-    if (startDate && endDate) {
-      if (now < startDate || now > endDate) {
-        isRegistrationOpen = false;
-      }
-    } else if (startDate && !endDate) {
-      // If only start date is specified, assume it's open indefinitely after start
-      if (now < startDate) {
-        isRegistrationOpen = false;
-      }
-    }
-  } else {
-      isRegistrationOpen = true;
-  }
-  
-
-  if (!isRegistrationOpen) {
-    const contactInfo = await getAdminContact();
-    return { success: false, message: `Registration for this event is closed. Please contact the admin at `, contactInfo: contactInfo };
-  }
-
   const users = await getUsers();
   const existingUser = users.find(u => u.email === email || (phoneNumber && u.phoneNumber === phoneNumber));
   if (existingUser) {
     const contactInfo = await getAdminContact();
     return { success: false, message: `Registration Failed. A user with this email or phone number already exists. Please contact the admin at `, contactInfo: contactInfo };
   }
+  
+  const eventNameFirstLetter = activeEvent.name.charAt(0).toUpperCase();
+  const randomDigits = Math.floor(10000 + Math.random() * 90000);
+  const uniqueId = `${eventNameFirstLetter}${randomDigits}`;
 
-  const uniqueId = `U${Math.floor(100000 + Math.random() * 900000)}`;
 
   const newUser: User = {
     id: `usr-${Date.now()}`,
@@ -711,4 +689,15 @@ export async function updateUserStatusAction(userId: string, status: 'Approved' 
     }
 }
 
+export async function updateEventStatusAction(eventId: string, status: 'Open' | 'Closed') {
+    try {
+        await updateEvent(eventId, { registrationStatus: status });
+        revalidatePath('/admin/events');
+        return { success: true, message: `Event status updated to ${status}.` };
+    } catch (error) {
+        return { success: false, message: 'An error occurred while updating event status.' };
+    }
+}
+
     
+

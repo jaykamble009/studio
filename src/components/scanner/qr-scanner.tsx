@@ -31,7 +31,16 @@ export function QrScanner() {
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const scannerRef = useRef<Html5Qrcode | null>(null);
   const readerRef = useRef<HTMLDivElement>(null);
+  const successAudioRef = useRef<HTMLAudioElement | null>(null);
+  const errorAudioRef = useRef<HTMLAudioElement | null>(null);
 
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      successAudioRef.current = new Audio('/audio/success.mp3');
+      errorAudioRef.current = new Audio('/audio/error.mp3');
+    }
+  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -83,6 +92,11 @@ export function QrScanner() {
             }
             const validationResult = await validateQrAction(decodedText);
             setResult(validationResult);
+            if (validationResult.status === 'success') {
+                successAudioRef.current?.play();
+            } else {
+                errorAudioRef.current?.play();
+            }
           }
         },
         (errorMessage) => {

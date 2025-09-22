@@ -212,6 +212,20 @@ export function EditEventDialog({ event, children, disabled }: { event: AppEvent
             <Textarea id="departments" name="departments" placeholder="e.g. Computer Science, IT, Electronics" defaultValue={event.departments?.join(', ')} />
             {state?.errors?.departments && <p className="text-xs text-destructive">{state.errors.departments}</p>}
           </div>
+          
+           <div className="space-y-2">
+            <Label htmlFor="registrationStatus">Registration Status</Label>
+            <Select name="registrationStatus" defaultValue={event.registrationStatus}>
+                <SelectTrigger>
+                    <SelectValue placeholder="Select status" />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="Open">Open</SelectItem>
+                    <SelectItem value="Closed">Closed</SelectItem>
+                </SelectContent>
+            </Select>
+           </div>
+
 
           <Separator />
           <h3 className="text-sm font-medium text-muted-foreground">Registration Window</h3>

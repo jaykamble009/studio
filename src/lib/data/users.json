@@ -118,5 +118,20 @@
     "location": "",
     "paymentStatus": "Unpaid",
     "entered": false
+  },
+  {
+    "id": "usr-1758518201231",
+    "name": "JAY  KAMBLE",
+    "uniqueId": "U854555",
+    "phoneNumber": "9561274934",
+    "standard": "3TY",
+    "department": "IT",
+    "email": "jay123123@gmail.com",
+    "eventId": "evt-1",
+    "status": "Approved",
+    "location": "",
+    "paymentStatus": "Unpaid",
+    "entered": true,
+    "entryTime": "2025-09-22T05:20:02.677Z"
   }
 ]

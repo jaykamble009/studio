@@ -62,19 +62,7 @@ export function RegistrationForm({ onBack }: { onBack?: () => void }) {
   useEffect(() => {
      getEvents().then(async (eventsData) => {
         setAllEvents(eventsData);
-        const availableEvents = eventsData.filter(event => {
-            if (!event.registrationStartDate || !event.registrationStartTime || !event.registrationEndDate || !event.registrationEndTime) {
-                return true; // No dates set, so it's open
-            }
-            try {
-                const now = new Date();
-                const startDate = new Date(`${event.registrationStartDate} ${event.registrationStartTime}`);
-                const endDate = new Date(`${event.registrationEndDate} ${event.registrationEndTime}`);
-                return now >= startDate && now <= endDate;
-            } catch(e) {
-                return true; // if dates are invalid, assume it's open
-            }
-        });
+        const availableEvents = eventsData.filter(event => event.registrationStatus === 'Open');
         setEvents(availableEvents);
         if (availableEvents.length > 0) {
             setSelectedEventId(availableEvents[0].id);

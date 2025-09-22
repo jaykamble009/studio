@@ -8,6 +8,7 @@ export type AppEvent = {
   contactInfo: string;
   description: string;
   secretKey: string;
+  registrationStatus: 'Open' | 'Closed';
   registrationStartDate?: string;
   registrationStartTime?: string;
   registrationEndDate?: string;
