@@ -116,9 +116,9 @@ export function AddUserToEventDialog({ children }: { children: React.ReactNode }
             {state?.errors?.standard && <p className="text-xs text-destructive">{state.errors.standard}</p>}
           </div>
           <div className="space-y-2">
-            <Label htmlFor="location-dialog">Location</Label>
-            <Input id="location-dialog" name="location" />
-             {state?.errors?.location && <p className="text-xs text-destructive">{state.errors.location}</p>}
+            <Label htmlFor="department-dialog">Department</Label>
+            <Input id="department-dialog" name="department" required/>
+             {state?.errors?.department && <p className="text-xs text-destructive">{state.errors.department}</p>}
           </div>
           <div className="space-y-2">
             <Label htmlFor="phoneNumber-dialog">Contact Number</Label>

@@ -108,6 +108,27 @@ export function CreateEventDialog({ children, currentAdmin, disabled }: { childr
                 </SelectContent>
             </Select>
            </div>
+            {currentAdmin?.role === 'SuperAdmin' && (
+             <div className='space-y-4 pt-4 border-t'>
+                 <h3 className="text-sm font-medium text-muted-foreground">Assign Event Admin (Optional)</h3>
+                <div className="space-y-2">
+                    <Label htmlFor="newAdminName">Admin Name</Label>
+                    <Input id="newAdminName" name="newAdminName" placeholder="e.g. John Doe" />
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="newAdminId">Admin Login ID</Label>
+                    <Input id="newAdminId" name="newAdminId" placeholder="e.g. johndoe" />
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="newAdminPassword">Admin Password</Label>
+                    <Input id="newAdminPassword" name="newAdminPassword" type="password" />
+                </div>
+                 <div className="space-y-2">
+                    <Label htmlFor="newAdminPhone">Admin Contact</Label>
+                    <Input id="newAdminPhone" name="newAdminPhone" type="tel" />
+                </div>
+             </div>
+           )}
 
           <DialogFooter>
             <DialogClose asChild>

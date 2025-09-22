@@ -36,7 +36,8 @@
     "paymentStatus": "Unpaid",
     "eventId": "evt-1",
     "email": "charlie@example.com",
-    "entered": false
+    "entered": true,
+    "entryTime": "2025-09-22T05:50:06.752Z"
   },
   {
     "id": "usr-1758353848785",

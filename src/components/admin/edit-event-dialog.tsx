@@ -110,9 +110,9 @@ export function EditEventDialog({ event, children, disabled }: { event: AppEvent
     }
   }, [state, toast]);
 
-  const [defaultHour, defaultMinute, defaultAmPm] = event.time ? event.time.split(/[\s:]+/) : [];
-  const [defaultRegStartHour, defaultRegStartMinute, defaultRegStartAmPm] = event.registrationStartTime ? event.registrationStartTime.split(/[\s:]+/) : [];
-  const [defaultRegEndHour, defaultRegEndMinute, defaultRegEndAmPm] = event.registrationEndTime ? event.registrationEndTime.split(/[\s:]+/) : [];
+  const [defaultHour, defaultMinute, defaultAmPm] = event.time ? event.time.split(/[\s:]+/) : ["12", "00", "PM"];
+  const [defaultRegStartHour, defaultRegStartMinute, defaultRegStartAmPm] = event.registrationStartTime ? event.registrationStartTime.split(/[\s:]+/) : ["12", "00", "AM"];
+  const [defaultRegEndHour, defaultRegEndMinute, defaultRegEndAmPm] = event.registrationEndTime ? event.registrationEndTime.split(/[\s:]+/) : ["11", "59", "PM"];
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>

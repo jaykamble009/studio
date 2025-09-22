@@ -5,7 +5,6 @@ export type AppEvent = {
   secretKey: string;
   registrationStatus: 'Open' | 'Closed';
   adminId: string;
-  // Fields below are no longer required by latest prompt
   date?: string;
   time?: string;
   venue?: string;

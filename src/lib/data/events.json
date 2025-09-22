@@ -1,3 +1,4 @@
+
 [
   {
     "id": "evt-1",
@@ -29,10 +30,10 @@
     "description": "A festival of technology and innovation.",
     "secretKey": "techfestsecret456",
     "registrationStatus": "Open",
-    "registrationStartDate": "01/10/25",
-    "registrationEndDate": "10/11/25",
-    "registrationStartTime": "10.00 AM",
-    "registrationEndTime": "06.00 PM",
+    "registrationStartDate": "2025-10-01",
+    "registrationEndDate": "2025-11-10",
+    "registrationStartTime": "10:00 AM",
+    "registrationEndTime": "06:00 PM",
     "adminId": "admin2",
     "departments": [
       "Computer Science",

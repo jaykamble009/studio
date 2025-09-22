@@ -164,11 +164,39 @@ export async function validateQrAction(qrDataString: string): Promise<{ status: 
 }
 
 
-const createEventSchema = z.object({
-  creatorId: z.string(),
+const eventSchemaBase = z.object({
   name: z.string().min(1, 'Event name is required'),
   description: z.string().optional(),
   registrationStatus: z.enum(['Open', 'Closed']),
+  date: z.string().optional(),
+  time: z.string().optional(),
+  venue: z.string().optional(),
+  address: z.string().optional(),
+  departments: z.string().optional(),
+  registrationStartDate: z.string().optional(),
+  registrationEndDate: z.string().optional(),
+  registrationStartTime: z.string().optional(),
+  registrationEndTime: z.string().optional(),
+});
+
+const createEventSchema = eventSchemaBase.extend({
+  creatorId: z.string(),
+  newAdminName: z.string().optional(),
+  newAdminId: z.string().optional(),
+  newAdminPassword: z.string().optional(),
+  newAdminPhone: z.string().optional(),
+}).refine(data => {
+  if (data.newAdminName || data.newAdminId || data.newAdminPassword) {
+    return data.newAdminName && data.newAdminId && data.newAdminPassword;
+  }
+  return true;
+}, {
+  message: 'To create a new admin, you must provide a Name, Login ID, and Password.',
+  path: ['newAdminName'],
+});
+
+const updateEventSchema = eventSchemaBase.extend({
+  eventId: z.string(),
 });
 
 
@@ -183,13 +211,30 @@ export async function createEventAction(prevState: any, formData: FormData) {
     };
   }
 
-  const { creatorId, name, description, registrationStatus } = validatedFields.data;
+  const { creatorId, name, description, registrationStatus, newAdminName, newAdminId, newAdminPassword, newAdminPhone, ...otherData } = validatedFields.data;
 
   const allAdmins = await getAdmins();
   const creator = allAdmins.find(a => a.id === creatorId);
 
   if (!creator) {
-    return { message: 'Unauthorized action.' };
+    return { success: false, message: 'Unauthorized action: Creator not found.' };
+  }
+  
+  let finalAdminId = creatorId;
+
+  if (creator.role === 'SuperAdmin' && newAdminId && newAdminName && newAdminPassword) {
+     if (allAdmins.some(admin => admin.id === newAdminId)) {
+        return { success: false, message: `Admin ID "${newAdminId}" is already taken.` };
+    }
+    const newAdmin: Admin = {
+      id: newAdminId,
+      name: newAdminName,
+      password: newAdminPassword,
+      role: 'EventAdmin',
+      phoneNumber: newAdminPhone || '',
+    };
+    await addAdmin(newAdmin);
+    finalAdminId = newAdminId;
   }
 
   const newEvent: AppEvent = {
@@ -197,8 +242,10 @@ export async function createEventAction(prevState: any, formData: FormData) {
     name,
     description: description || '',
     secretKey: `secret-${Math.random().toString(36).substring(2, 10)}`,
-    adminId: creatorId,
+    adminId: finalAdminId,
     registrationStatus,
+    contactInfo: creator.phoneNumber,
+    ...otherData
   };
 
   await addEvent(newEvent);
@@ -213,15 +260,32 @@ export async function createEventAction(prevState: any, formData: FormData) {
   };
 }
 
-const updateEventSchema = z.object({
-  eventId: z.string(),
-  name: z.string().min(1, 'Event name is required'),
-  description: z.string().optional(),
-  registrationStatus: z.enum(['Open', 'Closed']),
-});
 
 export async function updateEventAction(prevState: any, formData: FormData) {
   const rawData = Object.fromEntries(formData.entries());
+
+  const time_hr = rawData.time_hr as string | undefined;
+  const time_min = rawData.time_min as string | undefined;
+  const time_ampm = rawData.time_ampm as string | undefined;
+
+  const reg_start_time_hr = rawData.reg_start_time_hr as string | undefined;
+  const reg_start_time_min = rawData.reg_start_time_min as string | undefined;
+  const reg_start_time_ampm = rawData.reg_start_time_ampm as string | undefined;
+  
+  const reg_end_time_hr = rawData.reg_end_time_hr as string | undefined;
+  const reg_end_time_min = rawData.reg_end_time_min as string | undefined;
+  const reg_end_time_ampm = rawData.reg_end_time_ampm as string | undefined;
+  
+  if (time_hr && time_min && time_ampm) {
+    rawData.time = `${time_hr}:${time_min} ${time_ampm}`;
+  }
+  if (reg_start_time_hr && reg_start_time_min && reg_start_time_ampm) {
+     rawData.registrationStartTime = `${reg_start_time_hr}:${reg_start_time_min} ${reg_start_time_ampm}`;
+  }
+  if (reg_end_time_hr && reg_end_time_min && reg_end_time_ampm) {
+      rawData.registrationEndTime = `${reg_end_time_hr}:${reg_end_time_min} ${reg_end_time_ampm}`;
+  }
+
   const validatedFields = updateEventSchema.safeParse(rawData);
 
   if (!validatedFields.success) {
@@ -231,13 +295,25 @@ export async function updateEventAction(prevState: any, formData: FormData) {
     };
   }
   
-  const { eventId, ...eventData } = validatedFields.data;
+  const { eventId, departments, ...eventData } = validatedFields.data;
+  
+  const finalEventData: Partial<AppEvent> = { ...eventData };
+
+  if (typeof departments === 'string' && departments.trim() !== '') {
+    finalEventData.departments = departments.split(',').map(d => d.trim()).filter(Boolean);
+  } else if (departments === undefined || departments.trim() === '') {
+     finalEventData.departments = [];
+  }
+
 
   try {
-    const updated = await updateEvent(eventId, eventData);
+    const updated = await updateEvent(eventId, finalEventData);
     revalidatePath('/admin/events');
     revalidatePath('/admin/users');
     revalidatePath('/admin');
+    revalidatePath(`/pass/${eventId}`);
+    revalidatePath(`/admin/users/[^/]+/pass`, 'layout');
+
 
     return {
       success: true,
@@ -543,5 +619,6 @@ export async function updateEventStatusAction(eventId: string, status: 'Open' | 
 }
 
     
+
 
 

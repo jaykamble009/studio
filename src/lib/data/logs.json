@@ -33,5 +33,12 @@
     "uniqueId": "U854555",
     "entryTime": "2025-09-22T05:20:02.677Z",
     "eventId": "evt-1"
+  },
+  {
+    "id": "log-1758520206754",
+    "userName": "Charlie Brown",
+    "uniqueId": "R103",
+    "entryTime": "2025-09-22T05:50:06.752Z",
+    "eventId": "evt-1"
   }
 ]

@@ -5,32 +5,16 @@ import type { AppEvent, User, Admin } from '@/lib/definitions';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import QRCode from 'qrcode.react';
-import { Download, MapPin, User as UserIcon } from 'lucide-react';
+import { Download, MapPin, User as UserIcon, Calendar, Clock } from 'lucide-react';
 import * as htmlToImage from 'html-to-image';
 import { InstagramLogo } from '../icons/instagram-logo';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 
-// Helper to format time in HH.MM AM/PM
-const formatTime = (dateString: string, timeString: string) => {
-    if (!dateString || !timeString) return '';
-    try {
-        const [time, modifier] = timeString.split(' ');
-        let [hours, minutes] = time.split(/[:.]/).map(Number);
-    
-        if (modifier && modifier.toUpperCase() === 'PM' && hours < 12) {
-          hours += 12;
-        }
-        if (modifier && modifier.toUpperCase() === 'AM' && hours === 12) {
-          hours = 0;
-        }
-    
-        const date = new Date(dateString);
-        date.setUTCHours(hours, minutes);
-        return format(date, 'h:mm a');
-    } catch(e) {
-        return timeString; // fallback
-    }
+// Helper to format time in HH:MM AM/PM
+const formatTime = (timeString?: string) => {
+    if (!timeString) return '';
+    return timeString;
 }
 
 export function QrPassView({ user, event, eventAdmin }: { user: User; event: AppEvent, eventAdmin: Admin | null }) {
@@ -38,7 +22,7 @@ export function QrPassView({ user, event, eventAdmin }: { user: User; event: App
 
   const qrData = `/pass/${user.id}`;
   
-  const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${event.venue}, ${event.address}`)}`;
+  const googleMapsUrl = event.venue && event.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${event.venue}, ${event.address}`)}` : '#';
 
   const handleDownload = () => {
     if (passRef.current) {
@@ -58,16 +42,31 @@ export function QrPassView({ user, event, eventAdmin }: { user: User; event: App
         <Card ref={passRef} className="w-full overflow-hidden p-0 bg-card">
         <div className="bg-primary text-primary-foreground p-6 text-center">
             <h2 className="text-2xl font-bold font-headline">{user.name}</h2>
-             <a href={googleMapsUrl} target="_blank" rel="noopener noreferrer" className="text-sm opacity-90 hover:underline inline-flex items-center gap-1">
-                <MapPin className='h-4 w-4' /> {event.venue} | {format(new Date(event.date), 'dd/MM/yy')} at {formatTime(event.date, event.time)}
+            <p className="font-semibold text-lg">{event.name}</p>
+             <a href={googleMapsUrl} target="_blank" rel="noopener noreferrer" className="text-sm opacity-90 hover:underline inline-flex items-center gap-1 mt-1">
+                <MapPin className='h-4 w-4' /> {event.venue}
              </a>
         </div>
         <CardContent className="p-4 sm:p-6 flex flex-col items-center justify-center space-y-4">
             <div className="bg-white p-2 sm:p-3 inline-block rounded-lg shadow-md border w-full max-w-[280px] aspect-square">
                 <QRCode value={qrData} size={1024} style={{ height: "auto", maxWidth: "100%", width: "100%" }} level="H" />
             </div>
-            <div className="text-center">
-                <p className="text-lg font-semibold">{event.name}</p>
+            <div className="text-center w-full">
+                <div className="flex justify-around text-sm mb-4">
+                    {event.date && (
+                        <div className='flex items-center gap-1.5'>
+                            <Calendar className='h-4 w-4 text-muted-foreground' />
+                            <span>{format(new Date(event.date), 'dd/MM/yy')}</span>
+                        </div>
+                    )}
+                    {event.time && (
+                         <div className='flex items-center gap-1.5'>
+                            <Clock className='h-4 w-4 text-muted-foreground' />
+                            <span>{formatTime(event.time)}</span>
+                        </div>
+                    )}
+                </div>
+
                 <p className="text-muted-foreground font-mono tracking-widest text-lg">
                     ID: {user.uniqueId}
                 </p>
@@ -77,7 +76,7 @@ export function QrPassView({ user, event, eventAdmin }: { user: User; event: App
                       <span>{eventAdmin.name}</span>
                     </div>
                  ) : (
-                    <a href={`tel:${event.contactInfo}`} className="text-sm text-primary hover:underline mt-1">Contact: {event.contactInfo}</a>
+                    event.contactInfo && <a href={`tel:${event.contactInfo}`} className="text-sm text-primary hover:underline mt-1">Contact: {event.contactInfo}</a>
                  )}
             </div>
               <div
