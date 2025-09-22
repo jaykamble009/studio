@@ -168,8 +168,10 @@ const eventSchemaBase = z.object({
   name: z.string().min(1, 'Event name is required'),
   description: z.string().optional(),
   registrationStatus: z.enum(['Open', 'Closed']),
-  date: z.string().optional(),
-  time: z.string().optional(),
+  startDate: z.string().optional(),
+  endDate: z.string().optional(),
+  startTime: z.string().optional(),
+  endTime: z.string().optional(),
   venue: z.string().optional(),
   address: z.string().optional(),
   departments: z.string().optional(),
@@ -179,12 +181,11 @@ const eventSchemaBase = z.object({
   registrationEndTime: z.string().optional(),
 });
 
-const createEventSchema = eventSchemaBase.extend({
-  creatorId: z.string(),
-  newAdminName: z.string().optional(),
-  newAdminId: z.string().optional(),
-  newAdminPassword: z.string().optional(),
-  newAdminPhone: z.string().optional(),
+const createEventAdminSchema = z.object({
+    newAdminName: z.string().optional(),
+    newAdminId: z.string().optional(),
+    newAdminPassword: z.string().optional(),
+    newAdminPhone: z.string().optional(),
 }).refine(data => {
   if (data.newAdminName || data.newAdminId || data.newAdminPassword) {
     return data.newAdminName && data.newAdminId && data.newAdminPassword;
@@ -195,6 +196,10 @@ const createEventSchema = eventSchemaBase.extend({
   path: ['newAdminName'],
 });
 
+const createEventSchema = eventSchemaBase.merge(createEventAdminSchema).extend({
+  creatorId: z.string(),
+});
+
 const updateEventSchema = eventSchemaBase.extend({
   eventId: z.string(),
 });
@@ -202,6 +207,18 @@ const updateEventSchema = eventSchemaBase.extend({
 
 export async function createEventAction(prevState: any, formData: FormData) {
   const rawData = Object.fromEntries(formData.entries());
+
+   if (rawData.start_time_hr && rawData.start_time_min && rawData.start_time_ampm) {
+    rawData.startTime = `${rawData.start_time_hr}:${rawData.start_time_min} ${rawData.start_time_ampm}`;
+  }
+  if (rawData.reg_start_time_hr && rawData.reg_start_time_min && rawData.reg_start_time_ampm) {
+     rawData.registrationStartTime = `${rawData.reg_start_time_hr}:${rawData.reg_start_time_min} ${rawData.reg_start_time_ampm}`;
+  }
+  if (rawData.reg_end_time_hr && rawData.reg_end_time_min && rawData.reg_end_time_ampm) {
+      rawData.registrationEndTime = `${rawData.reg_end_time_hr}:${rawData.reg_end_time_min} ${rawData.reg_end_time_ampm}`;
+  }
+
+
   const validatedFields = createEventSchema.safeParse(rawData);
   
   if (!validatedFields.success) {
@@ -211,7 +228,7 @@ export async function createEventAction(prevState: any, formData: FormData) {
     };
   }
 
-  const { creatorId, name, description, registrationStatus, newAdminName, newAdminId, newAdminPassword, newAdminPhone, ...otherData } = validatedFields.data;
+  const { creatorId, newAdminName, newAdminId, newAdminPassword, newAdminPhone, departments, ...eventData } = validatedFields.data;
 
   const allAdmins = await getAdmins();
   const creator = allAdmins.find(a => a.id === creatorId);
@@ -236,16 +253,24 @@ export async function createEventAction(prevState: any, formData: FormData) {
     await addAdmin(newAdmin);
     finalAdminId = newAdminId;
   }
+  
+  const finalEventData: Partial<AppEvent> = { ...eventData };
+  if (typeof departments === 'string' && departments.trim() !== '') {
+    finalEventData.departments = departments.split(',').map(d => d.trim()).filter(Boolean);
+  } else if (departments === undefined || (typeof departments === 'string' && departments.trim() === '')) {
+     finalEventData.departments = [];
+  }
+
 
   const newEvent: AppEvent = {
     id: `evt-${Date.now()}`,
-    name,
-    description: description || '',
+    name: eventData.name,
+    description: eventData.description || '',
     secretKey: `secret-${Math.random().toString(36).substring(2, 10)}`,
     adminId: finalAdminId,
-    registrationStatus,
+    registrationStatus: eventData.registrationStatus,
     contactInfo: creator.phoneNumber,
-    ...otherData
+    ...finalEventData
   };
 
   await addEvent(newEvent);
@@ -264,26 +289,14 @@ export async function createEventAction(prevState: any, formData: FormData) {
 export async function updateEventAction(prevState: any, formData: FormData) {
   const rawData = Object.fromEntries(formData.entries());
 
-  const time_hr = rawData.time_hr as string | undefined;
-  const time_min = rawData.time_min as string | undefined;
-  const time_ampm = rawData.time_ampm as string | undefined;
-
-  const reg_start_time_hr = rawData.reg_start_time_hr as string | undefined;
-  const reg_start_time_min = rawData.reg_start_time_min as string | undefined;
-  const reg_start_time_ampm = rawData.reg_start_time_ampm as string | undefined;
-  
-  const reg_end_time_hr = rawData.reg_end_time_hr as string | undefined;
-  const reg_end_time_min = rawData.reg_end_time_min as string | undefined;
-  const reg_end_time_ampm = rawData.reg_end_time_ampm as string | undefined;
-  
-  if (time_hr && time_min && time_ampm) {
-    rawData.time = `${time_hr}:${time_min} ${time_ampm}`;
+  if (rawData.start_time_hr && rawData.start_time_min && rawData.start_time_ampm) {
+    rawData.startTime = `${rawData.start_time_hr}:${rawData.start_time_min} ${rawData.start_time_ampm}`;
   }
-  if (reg_start_time_hr && reg_start_time_min && reg_start_time_ampm) {
-     rawData.registrationStartTime = `${reg_start_time_hr}:${reg_start_time_min} ${reg_start_time_ampm}`;
+  if (rawData.reg_start_time_hr && rawData.reg_start_time_min && rawData.reg_start_time_ampm) {
+     rawData.registrationStartTime = `${rawData.reg_start_time_hr}:${rawData.reg_start_time_min} ${rawData.reg_start_time_ampm}`;
   }
-  if (reg_end_time_hr && reg_end_time_min && reg_end_time_ampm) {
-      rawData.registrationEndTime = `${reg_end_time_hr}:${reg_end_time_min} ${reg_end_time_ampm}`;
+  if (rawData.reg_end_time_hr && rawData.reg_end_time_min && rawData.reg_end_time_ampm) {
+      rawData.registrationEndTime = `${rawData.reg_end_time_hr}:${rawData.reg_end_time_min} ${rawData.reg_end_time_ampm}`;
   }
 
   const validatedFields = updateEventSchema.safeParse(rawData);
@@ -301,7 +314,7 @@ export async function updateEventAction(prevState: any, formData: FormData) {
 
   if (typeof departments === 'string' && departments.trim() !== '') {
     finalEventData.departments = departments.split(',').map(d => d.trim()).filter(Boolean);
-  } else if (departments === undefined || departments.trim() === '') {
+  } else if (departments === undefined || (typeof departments === 'string' && departments.trim() === '')) {
      finalEventData.departments = [];
   }
 
@@ -617,8 +630,3 @@ export async function updateEventStatusAction(eventId: string, status: 'Open' | 
         return { success: false, message: 'An error occurred while updating event status.' };
     }
 }
-
-    
-
-
-

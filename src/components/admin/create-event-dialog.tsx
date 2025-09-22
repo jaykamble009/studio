@@ -18,7 +18,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { createEventAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Calendar as CalendarIcon } from 'lucide-react';
 import {
   Select,
   SelectContent,
@@ -27,6 +27,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { Admin } from '@/lib/definitions';
+import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
+import { cn } from '@/lib/utils';
+import { format } from 'date-fns';
+import { Calendar } from '../ui/calendar';
+import { Separator } from '../ui/separator';
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -48,6 +53,11 @@ export function CreateEventDialog({ children, currentAdmin, disabled }: { childr
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
   const [state, formAction] = useActionState(createEventAction, null);
+
+  const [startDate, setStartDate] = useState<Date | undefined>();
+  const [endDate, setEndDate] = useState<Date | undefined>();
+  const [regStartDate, setRegStartDate] = useState<Date | undefined>();
+  const [regEndDate, setRegEndDate] = useState<Date | undefined>();
 
   useEffect(() => {
     if (state?.message) {
@@ -75,7 +85,7 @@ export function CreateEventDialog({ children, currentAdmin, disabled }: { childr
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild disabled={disabled}>{children}</DialogTrigger>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle>Create New Event</DialogTitle>
           <DialogDescription>
@@ -90,12 +100,55 @@ export function CreateEventDialog({ children, currentAdmin, disabled }: { childr
             <Input id="name" name="name" required />
             {state?.errors?.name && <p className="text-xs text-destructive">{state.errors.name}</p>}
           </div>
+
+           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                  <Label>Event Start Date</Label>
+                  <input type="hidden" name="startDate" value={startDate ? format(startDate, "yyyy-MM-dd") : ''} />
+                   <Popover>
+                      <PopoverTrigger asChild>
+                      <Button variant={"outline"} className={cn("w-full justify-start text-left font-normal", !startDate && "text-muted-foreground")}>
+                          <CalendarIcon className="mr-2 h-4 w-4" />
+                          {startDate ? format(startDate, "PPP") : <span>Pick a date</span>}
+                      </Button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-auto p-0"><Calendar mode="single" selected={startDate} onSelect={setStartDate} initialFocus /></PopoverContent>
+                  </Popover>
+              </div>
+              <div className="space-y-2">
+                  <Label>Event End Date</Label>
+                  <input type="hidden" name="endDate" value={endDate ? format(endDate, "yyyy-MM-dd") : ''} />
+                   <Popover>
+                      <PopoverTrigger asChild>
+                      <Button variant={"outline"} className={cn("w-full justify-start text-left font-normal", !endDate && "text-muted-foreground")}>
+                          <CalendarIcon className="mr-2 h-4 w-4" />
+                          {endDate ? format(endDate, "PPP") : <span>Pick a date</span>}
+                      </Button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-auto p-0"><Calendar mode="single" selected={endDate} onSelect={setEndDate} initialFocus /></PopoverContent>
+                  </Popover>
+              </div>
+          </div>
+           <div className="space-y-2">
+            <Label htmlFor="venue">Venue</Label>
+            <Input id="venue" name="venue" />
+          </div>
+           <div className="space-y-2">
+            <Label htmlFor="address">Address</Label>
+            <Input id="address" name="address" />
+          </div>
           
           <div className="space-y-2">
             <Label htmlFor="description">Description</Label>
             <Textarea id="description" name="description" />
           </div>
           
+           <div className="space-y-2">
+            <Label htmlFor="departments">Available Departments (comma-separated)</Label>
+            <Textarea id="departments" name="departments" placeholder="e.g. Computer Science, IT, Electronics" />
+            {state?.errors?.departments && <p className="text-xs text-destructive">{state.errors.departments}</p>}
+          </div>
+
            <div className="space-y-2">
             <Label htmlFor="registrationStatus">Registration Status</Label>
             <Select name="registrationStatus" defaultValue="Open">
@@ -108,6 +161,49 @@ export function CreateEventDialog({ children, currentAdmin, disabled }: { childr
                 </SelectContent>
             </Select>
            </div>
+           
+           <Separator/>
+
+            <h3 className="text-sm font-medium text-muted-foreground">Registration Window</h3>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                  <Label>Registration Start</Label>
+                  <input type="hidden" name="registrationStartDate" value={regStartDate ? format(regStartDate, "yyyy-MM-dd") : ''} />
+                   <Popover>
+                      <PopoverTrigger asChild>
+                      <Button variant={"outline"} className={cn("w-full justify-start text-left font-normal", !regStartDate && "text-muted-foreground")}>
+                          <CalendarIcon className="mr-2 h-4 w-4" />
+                          {regStartDate ? format(regStartDate, "PPP") : <span>Pick a start date</span>}
+                      </Button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-auto p-0"><Calendar mode="single" selected={regStartDate} onSelect={setRegStartDate} initialFocus /></PopoverContent>
+                  </Popover>
+                   <div className="grid grid-cols-3 gap-1">
+                      <Select name="reg_start_time_hr"><SelectTrigger><SelectValue placeholder="HH" /></SelectTrigger><SelectContent>{Array.from({length: 12}, (_, i) => i + 1).map(h => <SelectItem key={h} value={String(h).padStart(2, '0')}>{String(h).padStart(2, '0')}</SelectItem>)}</SelectContent></Select>
+                      <Select name="reg_start_time_min"><SelectTrigger><SelectValue placeholder="MM" /></SelectTrigger><SelectContent>{Array.from({length: 60}, (_, i) => i).map(m => <SelectItem key={m} value={String(m).padStart(2, '0')}>{String(m).padStart(2, '0')}</SelectItem>)}</SelectContent></Select>
+                      <Select name="reg_start_time_ampm"><SelectTrigger><SelectValue placeholder="AM/PM" /></SelectTrigger><SelectContent><SelectItem value="AM">AM</SelectItem><SelectItem value="PM">PM</SelectItem></SelectContent></Select>
+                  </div>
+              </div>
+              <div className="space-y-2">
+                  <Label>Registration End</Label>
+                  <input type="hidden" name="registrationEndDate" value={regEndDate ? format(regEndDate, "yyyy-MM-dd") : ''} />
+                   <Popover>
+                      <PopoverTrigger asChild>
+                      <Button variant={"outline"} className={cn("w-full justify-start text-left font-normal", !regEndDate && "text-muted-foreground")}>
+                          <CalendarIcon className="mr-2 h-4 w-4" />
+                          {regEndDate ? format(regEndDate, "PPP") : <span>Pick an end date</span>}
+                      </Button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-auto p-0"><Calendar mode="single" selected={regEndDate} onSelect={setRegEndDate} initialFocus /></PopoverContent>
+                  </Popover>
+                   <div className="grid grid-cols-3 gap-1">
+                      <Select name="reg_end_time_hr"><SelectTrigger><SelectValue placeholder="HH" /></SelectTrigger><SelectContent>{Array.from({length: 12}, (_, i) => i + 1).map(h => <SelectItem key={h} value={String(h).padStart(2, '0')}>{String(h).padStart(2, '0')}</SelectItem>)}</SelectContent></Select>
+                      <Select name="reg_end_time_min"><SelectTrigger><SelectValue placeholder="MM" /></SelectTrigger><SelectContent>{Array.from({length: 60}, (_, i) => i).map(m => <SelectItem key={m} value={String(m).padStart(2, '0')}>{String(m).padStart(2, '0')}</SelectItem>)}</SelectContent></Select>
+                      <Select name="reg_end_time_ampm"><SelectTrigger><SelectValue placeholder="AM/PM" /></SelectTrigger><SelectContent><SelectItem value="AM">AM</SelectItem><SelectItem value="PM">PM</SelectItem></SelectContent></Select>
+                  </div>
+              </div>
+          </div>
             {currentAdmin?.role === 'SuperAdmin' && (
              <div className='space-y-4 pt-4 border-t'>
                  <h3 className="text-sm font-medium text-muted-foreground">Assign Event Admin (Optional)</h3>

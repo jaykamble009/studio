@@ -5,8 +5,10 @@ export type AppEvent = {
   secretKey: string;
   registrationStatus: 'Open' | 'Closed';
   adminId: string;
-  date?: string;
-  time?: string;
+  startDate?: string;
+  endDate?: string;
+  startTime?: string;
+  endTime?: string;
   venue?: string;
   address?: string;
   contactInfo?: string;

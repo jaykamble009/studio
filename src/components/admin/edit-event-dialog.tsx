@@ -87,7 +87,8 @@ export function EditEventDialog({ event, children, disabled }: { event: AppEvent
   const { toast } = useToast();
   const [state, formAction] = useActionState(updateEventAction, null);
   
-  const [eventDate, setEventDate] = useState<Date | undefined>(parseFlexibleDate(event.date));
+  const [startDate, setStartDate] = useState<Date | undefined>(parseFlexibleDate(event.startDate));
+  const [endDate, setEndDate] = useState<Date | undefined>(parseFlexibleDate(event.endDate));
   const [regStartDate, setRegStartDate] = useState<Date | undefined>(parseFlexibleDate(event.registrationStartDate));
   const [regEndDate, setRegEndDate] = useState<Date | undefined>(parseFlexibleDate(event.registrationEndDate));
 
@@ -110,7 +111,7 @@ export function EditEventDialog({ event, children, disabled }: { event: AppEvent
     }
   }, [state, toast]);
 
-  const [defaultHour, defaultMinute, defaultAmPm] = event.time ? event.time.split(/[\s:]+/) : ["12", "00", "PM"];
+  const [defaultStartHour, defaultStartMinute, defaultStartAmPm] = event.startTime ? event.startTime.split(/[\s:]+/) : ["12", "00", "PM"];
   const [defaultRegStartHour, defaultRegStartMinute, defaultRegStartAmPm] = event.registrationStartTime ? event.registrationStartTime.split(/[\s:]+/) : ["12", "00", "AM"];
   const [defaultRegEndHour, defaultRegEndMinute, defaultRegEndAmPm] = event.registrationEndTime ? event.registrationEndTime.split(/[\s:]+/) : ["11", "59", "PM"];
 
@@ -145,44 +146,44 @@ export function EditEventDialog({ event, children, disabled }: { event: AppEvent
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="date">Event Date</Label>
-               <input type="hidden" name="date" value={eventDate ? format(eventDate, "yyyy-MM-dd") : ''} />
+              <Label htmlFor="startDate">Event Start Date</Label>
+               <input type="hidden" name="startDate" value={startDate ? format(startDate, "yyyy-MM-dd") : ''} />
                 <Popover>
                   <PopoverTrigger asChild>
                     <Button
                       variant={"outline"}
                       className={cn(
                         "w-full justify-start text-left font-normal",
-                        !eventDate && "text-muted-foreground"
+                        !startDate && "text-muted-foreground"
                       )}
                     >
                       <CalendarIcon className="mr-2 h-4 w-4" />
-                      {eventDate ? format(eventDate, "PPP") : <span>Pick a date</span>}
+                      {startDate ? format(startDate, "PPP") : <span>Pick a date</span>}
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent className="w-auto p-0">
                     <Calendar
                       mode="single"
-                      selected={eventDate}
-                      onSelect={setEventDate}
+                      selected={startDate}
+                      onSelect={setStartDate}
                       initialFocus
                     />
                   </PopoverContent>
                 </Popover>
-              {state?.errors?.date && <p className="text-xs text-destructive">{state.errors.date}</p>}
+              {state?.errors?.startDate && <p className="text-xs text-destructive">{state.errors.startDate}</p>}
             </div>
             <div className="space-y-2">
-              <Label>Event Time</Label>
+              <Label>Event Start Time</Label>
               <div className="grid grid-cols-3 gap-1">
-                <Select name="time_hr" defaultValue={defaultHour}>
+                <Select name="start_time_hr" defaultValue={defaultStartHour}>
                   <SelectTrigger><SelectValue placeholder="HH" /></SelectTrigger>
                   <SelectContent>{Array.from({length: 12}, (_, i) => i + 1).map(h => <SelectItem key={h} value={String(h).padStart(2, '0')}>{String(h).padStart(2, '0')}</SelectItem>)}</SelectContent>
                 </Select>
-                <Select name="time_min" defaultValue={defaultMinute}>
+                <Select name="start_time_min" defaultValue={defaultStartMinute}>
                    <SelectTrigger><SelectValue placeholder="MM" /></SelectTrigger>
                    <SelectContent>{Array.from({length: 60}, (_, i) => i).map(m => <SelectItem key={m} value={String(m).padStart(2, '0')}>{String(m).padStart(2, '0')}</SelectItem>)}</SelectContent>
                 </Select>
-                <Select name="time_ampm" defaultValue={defaultAmPm}>
+                <Select name="start_time_ampm" defaultValue={defaultStartAmPm}>
                    <SelectTrigger><SelectValue placeholder="AM/PM" /></SelectTrigger>
                    <SelectContent>
                       <SelectItem value="AM">AM</SelectItem>
@@ -190,7 +191,39 @@ export function EditEventDialog({ event, children, disabled }: { event: AppEvent
                    </SelectContent>
                 </Select>
               </div>
-              {state?.errors?.time && <p className="text-xs text-destructive">{state.errors.time}</p>}
+              {state?.errors?.startTime && <p className="text-xs text-destructive">{state.errors.startTime}</p>}
+            </div>
+          </div>
+           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="endDate">Event End Date</Label>
+               <input type="hidden" name="endDate" value={endDate ? format(endDate, "yyyy-MM-dd") : ''} />
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant={"outline"}
+                      className={cn(
+                        "w-full justify-start text-left font-normal",
+                        !endDate && "text-muted-foreground"
+                      )}
+                    >
+                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      {endDate ? format(endDate, "PPP") : <span>Pick a date</span>}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0">
+                    <Calendar
+                      mode="single"
+                      selected={endDate}
+                      onSelect={setEndDate}
+                      initialFocus
+                    />
+                  </PopoverContent>
+                </Popover>
+            </div>
+            <div className="space-y-2">
+              <Label>Event End Time</Label>
+               <p className='text-xs text-muted-foreground'>Leave blank if it's a single day event.</p>
             </div>
           </div>
           <div className="space-y-2">

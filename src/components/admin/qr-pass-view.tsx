@@ -9,7 +9,7 @@ import { Download, MapPin, User as UserIcon, Calendar, Clock } from 'lucide-reac
 import * as htmlToImage from 'html-to-image';
 import { InstagramLogo } from '../icons/instagram-logo';
 import { cn } from '@/lib/utils';
-import { format } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 
 // Helper to format time in HH:MM AM/PM
 const formatTime = (timeString?: string) => {
@@ -53,16 +53,16 @@ export function QrPassView({ user, event, eventAdmin }: { user: User; event: App
             </div>
             <div className="text-center w-full">
                 <div className="flex justify-around text-sm mb-4">
-                    {event.date && (
+                    {event.startDate && (
                         <div className='flex items-center gap-1.5'>
                             <Calendar className='h-4 w-4 text-muted-foreground' />
-                            <span>{format(new Date(event.date), 'dd/MM/yy')}</span>
+                             <span>{format(new Date(event.startDate), 'dd/MM/yy')}</span>
                         </div>
                     )}
-                    {event.time && (
+                    {event.startTime && (
                          <div className='flex items-center gap-1.5'>
                             <Clock className='h-4 w-4 text-muted-foreground' />
-                            <span>{formatTime(event.time)}</span>
+                            <span>{formatTime(event.startTime)}</span>
                         </div>
                     )}
                 </div>
