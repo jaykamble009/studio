@@ -50,10 +50,8 @@ export function GetPassForm() {
   }, [state]);
 
   const handleBack = () => {
-    setShowPass(false);
-    // Manually reset by interacting with the form - this is a client-side reset
-    const form = document.getElementById('get-pass-form') as HTMLFormElement;
-    form.reset();
+    // Reload the page to reset the component state and allow a new search
+    window.location.reload();
   }
 
   if (showPass && state?.user && state?.event) {
