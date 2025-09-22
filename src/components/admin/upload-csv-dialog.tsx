@@ -95,7 +95,7 @@ export function UploadCsvDialog({ children, eventId, disabled }: { children: Rea
         <DialogHeader>
           <DialogTitle>Upload CSV</DialogTitle>
           <DialogDescription>
-            Upload a CSV file with columns: `name`, `standard`, `location`, `phoneNumber`, `email`. A Unique ID will be generated for each user.
+            Upload a CSV file with columns: `name`, `standard`, `department`, `phoneNumber`, `email`. A Unique ID will be generated for each user.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={(e) => e.preventDefault()}>

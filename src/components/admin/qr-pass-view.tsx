@@ -56,7 +56,7 @@ export function QrPassView({ user, event, eventAdmin }: { user: User; event: App
                     {event.startDate && (
                         <div className='flex items-center gap-1.5'>
                             <Calendar className='h-4 w-4 text-muted-foreground' />
-                             <span>{format(new Date(event.startDate), 'dd/MM/yy')}</span>
+                             <span>{format(parseISO(event.startDate), 'dd/MM/yy')}</span>
                         </div>
                     )}
                     {event.startTime && (

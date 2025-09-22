@@ -47,6 +47,7 @@ export default function AdminDashboardPage() {
     }
   }, [currentAdmin]);
 
+  const canAddUser = currentAdmin?.role === 'EventAdmin' && events.length > 0;
 
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
@@ -59,7 +60,7 @@ export default function AdminDashboardPage() {
              </Link>
           </Button>
            <AddUserToEventDialog>
-             <Button disabled={currentAdmin?.role === 'SuperAdmin'}>
+             <Button disabled={!canAddUser}>
                 <UserPlus className="mr-2 h-4 w-4" /> Add User
              </Button>
           </AddUserToEventDialog>

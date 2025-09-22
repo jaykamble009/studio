@@ -18,15 +18,22 @@ export default function AdminsPage() {
         const admin = allAdmins.find(a => a.id === adminId);
         setCurrentAdmin(admin || null);
         if (admin?.role !== 'SuperAdmin') {
+          // If not a SuperAdmin, redirect away from this page.
           router.push('/admin');
         } else {
           setAdmins(allAdmins);
         }
       });
     } else {
+        // If no admin is logged in, redirect to login.
         router.push('/login');
     }
   }, [router]);
+
+  // Render nothing or a loading state while redirecting
+  if (currentAdmin?.role !== 'SuperAdmin') {
+    return null; 
+  }
 
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">

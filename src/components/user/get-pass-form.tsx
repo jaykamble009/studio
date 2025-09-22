@@ -21,8 +21,15 @@ function SubmitButton() {
   );
 }
 
+const initialFormState = {
+  user: undefined,
+  event: undefined,
+  message: null,
+  errors: undefined,
+};
+
 export function GetPassForm() {
-  const [state, formAction] = useActionState(getPassAction, null);
+  const [state, formAction, isPending] = useActionState(getPassAction, initialFormState);
   const [showPass, setShowPass] = useState(false);
   const [eventAdmin, setEventAdmin] = useState<Admin | null>(null);
   
@@ -44,13 +51,9 @@ export function GetPassForm() {
 
   const handleBack = () => {
     setShowPass(false);
-    // Reset state to allow for a new search
-    if (state) {
-      state.message = null; 
-      state.user = undefined;
-      state.event = undefined;
-      state.errors = undefined;
-    }
+    // Manually reset by interacting with the form - this is a client-side reset
+    const form = document.getElementById('get-pass-form') as HTMLFormElement;
+    form.reset();
   }
 
   if (showPass && state?.user && state?.event) {
@@ -66,14 +69,14 @@ export function GetPassForm() {
   }
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form id="get-pass-form" action={formAction} className="space-y-4">
       <div className="space-y-2">
         <Label htmlFor="identifier" className="text-white/80">Unique ID</Label>
         <Input id="identifier" name="identifier" placeholder="Enter your Unique ID" required className="form-field" />
         {state?.errors?.identifier && <p className="text-sm text-destructive">{state.errors.identifier}</p>}
       </div>
       
-      {state?.message && state.user?.status === 'Pending' && (
+      {!isPending && state?.message && state.user?.status === 'Pending' && (
          <Alert className="bg-yellow-500/10 border-yellow-500/50 text-white">
           <Clock className="h-4 w-4" />
           <AlertTitle>Pending Approval</AlertTitle>
@@ -81,7 +84,7 @@ export function GetPassForm() {
         </Alert>
       )}
 
-      {state?.message && (state.user?.status === 'Rejected' || !state.user) && (
+      {!isPending && state?.message && (state.user?.status === 'Rejected' || !state.user) && (
         <Alert variant="destructive" className="bg-red-500/10 border-red-500/50 text-white">
           <AlertCircle className="h-4 w-4" />
           <AlertTitle>Error</AlertTitle>

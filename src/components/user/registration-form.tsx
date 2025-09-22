@@ -1,14 +1,13 @@
 'use client';
 
-import { useActionState, useEffect, useState } from 'react';
+import { useActionState, useEffect, useState, useRef } from 'react';
 import { useFormStatus } from 'react-dom';
 import { registerUserAction } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { AlertCircle, PartyPopper, Copy, Clock, ArrowLeft } from 'lucide-react';
+import { AlertCircle, PartyPopper, Copy, ArrowLeft } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
-import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import {
   Select,
@@ -37,6 +36,7 @@ export function RegistrationForm({ onBack }: { onBack?: () => void }) {
   const [events, setEvents] = useState<AppEvent[]>([]);
   const [selectedEventId, setSelectedEventId] = useState<string | undefined>();
   const [isFormInvalid, setIsFormInvalid] = useState(true);
+  const formRef = useRef<HTMLFormElement>(null);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -66,14 +66,18 @@ export function RegistrationForm({ onBack }: { onBack?: () => void }) {
     }
   };
   
-  useEffect(() => {
-    const form = document.getElementById('registration-form') as HTMLFormElement;
+  const validateForm = () => {
+    const form = formRef.current;
     if (form) {
-      const inputs = Array.from(form.elements) as HTMLInputElement[];
+      const inputs = Array.from(form.elements) as (HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement)[];
       const isInvalid = inputs.some(input => input.required && !input.value);
       setIsFormInvalid(isInvalid);
     }
-  }, [selectedEventId]);
+  };
+
+  useEffect(() => {
+    validateForm();
+  }, [selectedEventId]); // Re-validate when event changes
 
 
   if (uniqueId) {
@@ -99,14 +103,7 @@ export function RegistrationForm({ onBack }: { onBack?: () => void }) {
   }
 
   return (
-    <form id="registration-form" action={formAction} className="space-y-3" onChange={() => {
-        const form = document.getElementById('registration-form') as HTMLFormElement;
-        if(form) {
-            const inputs = Array.from(form.elements) as HTMLInputElement[];
-            const isInvalid = inputs.some(input => input.required && !input.value);
-            setIsFormInvalid(isInvalid);
-        }
-    }}>
+    <form ref={formRef} action={formAction} className="space-y-3" onChange={validateForm}>
       {onBack && (
         <Button
           variant="ghost"
@@ -118,16 +115,14 @@ export function RegistrationForm({ onBack }: { onBack?: () => void }) {
         </Button>
       )}
 
-      {events.length === 0 && (
+      {events.length === 0 ? (
         <Alert variant="destructive" className="bg-red-500/10 border-2 border-red-500/50 text-white/90 text-center p-4 space-y-2">
           <AlertTitle className="text-xl font-bold uppercase tracking-wider text-shadow-lg">Registration Closed</AlertTitle>
           <AlertDescription className="text-white/80">
             There are no events currently open for registration.
           </AlertDescription>
         </Alert>
-      )}
-
-      {events.length > 0 && (
+      ) : (
         <>
             {events.length > 1 ? (
                 <div className="space-y-1">

@@ -17,7 +17,6 @@ import {
   addAdmin
 } from './data';
 import type { User, AppEvent, EntryLog, Admin } from './definitions';
-import { parse } from 'date-fns';
 
 
 const loginSchema = z.object({
@@ -89,7 +88,7 @@ export async function getPassAction(prevState: any, formData: FormData): Promise
   const event = events.find((e) => e.id === user.eventId);
   
   if (!event) {
-    return { message: 'Associated event not found.' };
+    return { message: 'The event associated with this pass could not be found. It may have been cancelled.', user };
   }
 
   return { user, event, message: null, errors: undefined };
@@ -187,13 +186,14 @@ const createEventAdminSchema = z.object({
     newAdminPassword: z.string().optional(),
     newAdminPhone: z.string().optional(),
 }).refine(data => {
+  // If any of the new admin fields are partially filled, all required ones must be present.
   if (data.newAdminName || data.newAdminId || data.newAdminPassword) {
     return data.newAdminName && data.newAdminId && data.newAdminPassword;
   }
-  return true;
+  return true; // All are empty, which is valid.
 }, {
   message: 'To create a new admin, you must provide a Name, Login ID, and Password.',
-  path: ['newAdminName'],
+  path: ['newAdminName'], // Path to display error message
 });
 
 const createEventSchema = eventSchemaBase.merge(createEventAdminSchema).extend({
@@ -239,6 +239,7 @@ export async function createEventAction(prevState: any, formData: FormData) {
   
   let finalAdminId = creatorId;
 
+  // Only a SuperAdmin can create a new EventAdmin
   if (creator.role === 'SuperAdmin' && newAdminId && newAdminName && newAdminPassword) {
      if (allAdmins.some(admin => admin.id === newAdminId)) {
         return { success: false, message: `Admin ID "${newAdminId}" is already taken.` };
@@ -257,7 +258,7 @@ export async function createEventAction(prevState: any, formData: FormData) {
   const finalEventData: Partial<AppEvent> = { ...eventData };
   if (typeof departments === 'string' && departments.trim() !== '') {
     finalEventData.departments = departments.split(',').map(d => d.trim()).filter(Boolean);
-  } else if (departments === undefined || (typeof departments === 'string' && departments.trim() === '')) {
+  } else {
      finalEventData.departments = [];
   }
 
@@ -314,7 +315,7 @@ export async function updateEventAction(prevState: any, formData: FormData) {
 
   if (typeof departments === 'string' && departments.trim() !== '') {
     finalEventData.departments = departments.split(',').map(d => d.trim()).filter(Boolean);
-  } else if (departments === undefined || (typeof departments === 'string' && departments.trim() === '')) {
+  } else {
      finalEventData.departments = [];
   }
 
@@ -345,7 +346,7 @@ const addUserSchema = z.object({
   name: z.string().min(1, "Name is required"),
   standard: z.string().min(1, "Class is required"),
   department: z.string().min(1, "Department is required"),
-  phoneNumber: z.string().length(10, "Contact number must be exactly 10 digits.").refine(val => /^\d{10}$/.test(val), "Invalid phone number format."),
+  phoneNumber: z.string().length(10, "Contact number must be exactly 10 digits.").refine(val => /^[6-9]\d{9}$/.test(val), "Invalid phone number format."),
   email: z.string().email("Invalid email address"),
   eventId: z.string(),
 });
@@ -538,8 +539,8 @@ export async function removeEventAction(prevState: any, formData: FormData) {
 
 const registrationSchema = z.object({
   name: z.string().min(1, 'Name is required'),
-  phoneNumber: z.string().refine(val => /^[6-9]\d{9}$/.test(val), {
-    message: "Invalid contact number. Please check your contact details. Number must be 10 digits and start with 6, 7, 8, or 9.",
+  phoneNumber: z.string().length(10, "Contact number must be exactly 10 digits.").refine(val => /^[6-9]\d{9}$/.test(val), {
+    message: "Invalid contact number. Must be 10 digits and start with 6, 7, 8, or 9.",
   }),
   standard: z.string().min(1, "Class is required"),
   department: z.string().min(1, "Department is required"),
