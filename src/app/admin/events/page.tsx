@@ -12,7 +12,6 @@ import { useEffect, useState } from "react";
 export default function EventsPage() {
   const [events, setEvents] = useState<AppEvent[]>([]);
   const [currentAdmin, setCurrentAdmin] = useState<Admin | null>(null);
-  const [admins, setAdmins] = useState<Admin[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -21,15 +20,13 @@ export default function EventsPage() {
       Promise.all([getAdmins(), getEvents()]).then(([allAdmins, allEvents]) => {
         const admin = allAdmins.find(a => a.id === adminId);
         setCurrentAdmin(admin || null);
-        setAdmins(allAdmins);
-
-        if (admin) {
-          // SuperAdmin sees all events, EventAdmin sees only their own.
-          const filteredEvents = admin.role === 'SuperAdmin' 
+        
+        // SuperAdmin sees all events, EventAdmin sees only their own.
+        const filteredEvents = admin?.role === 'SuperAdmin' 
             ? allEvents 
-            : allEvents.filter(event => event.adminId === admin.id);
-          setEvents(filteredEvents);
-        }
+            : allEvents.filter(event => event.adminId === admin?.id);
+
+        setEvents(filteredEvents);
         setLoading(false);
       });
     } else {
@@ -47,7 +44,7 @@ export default function EventsPage() {
         </div>
         <div className="flex items-center space-x-2">
           {currentAdmin && (
-            <CreateEventDialog currentAdmin={currentAdmin} allAdmins={admins} disabled={currentAdmin.role === 'EventAdmin'}>
+            <CreateEventDialog currentAdmin={currentAdmin}>
               <Button>
                 <PlusCircle className="mr-2 h-4 w-4" /> Create Event
               </Button>

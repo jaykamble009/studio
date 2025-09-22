@@ -36,6 +36,7 @@ export function QrScanner() {
 
 
   useEffect(() => {
+    // Initialize audio on the client side
     if (typeof window !== 'undefined') {
       successAudioRef.current = new Audio('/audio/success.mp3');
       errorAudioRef.current = new Audio('/audio/error.mp3');
@@ -139,7 +140,6 @@ export function QrScanner() {
     }
   };
 
-  const googleMapsUrl = result?.event ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${result.event.venue}, ${result.event.address}`)}` : '';
 
   return (
     <Card className="w-full max-w-lg">
@@ -175,22 +175,19 @@ export function QrScanner() {
               <Card className="w-full text-left">
                 <CardHeader>
                     <CardTitle>{result.user.name}</CardTitle>
-                    <CardDescription>Unique ID: {result.user.uniqueId}</CardDescription>
+                    <CardDescription>Pass ID: {result.user.uniqueId}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-3 text-sm">
                     <div>
                         <p><strong>Phone:</strong> {result.user.phoneNumber || 'N/A'}</p>
                         <p><strong>Email:</strong> {result.user.email || 'N/A'}</p>
-                        <p><strong>Standard:</strong> {result.user.standard || 'N/A'}</p>
+                        <p><strong>Class:</strong> {result.user.standard || 'N/A'}</p>
                     </div>
                     <Separator />
                      <div>
                         <h4 className="font-semibold mb-1">Event Details</h4>
                         <p><strong>Event:</strong> {result.event.name}</p>
                         {result.user.entryTime && <p><strong>Check-in Time:</strong> {new Date(result.user.entryTime).toLocaleTimeString()}</p>}
-                         <a href={googleMapsUrl} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline inline-flex items-center gap-1">
-                            <MapPin className='h-4 w-4' /> {result.event.venue}
-                        </a>
                      </div>
                 </CardContent>
               </Card>

@@ -69,9 +69,9 @@ export function AddUserDialog({ children, event, disabled }: { children: React.R
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Add New User</DialogTitle>
+          <DialogTitle>Add New User to {event.name}</DialogTitle>
           <DialogDescription>
-            Fill in the user's details. An ID will be generated automatically.
+            Fill in the user's details. A Pass ID will be generated automatically.
           </DialogDescription>
         </DialogHeader>
         <form action={formAction} className="space-y-4">
@@ -87,10 +87,10 @@ export function AddUserDialog({ children, event, disabled }: { children: React.R
               <Input id="standard" name="standard" required/>
               {state?.errors?.standard && <p className="text-xs text-destructive">{state.errors.standard}</p>}
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="location">Location</Label>
-              <Input id="location" name="location" defaultValue={event.venue} />
-              {state?.errors?.location && <p className="text-xs text-destructive">{state.errors.location}</p>}
+             <div className="space-y-2">
+              <Label htmlFor="department">Department</Label>
+              <Input id="department" name="department" required/>
+              {state?.errors?.department && <p className="text-xs text-destructive">{state.errors.department}</p>}
             </div>
            </div>
           <div className="space-y-2">

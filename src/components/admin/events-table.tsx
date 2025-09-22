@@ -19,47 +19,16 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { RemoveEventDialog } from './remove-event-dialog';
 import { EditEventDialog } from './edit-event-dialog';
-import { format, isPast, parse, isValid } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { Switch } from '../ui/switch';
 import { Label } from '../ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { updateEventStatusAction } from '@/lib/actions';
 
-// Helper to parse DD/MM/YY or YYYY-MM-DD
-function parseFlexibleDate(dateString: string): Date {
-  if (!dateString) return new Date(); // Should not happen with valid data
-
-  // Try parsing 'yyyy-MM-dd' (ISO format from file) first
-  let date = parse(dateString, 'yyyy-MM-dd', new Date());
-  if (isValid(date)) {
-    // Adjust for timezone offset to prevent date from appearing as the previous day
-    return new Date(date.valueOf() + date.getTimezoneOffset() * 60 * 1000);
-  }
-
-  // Fallback to 'd/M/yy'
-  date = parse(dateString, 'd/M/yy', new Date());
-  if (isValid(date)) {
-    return date;
-  }
-
-  // Fallback for other native Date parsing
-  date = new Date(dateString);
-  if(isValid(date)) {
-      return new Date(date.valueOf() + date.getTimezoneOffset() * 60 * 1000);
-  }
-
-  console.error("Could not parse date in EventsTable:", dateString);
-  return new Date(); // Return a default date to avoid crashing
-}
-
-
 export function EventsTable({ events, currentAdminId }: { events: AppEvent[], currentAdminId?: string | null }) {
   const { toast } = useToast();
 
   const handleEventRemoved = () => {
-    // This function can be expanded if client-side state updates are needed post-removal.
-    // For now, revalidation from the server action handles the refresh.
     console.log("Event removed, UI should update via revalidation.");
   };
 
@@ -86,8 +55,6 @@ export function EventsTable({ events, currentAdminId }: { events: AppEvent[], cu
         <TableHeader>
           <TableRow>
             <TableHead>Event Name</TableHead>
-            <TableHead>Date</TableHead>
-            <TableHead>Event Status</TableHead>
             <TableHead>Registration</TableHead>
             <TableHead className="text-right">Actions</TableHead>
           </TableRow>
@@ -95,25 +62,17 @@ export function EventsTable({ events, currentAdminId }: { events: AppEvent[], cu
         <TableBody>
            {events.length === 0 && (
             <TableRow>
-              <TableCell colSpan={5} className="h-24 text-center">
+              <TableCell colSpan={3} className="h-24 text-center">
                 No events found.
               </TableCell>
             </TableRow>
           )}
           {events.map((event) => {
-            const eventDate = parseFlexibleDate(event.date);
-            const eventIsInPast = isPast(eventDate);
-            const canEdit = event.adminId === currentAdminId && !eventIsInPast;
+            const canEdit = event.adminId === currentAdminId;
             
             return (
               <TableRow key={event.id}>
                 <TableCell className="font-medium">{event.name}</TableCell>
-                <TableCell>{format(eventDate, 'dd/MM/yy')}</TableCell>
-                <TableCell>
-                  <span className={cn('px-2 py-1 text-xs font-semibold rounded-full', eventIsInPast ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800')}>
-                    {eventIsInPast ? 'Past' : 'Upcoming'}
-                  </span>
-                </TableCell>
                 <TableCell>
                   <div className='flex items-center gap-2'>
                     <Switch 
