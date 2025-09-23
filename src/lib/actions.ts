@@ -20,6 +20,7 @@ import type { User, AppEvent, EntryLog, Admin } from './definitions';
 
 
 const loginSchema = z.object({
+  role: z.string().min(1, 'Role is required'),
   adminId: z.string().min(1, 'Admin ID is required'),
   password: z.string().min(1, 'Password is required'),
 });
@@ -44,7 +45,7 @@ export async function loginAction(prevState: any, formData: FormData) {
     };
   } else {
     return {
-      message: 'Invalid credentials.',
+      message: 'Invalid credentials. Please check the password and try again.',
     };
   }
 }

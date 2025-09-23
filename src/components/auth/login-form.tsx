@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { QrCode } from 'lucide-react';
+import { QrCode, Loader2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
@@ -17,7 +17,14 @@ function SubmitButton() {
   const { pending } = useFormStatus();
   return (
     <Button type="submit" className="w-full" disabled={pending}>
-      {pending ? 'Signing In...' : 'Sign In'}
+      {pending ? (
+        <>
+          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          Signing In...
+        </>
+      ) : (
+        'Sign In'
+      )}
     </Button>
   );
 }
@@ -27,7 +34,8 @@ export function LoginForm() {
   const { toast } = useToast();
   const router = useRouter();
   const [selectedRole, setSelectedRole] = useState<string | undefined>();
-  const [adminId, setAdminId] = useState<string | undefined>();
+  
+  const selectedAdminId = selectedRole === 'Admin' ? 'Admin' : selectedRole === 'EventsManager' ? 'EventsManager' : undefined;
 
   useEffect(() => {
     if (state?.success && state.adminId) {
@@ -41,16 +49,6 @@ export function LoginForm() {
       })
     }
   }, [state, toast, router]);
-
-  useEffect(() => {
-    if (selectedRole === 'Admin') {
-      setAdminId('Admin');
-    } else if (selectedRole === 'EventsManager') {
-      setAdminId('EventsManager');
-    } else {
-      setAdminId(undefined);
-    }
-  }, [selectedRole]);
 
 
   return (
@@ -66,7 +64,7 @@ export function LoginForm() {
         <form action={formAction} className="space-y-4">
            <div className="space-y-2">
             <Label htmlFor="role">Select Role</Label>
-            <Select onValueChange={setSelectedRole} value={selectedRole}>
+            <Select name="role" onValueChange={setSelectedRole} value={selectedRole}>
               <SelectTrigger id="role">
                 <SelectValue placeholder="Select a role to login" />
               </SelectTrigger>
@@ -75,13 +73,15 @@ export function LoginForm() {
                 <SelectItem value="EventsManager">Events Manager</SelectItem>
               </SelectContent>
             </Select>
+            {state?.errors?.role && <p className="text-sm text-destructive">{state.errors.role}</p>}
           </div>
 
-          {adminId && <input type="hidden" name="adminId" value={adminId} />}
+          {selectedAdminId && <input type="hidden" name="adminId" value={selectedAdminId} />}
           
           <div className="space-y-2">
             <Label htmlFor="adminId-display" className="text-muted-foreground">Admin ID</Label>
-            <Input id="adminId-display" value={adminId || ''} disabled className="bg-muted/50" />
+            <Input id="adminId-display" value={selectedAdminId || ''} disabled className="bg-muted/50" />
+             {state?.errors?.adminId && <p className="text-sm text-destructive">{state.errors.adminId}</p>}
           </div>
 
           <div className="space-y-2">
