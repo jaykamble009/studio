@@ -65,9 +65,9 @@ export default function UsersPage() {
 
   const selectedEvent = events.find(e => e.id === selectedEventId);
   const isSuperAdmin = currentAdmin?.role === 'SuperAdmin';
-  // An Event Admin can manage users only if they are the admin of the selected event.
-  // A Super Admin can only view, not manage users here.
-  const canManageUsers = !isSuperAdmin && selectedEvent?.adminId === currentAdmin?.id;
+  // A RegistrationAdmin can manage users only if they are the admin of the selected event.
+  // A Super Admin can manage users for any event.
+  const canManageUsers = isSuperAdmin || (selectedEvent?.adminId === currentAdmin?.id);
 
 
   const handleEventRemoved = () => {

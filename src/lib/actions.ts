@@ -88,7 +88,7 @@ export async function getPassAction(prevState: any, formData: FormData): Promise
   const event = events.find((e) => e.id === user.eventId);
   
   if (!event) {
-    return { message: 'The event associated with this pass could not be found. It may have been cancelled.', user };
+     return { message: 'The event associated with this pass could not be found. It may have been cancelled.', user };
   }
 
   return { user, event, message: null, errors: undefined };
@@ -239,7 +239,7 @@ export async function createEventAction(prevState: any, formData: FormData) {
   
   let finalAdminId = creatorId;
 
-  // Only a SuperAdmin can create a new EventAdmin
+  // Only a SuperAdmin can create a new RegistrationAdmin
   if (creator.role === 'SuperAdmin' && newAdminId && newAdminName && newAdminPassword) {
      if (allAdmins.some(admin => admin.id === newAdminId)) {
         return { success: false, message: `Admin ID "${newAdminId}" is already taken.` };
@@ -248,7 +248,7 @@ export async function createEventAction(prevState: any, formData: FormData) {
       id: newAdminId,
       name: newAdminName,
       password: newAdminPassword,
-      role: 'EventAdmin',
+      role: 'RegistrationAdmin',
       phoneNumber: newAdminPhone || '',
     };
     await addAdmin(newAdmin);

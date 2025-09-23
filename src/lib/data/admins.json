@@ -9,16 +9,16 @@
   },
   {
     "id": "admin",
-    "name": "Event Admin 1",
+    "name": "Registration Admin 1",
     "password": "password",
-    "role": "EventAdmin",
+    "role": "RegistrationAdmin",
     "phoneNumber": "9561274934"
   },
   {
     "id": "admin2",
-    "name": "Event Admin 2",
+    "name": "Registration Admin 2",
     "password": "password2",
-    "role": "EventAdmin",
+    "role": "RegistrationAdmin",
     "phoneNumber": "0987654321"
   }
 ]

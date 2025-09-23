@@ -107,8 +107,8 @@ export function UsersTable({ users, events, admins, currentAdmin }: { users: Use
             </TableRow>
           )}
           {users.map((user) => {
-            const { event, admin } = getUserEventAndAdmin(user);
-            const canManageUser = currentAdmin?.id === event?.adminId;
+            const { event } = getUserEventAndAdmin(user);
+            const canManageUser = isSuperAdmin || currentAdmin?.id === event?.adminId;
 
             return (
               <TableRow key={user.id}>

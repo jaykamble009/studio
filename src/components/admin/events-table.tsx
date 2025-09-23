@@ -1,6 +1,6 @@
 'use client';
 
-import type { AppEvent } from '@/lib/definitions';
+import type { AppEvent, Admin } from '@/lib/definitions';
 import {
   Table,
   TableBody,
@@ -25,14 +25,17 @@ import { Label } from '../ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { updateEventStatusAction } from '@/lib/actions';
 
-export function EventsTable({ events, currentAdminId }: { events: AppEvent[], currentAdminId?: string | null }) {
+export function EventsTable({ events, currentAdmin }: { events: AppEvent[], currentAdmin?: Admin | null }) {
   const { toast } = useToast();
 
   const handleEventRemoved = () => {
     console.log("Event removed, UI should update via revalidation.");
   };
+  
+  const isSuperAdmin = currentAdmin?.role === 'SuperAdmin';
 
   const handleStatusChange = async (eventId: string, newStatus: boolean) => {
+    if (!isSuperAdmin) return;
     const status = newStatus ? 'Open' : 'Closed';
     const result = await updateEventStatusAction(eventId, status);
     if(result.success) {
@@ -68,7 +71,6 @@ export function EventsTable({ events, currentAdminId }: { events: AppEvent[], cu
             </TableRow>
           )}
           {events.map((event) => {
-            const canEdit = event.adminId === currentAdminId;
             
             return (
               <TableRow key={event.id}>
@@ -79,7 +81,7 @@ export function EventsTable({ events, currentAdminId }: { events: AppEvent[], cu
                       id={`status-${event.id}`}
                       checked={event.registrationStatus === 'Open'}
                       onCheckedChange={(checked) => handleStatusChange(event.id, checked)}
-                      disabled={!canEdit}
+                      disabled={!isSuperAdmin}
                       aria-label="Toggle registration status"
                     />
                      <Label htmlFor={`status-${event.id}`} className={cn(event.registrationStatus === 'Open' ? 'text-green-600' : 'text-red-600', 'font-medium')}>
@@ -96,12 +98,15 @@ export function EventsTable({ events, currentAdminId }: { events: AppEvent[], cu
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                       <EditEventDialog event={event} disabled={!canEdit}>
+                       <EditEventDialog event={event} disabled={!isSuperAdmin}>
                          {/* The button is now inside the EditEventDialog */}
                        </EditEventDialog>
                       <DropdownMenuSeparator />
                       <RemoveEventDialog eventId={event.id} onEventRemoved={handleEventRemoved}>
-                         <div className='relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm text-destructive outline-none transition-colors hover:bg-accent hover:text-destructive-foreground'>
+                         <div className={cn(
+                             'relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm text-destructive outline-none transition-colors hover:bg-accent hover:text-destructive-foreground',
+                             !isSuperAdmin && 'cursor-not-allowed text-muted-foreground hover:bg-transparent hover:text-muted-foreground'
+                         )}>
                            <Trash className="mr-2 h-4 w-4" />
                            Remove
                         </div>

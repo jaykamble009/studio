@@ -21,7 +21,7 @@ export default function EventsPage() {
         const admin = allAdmins.find(a => a.id === adminId);
         setCurrentAdmin(admin || null);
         
-        // SuperAdmin sees all events, EventAdmin sees only their own.
+        // SuperAdmin sees all events, RegistrationAdmin sees only their own.
         const filteredEvents = admin?.role === 'SuperAdmin' 
             ? allEvents 
             : allEvents.filter(event => event.adminId === admin?.id);
@@ -34,6 +34,7 @@ export default function EventsPage() {
     }
   }, []);
 
+  const isSuperAdmin = currentAdmin?.role === 'SuperAdmin';
 
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
@@ -44,8 +45,8 @@ export default function EventsPage() {
         </div>
         <div className="flex items-center space-x-2">
           {currentAdmin && (
-            <CreateEventDialog currentAdmin={currentAdmin}>
-              <Button>
+            <CreateEventDialog currentAdmin={currentAdmin} disabled={!isSuperAdmin}>
+              <Button disabled={!isSuperAdmin}>
                 <PlusCircle className="mr-2 h-4 w-4" /> Create Event
               </Button>
             </CreateEventDialog>
@@ -60,7 +61,7 @@ export default function EventsPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <EventsTable events={events} currentAdminId={currentAdmin?.id} />
+          <EventsTable events={events} currentAdmin={currentAdmin} />
         </CardContent>
       </Card>
     </div>
