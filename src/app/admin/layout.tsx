@@ -141,10 +141,10 @@ export default function AdminLayout({
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Avatar className="h-8 w-8">
-                <AvatarFallback>{admin?.name.charAt(0)}</AvatarFallback>
+                <AvatarFallback>{admin?.id.charAt(0)}</AvatarFallback>
               </Avatar>
               <div className="flex flex-col">
-                <span className="text-sm font-medium">{admin?.name}</span>
+                <span className="text-sm font-medium">{admin?.id}</span>
                 {admin && <Badge variant={admin.role === 'Admin' ? 'destructive' : 'secondary'} className="w-fit">{admin.role}</Badge>}
               </div>
             </div>
