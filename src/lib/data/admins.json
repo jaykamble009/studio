@@ -3,14 +3,14 @@
   {
     "id": "Admin",
     "name": "Main Admin",
-    "password": "superpassword",
+    "password": "Admin@123",
     "role": "Admin",
     "phoneNumber": "9876543210"
   },
   {
     "id": "EventsManager",
     "name": "Events Manager",
-    "password": "password",
+    "password": "Event@123",
     "role": "EventsManager",
     "phoneNumber": "9561274934"
   }
