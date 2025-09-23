@@ -204,9 +204,9 @@ export function CreateEventDialog({ children, currentAdmin, disabled }: { childr
                   </div>
               </div>
           </div>
-            {currentAdmin?.role === 'SuperAdmin' && (
+            {currentAdmin?.role === 'Admin' && (
              <div className='space-y-4 pt-4 border-t'>
-                 <h3 className="text-sm font-medium text-muted-foreground">Assign Registration Admin (Optional)</h3>
+                 <h3 className="text-sm font-medium text-muted-foreground">Assign Events Manager (Optional)</h3>
                 <div className="space-y-2">
                     <Label htmlFor="newAdminName">Admin Name</Label>
                     <Input id="newAdminName" name="newAdminName" placeholder="e.g. John Doe" />

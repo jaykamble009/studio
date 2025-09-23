@@ -37,14 +37,14 @@ export function AdminsTable({ admins }: { admins: Admin[] }) {
               <TableCell className="font-medium">{admin.name}</TableCell>
               <TableCell>{admin.id}</TableCell>
               <TableCell>
-                <Badge variant={admin.role === 'SuperAdmin' ? 'destructive' : 'secondary'}>
+                <Badge variant={admin.role === 'Admin' ? 'destructive' : 'secondary'}>
                   {admin.role}
                 </Badge>
               </TableCell>
               <TableCell className="text-right">
                  <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" className="h-8 w-8 p-0" disabled={admin.role === 'SuperAdmin'}>
+                        <Button variant="ghost" className="h-8 w-8 p-0" disabled={admin.role === 'Admin'}>
                             <span className="sr-only">Open menu</span>
                             <MoreHorizontal className="h-4 w-4" />
                         </Button>

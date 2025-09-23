@@ -8,9 +8,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { QrCode } from 'lucide-react';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -25,6 +26,8 @@ export function LoginForm() {
   const [state, formAction] = useActionState(loginAction, null);
   const { toast } = useToast();
   const router = useRouter();
+  const [selectedRole, setSelectedRole] = useState<string | undefined>();
+  const [adminId, setAdminId] = useState<string | undefined>();
 
   useEffect(() => {
     if (state?.success && state.adminId) {
@@ -39,6 +42,17 @@ export function LoginForm() {
     }
   }, [state, toast, router]);
 
+  useEffect(() => {
+    if (selectedRole === 'Admin') {
+      setAdminId('Admin');
+    } else if (selectedRole === 'EventsManager') {
+      setAdminId('EventsManager');
+    } else {
+      setAdminId(undefined);
+    }
+  }, [selectedRole]);
+
+
   return (
     <Card className="w-full max-w-sm">
       <CardHeader className="text-center">
@@ -50,11 +64,26 @@ export function LoginForm() {
       </CardHeader>
       <CardContent>
         <form action={formAction} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="adminId">Admin ID</Label>
-            <Input id="adminId" name="adminId" placeholder="admin" required />
-            {state?.errors?.adminId && <p className="text-sm text-destructive">{state.errors.adminId}</p>}
+           <div className="space-y-2">
+            <Label htmlFor="role">Select Role</Label>
+            <Select onValueChange={setSelectedRole} value={selectedRole}>
+              <SelectTrigger id="role">
+                <SelectValue placeholder="Select a role to login" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="Admin">Admin</SelectItem>
+                <SelectItem value="EventsManager">Events Manager</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
+
+          {adminId && <input type="hidden" name="adminId" value={adminId} />}
+          
+          <div className="space-y-2">
+            <Label htmlFor="adminId-display" className="text-muted-foreground">Admin ID</Label>
+            <Input id="adminId-display" value={adminId || ''} disabled className="bg-muted/50" />
+          </div>
+
           <div className="space-y-2">
             <Label htmlFor="password">Password</Label>
             <Input id="password" name="password" type="password" placeholder="password" required />

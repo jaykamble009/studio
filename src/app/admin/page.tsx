@@ -33,7 +33,7 @@ export default function AdminDashboardPage() {
     if (currentAdmin) {
       Promise.all([getUsers(), getEvents()]).then(([allUsers, allEvents]) => {
         let relevantEvents;
-        if (currentAdmin.role === 'SuperAdmin') {
+        if (currentAdmin.role === 'Admin') {
           relevantEvents = allEvents;
         } else {
           relevantEvents = allEvents.filter(e => e.adminId === currentAdmin.id);
@@ -47,7 +47,7 @@ export default function AdminDashboardPage() {
     }
   }, [currentAdmin]);
 
-  const canAddUser = currentAdmin?.role === 'EventAdmin' && events.length > 0;
+  const canAddUser = currentAdmin?.role === 'EventsManager' && events.length > 0;
 
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">

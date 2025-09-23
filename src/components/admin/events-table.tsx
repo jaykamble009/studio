@@ -32,10 +32,10 @@ export function EventsTable({ events, currentAdmin }: { events: AppEvent[], curr
     console.log("Event removed, UI should update via revalidation.");
   };
   
-  const isSuperAdmin = currentAdmin?.role === 'SuperAdmin';
+  const isAdmin = currentAdmin?.role === 'Admin';
 
   const handleStatusChange = async (eventId: string, newStatus: boolean) => {
-    if (!isSuperAdmin) return;
+    if (!isAdmin) return;
     const status = newStatus ? 'Open' : 'Closed';
     const result = await updateEventStatusAction(eventId, status);
     if(result.success) {
@@ -81,7 +81,7 @@ export function EventsTable({ events, currentAdmin }: { events: AppEvent[], curr
                       id={`status-${event.id}`}
                       checked={event.registrationStatus === 'Open'}
                       onCheckedChange={(checked) => handleStatusChange(event.id, checked)}
-                      disabled={!isSuperAdmin}
+                      disabled={!isAdmin}
                       aria-label="Toggle registration status"
                     />
                      <Label htmlFor={`status-${event.id}`} className={cn(event.registrationStatus === 'Open' ? 'text-green-600' : 'text-red-600', 'font-medium')}>
@@ -98,14 +98,14 @@ export function EventsTable({ events, currentAdmin }: { events: AppEvent[], curr
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                       <EditEventDialog event={event} disabled={!isSuperAdmin}>
+                       <EditEventDialog event={event} disabled={!isAdmin}>
                          {/* The button is now inside the EditEventDialog */}
                        </EditEventDialog>
                       <DropdownMenuSeparator />
                       <RemoveEventDialog eventId={event.id} onEventRemoved={handleEventRemoved}>
                          <div className={cn(
                              'relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm text-destructive outline-none transition-colors hover:bg-accent hover:text-destructive-foreground',
-                             !isSuperAdmin && 'cursor-not-allowed text-muted-foreground hover:bg-transparent hover:text-muted-foreground'
+                             !isAdmin && 'cursor-not-allowed text-muted-foreground hover:bg-transparent hover:text-muted-foreground'
                          )}>
                            <Trash className="mr-2 h-4 w-4" />
                            Remove

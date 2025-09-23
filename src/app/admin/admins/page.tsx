@@ -17,8 +17,8 @@ export default function AdminsPage() {
       getAdmins().then(allAdmins => {
         const admin = allAdmins.find(a => a.id === adminId);
         setCurrentAdmin(admin || null);
-        if (admin?.role !== 'SuperAdmin') {
-          // If not a SuperAdmin, redirect away from this page.
+        if (admin?.role !== 'Admin') {
+          // If not a Admin, redirect away from this page.
           router.push('/admin');
         } else {
           setAdmins(allAdmins);
@@ -31,7 +31,7 @@ export default function AdminsPage() {
   }, [router]);
 
   // Render nothing or a loading state while redirecting
-  if (currentAdmin?.role !== 'SuperAdmin') {
+  if (currentAdmin?.role !== 'Admin') {
     return null; 
   }
 

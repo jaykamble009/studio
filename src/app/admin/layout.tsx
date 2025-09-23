@@ -112,7 +112,7 @@ export default function AdminLayout({
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
-             {admin?.role === 'SuperAdmin' && (
+             {admin?.role === 'Admin' && (
                 <SidebarMenuItem>
                 <SidebarMenuButton asChild isActive={isPageActive('/admin/admins')}>
                     <Link href="/admin/admins">
@@ -132,7 +132,7 @@ export default function AdminLayout({
               </Avatar>
               <div className="flex flex-col">
                 <span className="text-sm font-medium">{admin?.name}</span>
-                {admin && <Badge variant={admin.role === 'SuperAdmin' ? 'destructive' : 'secondary'} className="w-fit">{admin.role}</Badge>}
+                {admin && <Badge variant={admin.role === 'Admin' ? 'destructive' : 'secondary'} className="w-fit">{admin.role}</Badge>}
               </div>
             </div>
             <div className="flex items-center gap-1">

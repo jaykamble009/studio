@@ -41,7 +41,7 @@ export default function UsersPage() {
     if (currentAdmin) {
       getEvents().then(eventsData => {
         let adminEvents: AppEvent[];
-        if (currentAdmin.role === 'SuperAdmin') {
+        if (currentAdmin.role === 'Admin') {
           adminEvents = eventsData;
         } else {
           adminEvents = eventsData.filter(e => e.adminId === currentAdmin.id);
@@ -64,17 +64,17 @@ export default function UsersPage() {
   }, [selectedEventId, allUsers]);
 
   const selectedEvent = events.find(e => e.id === selectedEventId);
-  const isSuperAdmin = currentAdmin?.role === 'SuperAdmin';
-  // A RegistrationAdmin can manage users only if they are the admin of the selected event.
+  const isAdmin = currentAdmin?.role === 'Admin';
+  // An EventsManager can manage users only if they are the admin of the selected event.
   // A Super Admin can manage users for any event.
-  const canManageUsers = isSuperAdmin || (selectedEvent?.adminId === currentAdmin?.id);
+  const canManageUsers = isAdmin || (selectedEvent?.adminId === currentAdmin?.id);
 
 
   const handleEventRemoved = () => {
      if (currentAdmin) {
       getEvents().then(eventsData => {
         let adminEvents;
-        if (currentAdmin.role === 'SuperAdmin') {
+        if (currentAdmin.role === 'Admin') {
           adminEvents = eventsData;
         } else {
           adminEvents = eventsData.filter(e => e.adminId === currentAdmin.id);
