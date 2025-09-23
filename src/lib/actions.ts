@@ -14,7 +14,8 @@ import {
   addEvent, 
   addLog,
   getAdmins,
-  addAdmin
+  addAdmin as addAdminToData,
+  deleteAdmin,
 } from './data';
 import type { User, AppEvent, EntryLog, Admin } from './definitions';
 
@@ -252,7 +253,7 @@ export async function createEventAction(prevState: any, formData: FormData) {
       role: 'EventsManager',
       phoneNumber: newAdminPhone || '',
     };
-    await addAdmin(newAdmin);
+    await addAdminToData(newAdmin);
     finalAdminId = newAdminId;
   }
   
@@ -631,4 +632,67 @@ export async function updateEventStatusAction(eventId: string, status: 'Open' | 
     } catch (error) {
         return { success: false, message: 'An error occurred while updating event status.' };
     }
+}
+
+const addAdminSchema = z.object({
+  id: z.string().min(1, "Login ID is required"),
+  name: z.string().min(1, "Name is required"),
+  password: z.string().min(1, "Password is required"),
+  role: z.enum(["Admin", "EventsManager"]),
+  phoneNumber: z.string().optional(),
+});
+
+export async function addAdminAction(prevState: any, formData: FormData) {
+  const validatedFields = addAdminSchema.safeParse(Object.fromEntries(formData.entries()));
+
+  if (!validatedFields.success) {
+    return {
+      errors: validatedFields.error.flatten().fieldErrors,
+      message: 'Failed to add admin. Please check the fields.',
+    };
+  }
+  
+  const { id, name, password, role, phoneNumber } = validatedFields.data;
+  
+  const admins = await getAdmins();
+  if (admins.some(admin => admin.id === id)) {
+    return { success: false, message: `Admin with ID "${id}" already exists.` };
+  }
+
+  const newAdmin: Admin = { id, name, password, role, phoneNumber };
+
+  await addAdminToData(newAdmin);
+  revalidatePath('/admin/admins');
+
+  return {
+    success: true,
+    message: 'Events Manager added successfully!',
+  };
+}
+
+const removeAdminSchema = z.object({
+  adminId: z.string(),
+});
+
+export async function removeAdminAction(prevState: any, formData: FormData) {
+  const validatedFields = removeAdminSchema.safeParse(Object.fromEntries(formData.entries()));
+
+  if (!validatedFields.success) {
+    return { success: false, message: 'Invalid admin ID.' };
+  }
+
+  const { adminId } = validatedFields.data;
+
+  try {
+    const admins = await getAdmins();
+    const adminToRemove = admins.find(a => a.id === adminId);
+    if (adminToRemove?.role === 'Admin') {
+      return { success: false, message: 'Cannot remove a Main Admin account.' };
+    }
+    await deleteAdmin(adminId);
+    revalidatePath('/admin/admins');
+    return { success: true, message: 'Admin removed successfully.' };
+  } catch (error) {
+    return { success: false, message: 'Failed to remove admin.' };
+  }
 }

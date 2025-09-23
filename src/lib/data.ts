@@ -111,7 +111,7 @@ export async function deleteEvent(eventId: string): Promise<void> {
         // Check if the admin is assigned to any of the *remaining* events.
         const isAssignedToOtherEvents = remainingEvents.some(e => e.adminId === deletedEvent.adminId);
 
-        if (adminToDelete && adminToDelete.role !== 'SuperAdmin' && !isAssignedToOtherEvents) {
+        if (adminToDelete && adminToDelete.role !== 'Admin' && !isAssignedToOtherEvents) {
             admins = admins.filter(a => a.id !== deletedEvent.adminId);
             await writeData(adminsPath, admins);
         }
@@ -135,4 +135,14 @@ export async function updateEvent(eventId: string, updatedData: Partial<Omit<App
   } else {
     throw new Error('Event not found');
   }
+}
+
+export async function deleteAdmin(adminId: string): Promise<void> {
+  let admins = await getAdmins();
+  const initialLength = admins.length;
+  admins = admins.filter(a => a.id !== adminId);
+  if (admins.length === initialLength) {
+    throw new Error('Admin not found');
+  }
+  await writeData(adminsPath, admins);
 }
