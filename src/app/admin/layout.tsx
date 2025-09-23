@@ -60,13 +60,13 @@ export default function AdminLayout({
         }
       });
     } else {
-      router.push('/login');
+      router.replace('/login');
     }
   }, [router]);
 
   const handleLogout = () => {
     localStorage.removeItem('adminId');
-    router.push('/login');
+    router.replace('/login');
   };
 
   return (
