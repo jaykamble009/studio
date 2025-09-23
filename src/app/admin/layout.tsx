@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -31,6 +32,18 @@ import { Admin } from '@/lib/definitions';
 import { getAdmins } from '@/lib/data';
 import { useRouter, usePathname } from 'next/navigation';
 import { Badge } from '@/components/ui/badge';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
+
 
 const isPageActive = (pathname: string, path: string) => {
   if (path === '/admin') {
@@ -137,9 +150,27 @@ export default function AdminLayout({
             </div>
             <div className="flex items-center gap-1">
               <ThemeToggle />
-               <Button variant="ghost" size="icon" className="h-8 w-8" onClick={handleLogout}>
-                    <LogOut />
-              </Button>
+               <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button variant="ghost" size="icon" className="h-8 w-8">
+                        <LogOut />
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Are you sure you want to log out?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        You will be redirected to the login page.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogAction onClick={handleLogout} variant="destructive">
+                        Logout
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
             </div>
           </div>
         </SidebarFooter>
