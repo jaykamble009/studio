@@ -32,6 +32,13 @@ import { getAdmins } from '@/lib/data';
 import { useRouter, usePathname } from 'next/navigation';
 import { Badge } from '@/components/ui/badge';
 
+const isPageActive = (pathname: string, path: string) => {
+  if (path === '/admin') {
+      return pathname === path;
+  }
+  return pathname.startsWith(path);
+}
+
 export default function AdminLayout({
   children,
 }: {
@@ -62,13 +69,6 @@ export default function AdminLayout({
     router.push('/login');
   };
 
-  const isPageActive = (path: string) => {
-    if (path === '/admin') {
-        return pathname === path;
-    }
-    return pathname.startsWith(path);
-  }
-
   return (
     <SidebarProvider>
       <Sidebar>
@@ -81,7 +81,7 @@ export default function AdminLayout({
         <SidebarContent>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive={isPageActive('/admin')}>
+              <SidebarMenuButton asChild isActive={isPageActive(pathname, '/admin')}>
                 <Link href="/admin">
                   <LayoutDashboard />
                   Dashboard
@@ -89,7 +89,7 @@ export default function AdminLayout({
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive={isPageActive('/admin/events')}>
+              <SidebarMenuButton asChild isActive={isPageActive(pathname, '/admin/events')}>
                 <Link href="/admin/events">
                   <Calendar />
                   Events
@@ -97,7 +97,7 @@ export default function AdminLayout({
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive={isPageActive('/admin/users')}>
+              <SidebarMenuButton asChild isActive={isPageActive(pathname, '/admin/users')}>
                 <Link href="/admin/users">
                   <Users />
                   Users
@@ -105,7 +105,7 @@ export default function AdminLayout({
               </SidebarMenuButton>
             </SidebarMenuItem>
              <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive={isPageActive('/admin/logs')}>
+              <SidebarMenuButton asChild isActive={isPageActive(pathname, '/admin/logs')}>
                 <Link href="/admin/logs">
                   <Clock />
                   Entry Logs
@@ -114,7 +114,7 @@ export default function AdminLayout({
             </SidebarMenuItem>
              {admin?.role === 'Admin' && (
                 <SidebarMenuItem>
-                <SidebarMenuButton asChild isActive={isPageActive('/admin/admins')}>
+                <SidebarMenuButton asChild isActive={isPageActive(pathname, '/admin/admins')}>
                     <Link href="/admin/admins">
                     <Shield />
                     Admins
