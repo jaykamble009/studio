@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef, useCallback } from 'react';
 import { Html5Qrcode } from 'html5-qrcode';
 import { validateQrAction } from '@/lib/actions';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -43,84 +43,90 @@ export function QrScanner() {
     }
   }, []);
 
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-
-    const startScanner = async () => {
-       if (!readerRef.current) {
-        return;
-      }
-
+  const stopScanner = useCallback(async () => {
+    if (scannerRef.current && scannerRef.current.isScanning) {
       try {
-        await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-        setHasCameraPermission(true);
-      } catch (error) {
-        console.error('Camera permission denied:', error);
-        setHasCameraPermission(false);
-        setResult({ status: 'error', message: 'Camera access denied. Please enable camera permissions in your browser settings.' });
-        return;
+        await scannerRef.current.stop();
+        scannerRef.current = null;
+        setIsScanning(false);
+      } catch (err) {
+        console.error("Failed to stop scanner cleanly", err);
+        // Even if it fails to stop, we should try to reset state
+        scannerRef.current = null;
+        setIsScanning(false);
       }
-      
-      const html5QrCode = new Html5Qrcode(readerRef.current.id);
-      scannerRef.current = html5QrCode;
-      setIsScanning(true);
-      setResult({ status: 'scanning', message: 'Point camera at a QR code' });
+    }
+  }, []);
 
-      let qrboxFunction = function(viewfinderWidth: number, viewfinderHeight: number) {
-        let minEdgePercentage = 0.7; // 70%
-        let minEdgeSize = Math.min(viewfinderWidth, viewfinderHeight);
-        let qrboxSize = Math.floor(minEdgeSize * minEdgePercentage);
-        return {
-            width: qrboxSize,
-            height: qrboxSize
-        };
-      }
+  const startScanner = useCallback(async () => {
+    if (isScanning || !readerRef.current) return;
 
-      html5QrCode.start(
+    try {
+      await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+      setHasCameraPermission(true);
+    } catch (error) {
+      console.error('Camera permission denied:', error);
+      setHasCameraPermission(false);
+      setResult({ status: 'error', message: 'Camera access denied. Please enable camera permissions in your browser settings.' });
+      return;
+    }
+    
+    // Ensure the reader element is available and not already in use
+    const readerElement = readerRef.current;
+    if (!readerElement) return;
+
+    // A new instance is created each time to avoid state issues from the library
+    const html5QrCode = new Html5Qrcode(readerElement.id);
+    scannerRef.current = html5QrCode;
+    setIsScanning(true);
+    setResult({ status: 'scanning', message: 'Point camera at a QR code' });
+
+    let qrboxFunction = (viewfinderWidth: number, viewfinderHeight: number) => {
+      let minEdgePercentage = 0.7; // 70%
+      let minEdgeSize = Math.min(viewfinderWidth, viewfinderHeight);
+      let qrboxSize = Math.floor(minEdgeSize * minEdgePercentage);
+      return { width: qrboxSize, height: qrboxSize };
+    };
+
+    try {
+      await html5QrCode.start(
         { facingMode: "environment" },
-        {
-          fps: 10,
-          qrbox: qrboxFunction,
-          aspectRatio: 1.0,
-        },
+        { fps: 10, qrbox: qrboxFunction, aspectRatio: 1.0 },
         async (decodedText) => {
           if (scannerRef.current?.isScanning) {
-            setIsScanning(false);
-            try {
-              await scannerRef.current.stop();
-            } catch(e) {
-              console.error("Error stopping scanner", e);
-            }
+            await stopScanner(); // Stop scanning before processing
             const validationResult = await validateQrAction(decodedText);
             setResult(validationResult);
             if (validationResult.status === 'success') {
-                successAudioRef.current?.play();
+              successAudioRef.current?.play().catch(e => console.error("Error playing success sound:", e));
             } else {
-                errorAudioRef.current?.play();
+              errorAudioRef.current?.play().catch(e => console.error("Error playing error sound:", e));
             }
           }
         },
-        (errorMessage) => {
-          // ignore errors
-        }
-      ).catch(err => {
-         setResult({ status: 'error', message: 'Failed to start scanner. Check camera permissions.' });
-         console.error(err);
-      });
-    };
+        (errorMessage) => { /* ignore errors */ }
+      );
+    } catch (err) {
+      setResult({ status: 'error', message: 'Failed to start scanner. Please refresh the page and grant camera permissions.' });
+      console.error("Scanner start error:", err);
+      setIsScanning(false);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isScanning, stopScanner]);
 
-    startScanner();
 
+  useEffect(() => {
+    if (hasCameraPermission === null && typeof window !== 'undefined') {
+      startScanner();
+    }
     return () => {
-      if (scannerRef.current && scannerRef.current.isScanning) {
-        scannerRef.current.stop().catch(err => console.error("Failed to stop scanner cleanly", err));
-      }
+      stopScanner();
     };
-  }, []);
+  }, [startScanner, stopScanner, hasCameraPermission]);
 
   const handleCloseDialog = () => {
-    // Reload the page to ensure a clean state for the scanner
-    window.location.reload();
+     setResult({ status: 'idle', message: '' });
+     startScanner();
   };
   
   const ResultIcon = () => {
@@ -128,7 +134,6 @@ export function QrScanner() {
       case 'success':
         return <CheckCircle className="w-16 h-16 text-green-500" />;
       case 'invalid':
-         // Specific check for already checked-in users to provide a different icon/feel if desired
         if (result.message.includes("already checked in")) {
             return <AlertTriangle className="w-16 h-16 text-yellow-500" />;
         }
@@ -162,7 +167,7 @@ export function QrScanner() {
             </Alert>
         )}
 
-        <AlertDialog open={result.status === 'success' || result.status === 'invalid'} onOpenChange={handleCloseDialog}>
+        <AlertDialog open={result.status === 'success' || result.status === 'invalid'} onOpenChange={(open) => !open && handleCloseDialog()}>
           <AlertDialogContent>
             <AlertDialogHeader className="flex flex-col items-center text-center">
               <ResultIcon />
@@ -202,3 +207,5 @@ export function QrScanner() {
     </Card>
   );
 }
+
+    

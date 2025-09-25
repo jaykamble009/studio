@@ -3,7 +3,7 @@
 import { QrPassView } from '@/components/admin/qr-pass-view';
 import { getEvents, getUsers, getAdmins } from '@/lib/data';
 import { AppEvent, User, Admin } from '@/lib/definitions';
-import { notFound } from 'next/navigation';
+import { notFound, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 export default function UserPassPage({ params }: { params: { userId: string } }) {
@@ -11,39 +11,77 @@ export default function UserPassPage({ params }: { params: { userId: string } })
   const [event, setEvent] = useState<AppEvent | null>(null);
   const [eventAdmin, setEventAdmin] = useState<Admin | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isAuthorized, setAuthorized] = useState(false);
+  const router = useRouter();
+
 
   useEffect(() => {
     async function fetchData() {
       const { userId } = params;
-      const users = await getUsers();
-      const foundUser = users.find((u) => u.id === userId);
+      const loggedInAdminId = localStorage.getItem('adminId');
+
+      if (!loggedInAdminId) {
+        router.push('/login');
+        return;
+      }
+      
+      const [allUsers, allEvents, allAdmins] = await Promise.all([
+          getUsers(),
+          getEvents(),
+          getAdmins()
+      ]);
+      
+      const loggedInAdmin = allAdmins.find(a => a.id === loggedInAdminId);
+      const foundUser = allUsers.find((u) => u.id === userId);
+
       if (!foundUser) {
         notFound();
         return;
       }
-      setUser(foundUser);
-
-      const events = await getEvents();
-      const foundEvent = events.find((e) => e.id === foundUser.eventId);
+      
+      const foundEvent = allEvents.find((e) => e.id === foundUser.eventId);
+      
       if (!foundEvent) {
-        notFound();
+         notFound();
+         return;
+      }
+
+      // Authorization Check
+      const canViewPass = loggedInAdmin?.role === 'Admin' || loggedInAdmin?.id === foundEvent.adminId;
+      
+      if (!canViewPass) {
+        setAuthorized(false);
+        setLoading(false);
         return;
       }
-      setEvent(foundEvent);
 
+      setAuthorized(true);
+      setUser(foundUser);
+      setEvent(foundEvent);
+      
       if (foundEvent.adminId) {
-        const admins = await getAdmins();
-        const admin = admins.find(a => a.id === foundEvent.adminId);
-        setEventAdmin(admin || null);
+        const adminForEvent = allAdmins.find(a => a.id === foundEvent.adminId);
+        setEventAdmin(adminForEvent || null);
       }
 
       setLoading(false);
     }
     fetchData();
-  }, [params]);
+  }, [params, router]);
 
   if (loading) {
-    return <div>Loading...</div>;
+    return <div className="flex flex-col min-h-screen items-center justify-center bg-muted p-4">Loading...</div>;
+  }
+  
+  if (!isAuthorized) {
+    return (
+        <div className="flex flex-col min-h-screen items-center justify-center bg-muted p-4">
+            <div className="w-full max-w-sm text-center p-4 mb-4 rounded-md border bg-card">
+                 <h1 className="text-lg font-bold text-destructive">Access Denied</h1>
+                <p className="text-sm text-muted-foreground">You are not authorized to view this pass.</p>
+            </div>
+        </div>
+    )
   }
   
   if (!user || !event) {
@@ -71,3 +109,5 @@ export default function UserPassPage({ params }: { params: { userId: string } })
     </div>
   );
 }
+
+    

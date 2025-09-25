@@ -60,8 +60,8 @@ export function AdminsTable({ admins, currentAdmin }: { admins: Admin[], current
                       <DropdownMenuItem disabled>Edit</DropdownMenuItem>
                        <RemoveAdminButton adminId={admin.id} disabled={!canManage}>
                          <div className={cn(
-                            'relative flex w-full cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm text-destructive outline-none transition-colors hover:bg-accent hover:text-destructive-foreground',
-                             !canManage && 'cursor-not-allowed text-muted-foreground hover:bg-transparent hover:text-muted-foreground'
+                            'relative flex w-full cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm text-destructive outline-none transition-colors hover:bg-accent hover:text-destructive-foreground focus:text-destructive-foreground focus:bg-accent',
+                             !canManage && 'cursor-not-allowed text-muted-foreground opacity-50 hover:bg-transparent hover:text-muted-foreground'
                          )}>
                            <Trash className="mr-2 h-4 w-4" />
                            Remove
@@ -78,3 +78,5 @@ export function AdminsTable({ admins, currentAdmin }: { admins: Admin[], current
     </div>
   );
 }
+
+    

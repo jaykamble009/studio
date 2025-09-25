@@ -241,7 +241,7 @@ export async function createEventAction(prevState: any, formData: FormData) {
   
   let finalAdminId = creatorId;
 
-  // Only a SuperAdmin can create a new RegistrationAdmin
+  // Only a SuperAdmin can create a new EventsManager
   if (creator.role === 'Admin' && newAdminId && newAdminName && newAdminPassword) {
      if (allAdmins.some(admin => admin.id === newAdminId)) {
         return { success: false, message: `Admin ID "${newAdminId}" is already taken.` };
@@ -696,3 +696,5 @@ export async function removeAdminAction(prevState: any, formData: FormData) {
     return { success: false, message: 'Failed to remove admin.' };
   }
 }
+
+    
