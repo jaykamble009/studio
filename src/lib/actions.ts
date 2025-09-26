@@ -46,7 +46,7 @@ export async function loginAction(prevState: any, formData: FormData) {
     };
   } else {
     return {
-      message: 'Invalid credentials. Please check the password and try again.',
+      message: 'Invalid credentials. Please try again.',
     };
   }
 }
@@ -696,5 +696,3 @@ export async function removeAdminAction(prevState: any, formData: FormData) {
     return { success: false, message: 'Failed to remove admin.' };
   }
 }
-
-    

@@ -7,11 +7,12 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { QrCode, Loader2 } from 'lucide-react';
+import { QrCode, Loader2, AlertCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
+import { cn } from '@/lib/utils';
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -31,7 +32,6 @@ function SubmitButton() {
 
 export function LoginForm() {
   const [state, formAction] = useActionState(loginAction, null);
-  const { toast } = useToast();
   const router = useRouter();
   const [selectedRole, setSelectedRole] = useState<string | undefined>();
   
@@ -40,15 +40,9 @@ export function LoginForm() {
   useEffect(() => {
     if (state?.success && state.adminId) {
       localStorage.setItem('adminId', state.adminId);
-      router.push('/admin');
-    } else if (state?.message) {
-      toast({
-        variant: "destructive",
-        title: "Login Failed",
-        description: state.message,
-      })
+      router.replace('/admin');
     }
-  }, [state, toast, router]);
+  }, [state, router]);
 
 
   return (
@@ -65,7 +59,7 @@ export function LoginForm() {
            <div className="space-y-2">
             <Label htmlFor="role">Select Role</Label>
             <Select name="role" onValueChange={setSelectedRole} value={selectedRole}>
-              <SelectTrigger id="role">
+              <SelectTrigger id="role" className={cn(state?.errors?.role && "border-destructive")}>
                 <SelectValue placeholder="Select a role to login" />
               </SelectTrigger>
               <SelectContent>
@@ -80,15 +74,24 @@ export function LoginForm() {
           
           <div className="space-y-2">
             <Label htmlFor="adminId-display" className="text-muted-foreground">Admin ID</Label>
-            <Input id="adminId-display" value={selectedAdminId || ''} disabled className="bg-muted/50" />
+            <Input id="adminId-display" value={selectedAdminId || ''} disabled className={cn("bg-muted/50", state?.errors?.adminId && "border-destructive")} />
              {state?.errors?.adminId && <p className="text-sm text-destructive">{state.errors.adminId}</p>}
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="password">Password</Label>
-            <Input id="password" name="password" type="password" placeholder="password" required />
+            <Input id="password" name="password" type="password" placeholder="password" required className={cn(state?.message && !state?.success && "border-destructive")} />
             {state?.errors?.password && <p className="text-sm text-destructive">{state.errors.password}</p>}
           </div>
+
+           {state?.message && !state.success && (
+            <Alert variant="destructive">
+              <AlertCircle className="h-4 w-4" />
+              <AlertTitle>Login Failed</AlertTitle>
+              <AlertDescription>{state.message}</AlertDescription>
+            </Alert>
+          )}
+
           <SubmitButton />
         </form>
       </CardContent>
