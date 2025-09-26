@@ -5,7 +5,7 @@ import type { AppEvent, User, Admin } from '@/lib/definitions';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import QRCode from 'qrcode.react';
-import { Download, MapPin, User as UserIcon, Calendar, Clock } from 'lucide-react';
+import { Download, MapPin, User as UserIcon, Calendar, Clock, Phone } from 'lucide-react';
 import * as htmlToImage from 'html-to-image';
 import { InstagramLogo } from '../icons/instagram-logo';
 import { cn } from '@/lib/utils';
@@ -70,14 +70,10 @@ export function QrPassView({ user, event, eventAdmin }: { user: User; event: App
                 <p className="text-muted-foreground font-mono tracking-widest text-lg">
                     ID: {user.uniqueId}
                 </p>
-                 {eventAdmin ? (
-                    <div className="text-sm text-primary flex items-center justify-center gap-1 mt-1">
-                      <UserIcon className="h-4 w-4" />
-                      <span>{eventAdmin.name}</span>
-                    </div>
-                 ) : (
-                    event.contactInfo && <a href={`tel:${event.contactInfo}`} className="text-sm text-primary hover:underline mt-1">Contact: {event.contactInfo}</a>
-                 )}
+                <a href={`tel:${event.contactInfo || '9561274934'}`} className="text-sm text-primary hover:underline mt-1 inline-flex items-center gap-1">
+                    <Phone className="h-4 w-4" />
+                    Contact: {event.contactInfo || '9561274934'}
+                </a>
             </div>
               <div
                 className={cn(
