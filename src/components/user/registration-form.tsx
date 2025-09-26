@@ -6,7 +6,7 @@ import { registerUserAction } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { AlertCircle, PartyPopper, Copy, ArrowLeft } from 'lucide-react';
+import { AlertCircle, PartyPopper, Copy, ArrowLeft, Clock } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -19,6 +19,7 @@ import {
 import { getEvents } from '@/lib/data';
 import { AppEvent } from '@/lib/definitions';
 import { cn } from '@/lib/utils';
+import { format, parseISO } from 'date-fns';
 
 
 function SubmitButton({ disabled }: { disabled?: boolean }) {
@@ -78,6 +79,8 @@ export function RegistrationForm({ onBack }: { onBack?: () => void }) {
   useEffect(() => {
     validateForm();
   }, [selectedEventId]); // Re-validate when event changes
+
+  const selectedEvent = events.find(e => e.id === selectedEventId);
 
 
   if (uniqueId) {
@@ -142,6 +145,16 @@ export function RegistrationForm({ onBack }: { onBack?: () => void }) {
                 </div>
             ) : (
                 selectedEventId && <input type="hidden" name="eventId" value={selectedEventId} />
+            )}
+
+            {selectedEvent && (selectedEvent.registrationEndDate || selectedEvent.registrationEndTime) && (
+              <div className="text-xs text-center text-white/70 bg-white/5 rounded-md p-2 flex items-center justify-center gap-2">
+                <Clock className="h-3 w-3" />
+                <span>
+                  Registration closes on {selectedEvent.registrationEndDate ? format(parseISO(selectedEvent.registrationEndDate), 'MMM d, yyyy') : ''}
+                  {selectedEvent.registrationEndTime ? ` at ${selectedEvent.registrationEndTime}` : ''}
+                </span>
+              </div>
             )}
 
             <div className="space-y-1">
