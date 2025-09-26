@@ -272,7 +272,7 @@ export async function createEventAction(prevState: any, formData: FormData) {
     secretKey: `secret-${Math.random().toString(36).substring(2, 10)}`,
     adminId: finalAdminId,
     registrationStatus: eventData.registrationStatus,
-    contactInfo: creator.phoneNumber,
+    contactInfo: creator.phoneNumber || '9561274934',
     ...finalEventData
   };
 
