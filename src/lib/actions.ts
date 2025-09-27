@@ -35,9 +35,10 @@ export async function loginAction(prevState: any, formData: FormData) {
     };
   }
 
-  const { adminId, password } = validatedFields.data;
+  const { adminId, password, role } = validatedFields.data;
   const admins = await getAdmins();
-  const admin = admins.find(a => a.id === adminId && a.password === password);
+  
+  const admin = admins.find(a => a.id === adminId && a.password === password && a.role === role);
 
   if (admin) {
     return {
@@ -46,7 +47,7 @@ export async function loginAction(prevState: any, formData: FormData) {
     };
   } else {
     return {
-      message: 'Invalid credentials. Please try again.',
+      message: 'Invalid credentials. Please check your Role, ID, and Password.',
     };
   }
 }

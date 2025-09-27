@@ -31,11 +31,10 @@ function SubmitButton() {
 }
 
 export function LoginForm() {
-  const [state, formAction] = useActionState(loginAction, null);
+  const [state, formAction, isPending] = useActionState(loginAction, null);
   const router = useRouter();
   const [selectedRole, setSelectedRole] = useState<string | undefined>();
   
-  const selectedAdminId = selectedRole === 'Admin' ? 'Admin' : selectedRole === 'EventsManager' ? 'EventsManager' : undefined;
 
   useEffect(() => {
     if (state?.success && state.adminId) {
@@ -70,11 +69,9 @@ export function LoginForm() {
             {state?.errors?.role && <p className="text-sm text-destructive">{state.errors.role}</p>}
           </div>
 
-          {selectedAdminId && <input type="hidden" name="adminId" value={selectedAdminId} />}
-          
           <div className="space-y-2">
-            <Label htmlFor="adminId-display" className="text-muted-foreground">Admin ID</Label>
-            <Input id="adminId-display" value={selectedAdminId || ''} disabled className={cn("bg-muted/50", state?.errors?.adminId && "border-destructive")} />
+            <Label htmlFor="adminId">Login ID</Label>
+            <Input id="adminId" name="adminId" required placeholder="Enter your Login ID" className={cn(state?.message && !state?.success && "border-destructive")} />
              {state?.errors?.adminId && <p className="text-sm text-destructive">{state.errors.adminId}</p>}
           </div>
 
@@ -91,7 +88,7 @@ export function LoginForm() {
               <AlertDescription>{state.message}</AlertDescription>
             </Alert>
           )}
-
+          
           <SubmitButton />
         </form>
       </CardContent>
