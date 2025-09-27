@@ -22,11 +22,17 @@ import { cn } from '@/lib/utils';
 import { format, parseISO } from 'date-fns';
 
 
-function SubmitButton({ disabled }: { disabled?: boolean }) {
+function SubmitButton({ disabled, eventType, eventFee }: { disabled?: boolean, eventType?: 'Free' | 'Paid', eventFee?: number }) {
   const { pending } = useFormStatus();
+  
+  let buttonText = 'Register';
+  if (eventType === 'Paid') {
+    buttonText = `Proceed to Pay ₹${eventFee}`;
+  }
+
   return (
     <Button type="submit" className={cn("w-full transition-all duration-300", disabled ? 'btn-disabled' : 'btn-accent hover:scale-105')} disabled={pending || disabled}>
-      {pending ? 'Registering...' : 'Register'}
+      {pending ? 'Processing...' : buttonText}
     </Button>
   );
 }
@@ -146,16 +152,29 @@ export function RegistrationForm({ onBack }: { onBack?: () => void }) {
             ) : (
                 selectedEventId && <input type="hidden" name="eventId" value={selectedEventId} />
             )}
-
-            {selectedEvent && (selectedEvent.registrationEndDate || selectedEvent.registrationEndTime) && (
-              <div className="text-xs text-center text-white/70 bg-white/5 rounded-md p-2 flex items-center justify-center gap-2">
-                <Clock className="h-3 w-3" />
-                <span>
-                  Registration closes on {selectedEvent.registrationEndDate ? format(parseISO(selectedEvent.registrationEndDate), 'MMM d, yyyy') : ''}
-                  {selectedEvent.registrationEndTime ? ` at ${selectedEvent.registrationEndTime}` : ''}
-                </span>
-              </div>
+            
+            {selectedEvent && (
+                <div className="text-center text-white/90 bg-white/10 rounded-lg p-3 space-y-2">
+                    {selectedEvent.eventType === 'Paid' && selectedEvent.eventFee ? (
+                        <div>
+                            <span className="text-sm">Event Fee:</span>
+                            <p className="text-2xl font-bold">₹{selectedEvent.eventFee}</p>
+                        </div>
+                    ) : (
+                         <p className="text-lg font-bold">Free Event</p>
+                    )}
+                    {selectedEvent.registrationEndDate && (
+                        <div className="text-xs text-white/70 flex items-center justify-center gap-1.5">
+                            <Clock className="h-3 w-3" />
+                            <span>
+                                Registration closes on {format(parseISO(selectedEvent.registrationEndDate), 'MMM d, yyyy')}
+                                {selectedEvent.registrationEndTime ? ` at ${selectedEvent.registrationEndTime}` : ''}
+                            </span>
+                        </div>
+                    )}
+                </div>
             )}
+
 
             <div className="space-y-1">
                 <Label htmlFor="name">Full Name</Label>
@@ -196,11 +215,13 @@ export function RegistrationForm({ onBack }: { onBack?: () => void }) {
                 </Alert>
             )}
 
-            <SubmitButton disabled={isFormInvalid} />
+            <SubmitButton 
+              disabled={isFormInvalid} 
+              eventType={selectedEvent?.eventType} 
+              eventFee={selectedEvent?.eventFee}
+            />
         </>
       )}
     </form>
   );
 }
-
-    

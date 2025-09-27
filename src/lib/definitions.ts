@@ -17,6 +17,8 @@ export type AppEvent = {
   registrationEndDate?: string;
   registrationEndTime?: string;
   departments?: string[];
+  eventType?: 'Free' | 'Paid';
+  eventFee?: number;
 };
 
 export type User = {
@@ -34,6 +36,7 @@ export type User = {
   entered: boolean;
   entryTime?: string;
   exitTime?: string;
+  transactionId?: string;
 };
 
 export type EntryLog = {

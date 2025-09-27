@@ -32,6 +32,7 @@ import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { Calendar } from '../ui/calendar';
 import { Separator } from '../ui/separator';
+import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -58,6 +59,8 @@ export function CreateEventDialog({ children, currentAdmin, disabled }: { childr
   const [endDate, setEndDate] = useState<Date | undefined>();
   const [regStartDate, setRegStartDate] = useState<Date | undefined>();
   const [regEndDate, setRegEndDate] = useState<Date | undefined>();
+  const [eventType, setEventType] = useState<'Free' | 'Paid'>('Free');
+
 
   useEffect(() => {
     if (state?.message) {
@@ -148,6 +151,29 @@ export function CreateEventDialog({ children, currentAdmin, disabled }: { childr
             <Textarea id="departments" name="departments" placeholder="e.g. Computer Science, IT, Electronics" />
             {state?.errors?.departments && <p className="text-xs text-destructive">{state.errors.departments}</p>}
           </div>
+
+           <div className="space-y-2">
+            <Label>Event Type</Label>
+             <RadioGroup name="eventType" defaultValue="Free" onValueChange={(value: 'Free' | 'Paid') => setEventType(value)} className="flex items-center gap-4">
+                <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="Free" id="free" />
+                    <Label htmlFor="free">Free</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="Paid" id="paid" />
+                    <Label htmlFor="paid">Paid</Label>
+                </div>
+            </RadioGroup>
+          </div>
+
+          {eventType === 'Paid' && (
+            <div className="space-y-2">
+                <Label htmlFor="eventFee">Event Fee (₹)</Label>
+                <Input id="eventFee" name="eventFee" type="number" min="0" placeholder="e.g. 100" />
+                 {state?.errors?.eventFee && <p className="text-xs text-destructive">{state.errors.eventFee[0]}</p>}
+            </div>
+          )}
+
 
            <div className="space-y-2">
             <Label htmlFor="registrationStatus">Registration Status</Label>

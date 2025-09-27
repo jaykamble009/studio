@@ -37,6 +37,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Separator } from '../ui/separator';
+import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
 
 function parseFlexibleDate(dateString?: string): Date | undefined {
   if (!dateString) return undefined;
@@ -91,6 +92,7 @@ export function EditEventDialog({ event, children, disabled }: { event: AppEvent
   const [endDate, setEndDate] = useState<Date | undefined>(parseFlexibleDate(event.endDate));
   const [regStartDate, setRegStartDate] = useState<Date | undefined>(parseFlexibleDate(event.registrationStartDate));
   const [regEndDate, setRegEndDate] = useState<Date | undefined>(parseFlexibleDate(event.registrationEndDate));
+  const [eventType, setEventType] = useState<'Free' | 'Paid'>(event.eventType || 'Free');
 
 
   useEffect(() => {
@@ -246,6 +248,28 @@ export function EditEventDialog({ event, children, disabled }: { event: AppEvent
             {state?.errors?.departments && <p className="text-xs text-destructive">{state.errors.departments}</p>}
           </div>
           
+           <div className="space-y-2">
+              <Label>Event Type</Label>
+              <RadioGroup name="eventType" defaultValue={eventType} onValueChange={(value: 'Free' | 'Paid') => setEventType(value)} className="flex items-center gap-4">
+                  <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="Free" id="free-edit" />
+                      <Label htmlFor="free-edit">Free</Label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="Paid" id="paid-edit" />
+                      <Label htmlFor="paid-edit">Paid</Label>
+                  </div>
+              </RadioGroup>
+          </div>
+
+          {eventType === 'Paid' && (
+            <div className="space-y-2">
+                <Label htmlFor="eventFee">Event Fee (₹)</Label>
+                <Input id="eventFee" name="eventFee" type="number" min="0" defaultValue={event.eventFee} />
+            </div>
+          )}
+
+
            <div className="space-y-2">
             <Label htmlFor="registrationStatus">Registration Status</Label>
             <Select name="registrationStatus" defaultValue={event.registrationStatus}>

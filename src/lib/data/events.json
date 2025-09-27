@@ -21,7 +21,9 @@
     "endDate": "",
     "startTime": "12:00 PM",
     "registrationStartTime": "12:00 AM",
-    "registrationEndTime": "11:59 PM"
+    "registrationEndTime": "11:59 PM",
+    "eventType": "Free",
+    "eventFee": 0
   },
   {
     "id": "evt-2",
@@ -45,6 +47,8 @@
       "Electronics",
       "Mechanical",
       "Civil"
-    ]
+    ],
+    "eventType": "Free",
+    "eventFee": 0
   }
 ]

@@ -24,6 +24,7 @@ import { Switch } from '../ui/switch';
 import { Label } from '../ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { updateEventStatusAction } from '@/lib/actions';
+import { Badge } from '../ui/badge';
 
 export function EventsTable({ events, currentAdmin }: { events: AppEvent[], currentAdmin?: Admin | null }) {
   const { toast } = useToast();
@@ -58,6 +59,7 @@ export function EventsTable({ events, currentAdmin }: { events: AppEvent[], curr
         <TableHeader>
           <TableRow>
             <TableHead>Event Name</TableHead>
+            <TableHead>Type</TableHead>
             <TableHead>Registration</TableHead>
             <TableHead className="text-right">Actions</TableHead>
           </TableRow>
@@ -65,7 +67,7 @@ export function EventsTable({ events, currentAdmin }: { events: AppEvent[], curr
         <TableBody>
            {events.length === 0 && (
             <TableRow>
-              <TableCell colSpan={3} className="h-24 text-center">
+              <TableCell colSpan={4} className="h-24 text-center">
                 No events found.
               </TableCell>
             </TableRow>
@@ -75,6 +77,11 @@ export function EventsTable({ events, currentAdmin }: { events: AppEvent[], curr
             return (
               <TableRow key={event.id}>
                 <TableCell className="font-medium">{event.name}</TableCell>
+                <TableCell>
+                  <Badge variant={event.eventType === 'Paid' ? 'destructive' : 'secondary'}>
+                    {event.eventType === 'Paid' ? `Paid (₹${event.eventFee})` : 'Free'}
+                  </Badge>
+                </TableCell>
                 <TableCell>
                   <div className='flex items-center gap-2'>
                     <Switch 

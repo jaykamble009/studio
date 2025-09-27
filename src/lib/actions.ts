@@ -32,6 +32,7 @@ export async function loginAction(prevState: any, formData: FormData) {
   if (!validatedFields.success) {
     return {
       errors: validatedFields.error.flatten().fieldErrors,
+      message: 'Invalid credentials. Please try again.',
     };
   }
 
@@ -61,7 +62,7 @@ export async function getPassAction(prevState: any, formData: FormData): Promise
     event?: AppEvent;
     message: string | null;
     errors?: { identifier?: string[] };
-} | null> {
+} > {
   const validatedFields = getPassSchema.safeParse(Object.fromEntries(formData.entries()));
 
   if (!validatedFields.success) {
@@ -79,19 +80,21 @@ export async function getPassAction(prevState: any, formData: FormData): Promise
     return { message: 'No user found with that Pass ID. Please check the ID and try again.' };
   }
   
+  const event = (await getEvents()).find(e => e.id === user.eventId);
+  if (!event) {
+     return { message: 'The event associated with this pass could not be found. It may have been cancelled.', user };
+  }
+
+  if (event.eventType === 'Paid' && user.paymentStatus !== 'Paid') {
+    return { message: 'Your payment for this event is pending. Please complete the payment to get your pass.', user };
+  }
+
   if (user.status === 'Pending') {
     return { message: 'Your registration is pending approval. Please check back later.', user };
   }
 
   if (user.status === 'Rejected') {
     return { message: 'Your registration request for this event has been rejected. Please contact the event organizer for more details.', user };
-  }
-
-  const events = await getEvents();
-  const event = events.find((e) => e.id === user.eventId);
-  
-  if (!event) {
-     return { message: 'The event associated with this pass could not be found. It may have been cancelled.', user };
   }
 
   return { user, event, message: null, errors: undefined };
@@ -181,7 +184,13 @@ const eventSchemaBase = z.object({
   registrationEndDate: z.string().optional(),
   registrationStartTime: z.string().optional(),
   registrationEndTime: z.string().optional(),
+  eventType: z.enum(['Free', 'Paid']),
+  eventFee: z.preprocess(
+    (val) => (val ? Number(val) : undefined),
+    z.number().min(0, 'Fee must be a positive number.').optional()
+  ),
 });
+
 
 const createEventAdminSchema = z.object({
     newAdminName: z.string().optional(),
@@ -201,10 +210,26 @@ const createEventAdminSchema = z.object({
 
 const createEventSchema = eventSchemaBase.merge(createEventAdminSchema).extend({
   creatorId: z.string(),
+}).refine(data => {
+    if (data.eventType === 'Paid') {
+        return data.eventFee !== undefined && data.eventFee > 0;
+    }
+    return true;
+}, {
+    message: "Event fee is required for paid events.",
+    path: ["eventFee"],
 });
 
 const updateEventSchema = eventSchemaBase.extend({
   eventId: z.string(),
+}).refine(data => {
+    if (data.eventType === 'Paid') {
+        return data.eventFee !== undefined && data.eventFee > 0;
+    }
+    return true;
+}, {
+    message: "Event fee is required for paid events.",
+    path: ["eventFee"],
 });
 
 
@@ -231,7 +256,7 @@ export async function createEventAction(prevState: any, formData: FormData) {
     };
   }
 
-  const { creatorId, newAdminName, newAdminId, newAdminPassword, newAdminPhone, departments, ...eventData } = validatedFields.data;
+  const { creatorId, newAdminName, newAdminId, newAdminPassword, newAdminPhone, departments, eventType, eventFee, ...eventData } = validatedFields.data;
 
   const allAdmins = await getAdmins();
   const creator = allAdmins.find(a => a.id === creatorId);
@@ -258,7 +283,11 @@ export async function createEventAction(prevState: any, formData: FormData) {
     finalAdminId = newAdminId;
   }
   
-  const finalEventData: Partial<AppEvent> = { ...eventData };
+  const finalEventData: Partial<AppEvent> = { 
+      ...eventData,
+      eventType: eventType,
+      eventFee: eventType === 'Paid' ? eventFee : 0,
+    };
   if (typeof departments === 'string' && departments.trim() !== '') {
     finalEventData.departments = departments.split(',').map(d => d.trim()).filter(Boolean);
   } else {
@@ -312,9 +341,14 @@ export async function updateEventAction(prevState: any, formData: FormData) {
     };
   }
   
-  const { eventId, departments, ...eventData } = validatedFields.data;
+  const { eventId, departments, eventType, eventFee, ...eventData } = validatedFields.data;
   
-  const finalEventData: Partial<AppEvent> = { ...eventData };
+  const finalEventData: Partial<AppEvent> = { 
+    ...eventData,
+    eventType: eventType,
+    eventFee: eventType === 'Paid' ? eventFee : 0,
+  };
+
 
   if (typeof departments === 'string' && departments.trim() !== '') {
     finalEventData.departments = departments.split(',').map(d => d.trim()).filter(Boolean);
@@ -580,6 +614,22 @@ export async function registerUserAction(prevState: any, formData: FormData) {
   if (existingUser) {
     return { success: false, message: `Registration Failed. A user with this email or phone number already exists.` };
   }
+
+  // Handle Paid Event Logic
+  if (activeEvent.eventType === 'Paid') {
+    // In a real application, you would redirect to a payment gateway here.
+    // For this simulation, we'll return a specific message.
+    const tempUser: Omit<User, 'id' | 'uniqueId' | 'status' | 'entered'> = {
+      name, phoneNumber, standard, department, email, eventId, paymentStatus: 'Unpaid'
+    };
+     return { 
+        success: false, 
+        paymentRequired: true, 
+        user: tempUser, 
+        event: activeEvent,
+        message: 'Please complete the payment to finalize your registration.'
+    };
+  }
   
   const eventNameFirstLetter = activeEvent.name.charAt(0).toUpperCase();
   const randomDigits = Math.floor(10000 + Math.random() * 90000);
@@ -596,7 +646,7 @@ export async function registerUserAction(prevState: any, formData: FormData) {
     email,
     eventId: activeEvent.id,
     status: 'Pending',
-    paymentStatus: 'Unpaid',
+    paymentStatus: 'Paid', // For free events, it's considered 'Paid'
     entered: false,
   };
 
