@@ -147,5 +147,19 @@
     "status": "Rejected",
     "paymentStatus": "Unpaid",
     "entered": false
+  },
+  {
+    "id": "usr-1758942760000",
+    "name": "Akash birsone",
+    "uniqueId": "F38594",
+    "phoneNumber": "9067954030",
+    "standard": "Bsc.it ty",
+    "department": "It",
+    "email": "akashbirsone80@gmail.com",
+    "eventId": "evt-1",
+    "status": "Approved",
+    "paymentStatus": "Unpaid",
+    "entered": true,
+    "entryTime": "2025-09-27T03:14:01.512Z"
   }
 ]
