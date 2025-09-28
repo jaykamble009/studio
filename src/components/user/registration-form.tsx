@@ -6,7 +6,7 @@ import { registerUserAction } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { AlertCircle, PartyPopper, Copy, ArrowLeft, Clock } from 'lucide-react';
+import { AlertCircle, PartyPopper, Copy, ArrowLeft, Clock, CreditCard } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -26,7 +26,7 @@ function SubmitButton({ disabled, eventType, eventFee }: { disabled?: boolean, e
   const { pending } = useFormStatus();
   
   let buttonText = 'Register';
-  if (eventType === 'Paid') {
+  if (eventType === 'Paid' && eventFee) {
     buttonText = `Proceed to Pay ₹${eventFee}`;
   }
 
@@ -109,6 +109,32 @@ export function RegistrationForm({ onBack }: { onBack?: () => void }) {
              <Button onClick={onBack} className="w-full">Done</Button>
         </div>
     );
+  }
+
+  if (state?.paymentRequired) {
+     return (
+        <div className="space-y-4 text-center">
+            <Alert className="bg-blue-500/20 border-blue-500 text-white">
+                <CreditCard className="h-4 w-4" />
+                <AlertTitle className="font-bold">Payment Required</AlertTitle>
+                <AlertDescription>
+                    You are registering for a paid event. Please complete the payment to finalize your registration.
+                </AlertDescription>
+            </Alert>
+            <div className="text-center text-white/90 bg-white/10 rounded-lg p-3 space-y-2">
+                <p className="text-lg font-bold">{state.event?.name}</p>
+                 <div>
+                    <span className="text-sm">Amount to Pay:</span>
+                    <p className="text-3xl font-bold">₹{state.event?.eventFee}</p>
+                </div>
+            </div>
+            {/* Placeholder for payment gateway button */}
+            <Button className="w-full btn-gradient hover:scale-105" onClick={() => alert('Redirecting to payment gateway...')}>
+                Proceed to Payment
+            </Button>
+            <Button variant="link" onClick={onBack} className="text-white/70">Cancel</Button>
+        </div>
+     )
   }
 
   return (

@@ -619,12 +619,12 @@ export async function registerUserAction(prevState: any, formData: FormData) {
   // Handle Paid Event Logic
   if (activeEvent.eventType === 'Paid') {
     // In a real application, you would redirect to a payment gateway here.
-    // For this simulation, we'll return a specific message.
+    // For this simulation, we'll return a specific state.
     const tempUser: Omit<User, 'id' | 'uniqueId' | 'status' | 'entered'> = {
       name, phoneNumber, standard, department, email, eventId, paymentStatus: 'Unpaid'
     };
      return { 
-        success: false, 
+        success: true, // Indicate the initial validation was successful
         paymentRequired: true, 
         user: tempUser, 
         event: activeEvent,

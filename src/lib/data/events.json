@@ -1,5 +1,25 @@
 [
   {
+    "id": "evt-1759048765997",
+    "name": "navrati",
+    "description": "dwdbh",
+    "secretKey": "secret-ftq6yy2n",
+    "adminId": "jay@009",
+    "registrationStatus": "Open",
+    "contactInfo": "9876543210",
+    "startDate": "2025-09-30",
+    "endDate": "2025-10-02",
+    "venue": "cidco",
+    "address": "pani taki",
+    "registrationStartDate": "2025-09-28",
+    "registrationEndDate": "2025-09-29",
+    "eventType": "Paid",
+    "eventFee": 139,
+    "departments": [
+      "it"
+    ]
+  },
+  {
     "id": "evt-1",
     "name": "Freshers Party 2025-26",
     "date": "2025-09-24",
