@@ -161,5 +161,18 @@
     "paymentStatus": "Unpaid",
     "entered": true,
     "entryTime": "2025-09-27T03:14:01.512Z"
+  },
+  {
+    "id": "usr-1758944063191",
+    "name": "Lakhani ",
+    "uniqueId": "F55273",
+    "phoneNumber": "9822536246",
+    "standard": "Ty",
+    "department": "Cs",
+    "email": "lakhhuja@gmail.com",
+    "eventId": "evt-1",
+    "status": "Pending",
+    "paymentStatus": "Paid",
+    "entered": false
   }
 ]

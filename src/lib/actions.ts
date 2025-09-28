@@ -193,32 +193,33 @@ const eventSchemaBase = z.object({
 
 
 const createEventAdminSchema = z.object({
-    newAdminName: z.string().optional(),
-    newAdminId: z.string().optional(),
-    newAdminPassword: z.string().optional(),
-    newAdminPhone: z.string().optional(),
-}).refine(data => {
-  // If any of the new admin fields are partially filled, all required ones must be present.
-  if (data.newAdminName || data.newAdminId || data.newAdminPassword) {
-    return data.newAdminName && data.newAdminId && data.newAdminPassword;
-  }
-  return true; // All are empty, which is valid.
-}, {
-  message: 'To create a new admin, you must provide a Name, Login ID, and Password.',
-  path: ['newAdminName'], // Path to display error message
+  newAdminName: z.string().optional(),
+  newAdminId: z.string().optional(),
+  newAdminPassword: z.string().optional(),
+  newAdminPhone: z.string().optional(),
 });
 
 const createEventSchema = eventSchemaBase.merge(createEventAdminSchema).extend({
-  creatorId: z.string(),
-}).refine(data => {
-    if (data.eventType === 'Paid') {
-        return data.eventFee !== undefined && data.eventFee > 0;
+    creatorId: z.string(),
+}).superRefine((data, ctx) => {
+  if (data.eventType === 'Paid' && (data.eventFee === undefined || data.eventFee <= 0)) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "Event fee is required for paid events and must be greater than 0.",
+      path: ["eventFee"],
+    });
+  }
+  if (data.newAdminName || data.newAdminId || data.newAdminPassword) {
+    if (!data.newAdminName || !data.newAdminId || !data.newAdminPassword) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'To create a new admin, you must provide a Name, Login ID, and Password.',
+        path: ['newAdminName'],
+      });
     }
-    return true;
-}, {
-    message: "Event fee is required for paid events.",
-    path: ["eventFee"],
+  }
 });
+
 
 const updateEventSchema = eventSchemaBase.extend({
   eventId: z.string(),
