@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, Trash, ThumbsUp, ThumbsDown, Share2, Eye } from 'lucide-react';
+import { MoreHorizontal, Trash, ThumbsUp, ThumbsDown, Share2, Eye, CheckCircle, XCircle } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,7 +21,7 @@ import {
   DropdownMenuLabel
 } from '@/components/ui/dropdown-menu';
 import { RemoveUserButton } from './remove-user-button';
-import { updateUserStatusAction } from '@/lib/actions';
+import { updateUserStatusAction, updateUserPaymentStatusAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { SharePassDialog } from './share-pass-dialog';
 import Link from 'next/link';
@@ -37,7 +37,24 @@ function StatusBadge({ status }: { status: User['status'] }) {
     return <Badge variant={variant}>{status}</Badge>
 }
 
-function StatusActionButton({ userId, status, disabled }: { userId: string; status: 'Approved' | 'Rejected', disabled?: boolean }) {
+function PaymentStatusBadge({ status }: { status: User['paymentStatus'] }) {
+    const variant = {
+        'Paid': 'default',
+        'Pending': 'secondary',
+        'Unpaid': 'destructive',
+    }[status] as "default" | "secondary" | "destructive" | null | undefined;
+    
+    const text = {
+        'Paid': 'Paid',
+        'Pending': 'Pending',
+        'Unpaid': 'Not Paid',
+    }[status];
+
+    return <Badge variant={variant}>{text}</Badge>
+}
+
+
+function StatusActionButton({ userId, status, disabled, children }: { userId: string; status: 'Approved' | 'Rejected', disabled?: boolean, children: React.ReactNode }) {
     const { toast } = useToast();
     
     const handleClick = async () => {
@@ -57,8 +74,6 @@ function StatusActionButton({ userId, status, disabled }: { userId: string; stat
         }
     };
     
-    const isApprove = status === 'Approved';
-
     return (
         <DropdownMenuItem 
             onSelect={(e) => {
@@ -68,11 +83,42 @@ function StatusActionButton({ userId, status, disabled }: { userId: string; stat
             className={cn("flex items-center cursor-pointer", disabled && "cursor-not-allowed text-muted-foreground")}
             disabled={disabled}
         >
-            {isApprove ? <ThumbsUp className="mr-2 h-4 w-4" /> : <ThumbsDown className="mr-2 h-4 w-4" />}
-            {status}
+            {children}
         </DropdownMenuItem>
     );
 }
+
+function PaymentStatusActionButton({ userId, status, disabled, children }: { userId: string; status: 'Paid' | 'Unpaid', disabled?: boolean, children: React.ReactNode }) {
+    const { toast } = useToast();
+    
+    const handleClick = async () => {
+        if(disabled) return;
+        const result = await updateUserPaymentStatusAction(userId, status);
+        if (result.success) {
+            toast({
+                title: 'Success',
+                description: result.message,
+            });
+        } else {
+            toast({
+                variant: 'destructive',
+                title: 'Error',
+                description: result.message,
+            });
+        }
+    };
+
+    return (
+        <DropdownMenuItem 
+            onSelect={(e) => { e.preventDefault(); handleClick(); }} 
+            className={cn("flex items-center cursor-pointer", disabled && "cursor-not-allowed text-muted-foreground")}
+            disabled={disabled}
+        >
+            {children}
+        </DropdownMenuItem>
+    );
+}
+
 
 export function UsersTable({ users, events, admins, currentAdmin }: { users: User[], events: AppEvent[], admins: Admin[], currentAdmin: Admin | null }) {
   
@@ -93,8 +139,8 @@ export function UsersTable({ users, events, admins, currentAdmin }: { users: Use
           <TableRow>
             <TableHead>Name</TableHead>
             <TableHead>Unique ID</TableHead>
-            <TableHead>Contact</TableHead>
-            <TableHead>Status</TableHead>
+            <TableHead>Reg. Status</TableHead>
+            <TableHead>Payment</TableHead>
             <TableHead className="text-right">Actions</TableHead>
           </TableRow>
         </TableHeader>
@@ -112,11 +158,21 @@ export function UsersTable({ users, events, admins, currentAdmin }: { users: Use
 
             return (
               <TableRow key={user.id}>
-                <TableCell className="font-medium">{user.name}</TableCell>
+                <TableCell className="font-medium">
+                    <div>{user.name}</div>
+                    <div className="text-xs text-muted-foreground">{user.phoneNumber || 'N/A'}</div>
+                </TableCell>
                 <TableCell>{user.uniqueId}</TableCell>
-                <TableCell>{user.phoneNumber || 'N/A'}</TableCell>
                 <TableCell>
                   <StatusBadge status={user.status} />
+                </TableCell>
+                <TableCell>
+                    <PaymentStatusBadge status={user.paymentStatus} />
+                    {user.transactionId && (
+                        <div className="text-xs text-muted-foreground mt-1">
+                            ID: {user.transactionId}
+                        </div>
+                    )}
                 </TableCell>
                 <TableCell className="text-right">
                   <DropdownMenu>
@@ -128,6 +184,7 @@ export function UsersTable({ users, events, admins, currentAdmin }: { users: Use
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                       
                        {user.status === 'Approved' && (
                          <DropdownMenuItem asChild>
                            <Link href={`/admin/users/${user.id}/pass`} className="flex items-center">
@@ -136,12 +193,30 @@ export function UsersTable({ users, events, admins, currentAdmin }: { users: Use
                            </Link>
                          </DropdownMenuItem>
                        )}
+
                        {user.status === 'Pending' && (
+                           <StatusActionButton userId={user.id} status="Approved" disabled={!canManageUser}>
+                               <ThumbsUp className="mr-2 h-4 w-4" />
+                               Approve Registration
+                           </StatusActionButton>
+                       )}
+                       
+                       {user.paymentStatus === 'Pending' && (
                            <>
-                             <StatusActionButton userId={user.id} status="Approved" disabled={!canManageUser} />
-                             <StatusActionButton userId={user.id} status="Rejected" disabled={!canManageUser} />
+                               <DropdownMenuSeparator />
+                               <PaymentStatusActionButton userId={user.id} status="Paid" disabled={!canManageUser}>
+                                   <CheckCircle className="mr-2 h-4 w-4 text-green-500" />
+                                   Approve Payment
+                               </PaymentStatusActionButton>
+                               <PaymentStatusActionButton userId={user.id} status="Unpaid" disabled={!canManageUser}>
+                                   <XCircle className="mr-2 h-4 w-4 text-red-500" />
+                                   Reject Payment
+                               </PaymentStatusActionButton>
+                               <DropdownMenuSeparator />
                            </>
                        )}
+
+
                         {user.status === 'Approved' && (
                             <SharePassDialog user={user}>
                                 <div className={cn(

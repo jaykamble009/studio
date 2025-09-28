@@ -167,11 +167,18 @@ export function CreateEventDialog({ children, currentAdmin, disabled }: { childr
           </div>
 
           {eventType === 'Paid' && (
-            <div className="space-y-2">
-                <Label htmlFor="eventFee">Event Fee (₹)</Label>
-                <Input id="eventFee" name="eventFee" type="number" min="0" placeholder="e.g. 100" />
-                 {state?.errors?.eventFee && <p className="text-xs text-destructive">{state.errors.eventFee[0]}</p>}
-            </div>
+             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                    <Label htmlFor="eventFee">Event Fee (₹)</Label>
+                    <Input id="eventFee" name="eventFee" type="number" min="0" placeholder="e.g. 100" />
+                    {state?.errors?.eventFee && <p className="text-xs text-destructive">{state.errors.eventFee[0]}</p>}
+                </div>
+                 <div className="space-y-2">
+                    <Label htmlFor="upiId">UPI ID / Bank Account</Label>
+                    <Input id="upiId" name="upiId" placeholder="e.g. yourname@upi" />
+                     {state?.errors?.upiId && <p className="text-xs text-destructive">{state.errors.upiId[0]}</p>}
+                </div>
+             </div>
           )}
 
 

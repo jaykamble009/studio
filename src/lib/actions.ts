@@ -86,7 +86,7 @@ export async function getPassAction(prevState: any, formData: FormData): Promise
   }
 
   if (event.eventType === 'Paid' && user.paymentStatus !== 'Paid') {
-    return { message: 'Your payment for this event is pending. Please complete the payment to get your pass.', user };
+    return { message: 'Your payment for this event is pending or has not been verified. Please wait for admin approval.', user };
   }
 
   if (user.status === 'Pending') {
@@ -189,6 +189,7 @@ const eventSchemaBase = z.object({
     (val) => (val ? Number(val) : undefined),
     z.number().min(0, 'Fee must be a positive number.').optional()
   ),
+  upiId: z.string().optional(),
 });
 
 
@@ -209,6 +210,13 @@ const createEventSchema = eventSchemaBase.merge(createEventAdminSchema).extend({
       path: ["eventFee"],
     });
   }
+   if (data.eventType === 'Paid' && (!data.upiId || data.upiId.trim() === '')) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "UPI ID is required for paid events.",
+      path: ["upiId"],
+    });
+  }
   if (data.newAdminName || data.newAdminId || data.newAdminPassword) {
     if (!data.newAdminName || !data.newAdminId || !data.newAdminPassword) {
       ctx.addIssue({
@@ -223,14 +231,23 @@ const createEventSchema = eventSchemaBase.merge(createEventAdminSchema).extend({
 
 const updateEventSchema = eventSchemaBase.extend({
   eventId: z.string(),
-}).refine(data => {
+}).superRefine((data, ctx) => {
     if (data.eventType === 'Paid') {
-        return data.eventFee !== undefined && data.eventFee > 0;
+        if (data.eventFee === undefined || data.eventFee <= 0) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                message: "Event fee is required for paid events and must be greater than 0.",
+                path: ["eventFee"],
+            });
+        }
+        if (!data.upiId || data.upiId.trim() === '') {
+             ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                message: "UPI ID is required for paid events.",
+                path: ["upiId"],
+            });
+        }
     }
-    return true;
-}, {
-    message: "Event fee is required for paid events.",
-    path: ["eventFee"],
 });
 
 
@@ -257,7 +274,7 @@ export async function createEventAction(prevState: any, formData: FormData) {
     };
   }
 
-  const { creatorId, newAdminName, newAdminId, newAdminPassword, newAdminPhone, departments, eventType, eventFee, ...eventData } = validatedFields.data;
+  const { creatorId, newAdminName, newAdminId, newAdminPassword, newAdminPhone, departments, eventType, eventFee, upiId, ...eventData } = validatedFields.data;
 
   const allAdmins = await getAdmins();
   const creator = allAdmins.find(a => a.id === creatorId);
@@ -288,6 +305,7 @@ export async function createEventAction(prevState: any, formData: FormData) {
       ...eventData,
       eventType: eventType,
       eventFee: eventType === 'Paid' ? eventFee : 0,
+      upiId: eventType === 'Paid' ? upiId : undefined,
     };
   if (typeof departments === 'string' && departments.trim() !== '') {
     finalEventData.departments = departments.split(',').map(d => d.trim()).filter(Boolean);
@@ -342,12 +360,13 @@ export async function updateEventAction(prevState: any, formData: FormData) {
     };
   }
   
-  const { eventId, departments, eventType, eventFee, ...eventData } = validatedFields.data;
+  const { eventId, departments, eventType, eventFee, upiId, ...eventData } = validatedFields.data;
   
   const finalEventData: Partial<AppEvent> = { 
     ...eventData,
     eventType: eventType,
     eventFee: eventType === 'Paid' ? eventFee : 0,
+    upiId: eventType === 'Paid' ? upiId : undefined,
   };
 
 
@@ -431,7 +450,7 @@ export async function addUserAction(prevState: any, formData: FormData) {
     standard: otherData.standard,
     department: otherData.department,
     status: 'Approved', 
-    paymentStatus: 'Paid',
+    paymentStatus: event.eventType === 'Paid' ? 'Paid' : 'Unpaid',
     entered: false,
   };
 
@@ -488,7 +507,7 @@ export async function addUsersFromCsvAction(prevState: any, formData: FormData) 
             department: u.department || 'N/A',
             eventId,
             status: 'Approved',
-            paymentStatus: 'Paid',
+            paymentStatus: event.eventType === 'Paid' ? 'Paid' : 'Unpaid',
             entered: false,
         };
         await addUser(newUser);
@@ -584,6 +603,8 @@ const registrationSchema = z.object({
   department: z.string().min(1, "Department is required"),
   email: z.string().email("A valid email is required"),
   eventId: z.string().min(1, "Please select an event."),
+  transactionId: z.string().optional(),
+  paymentStep: z.string().optional(),
 });
 
 export async function registerUserAction(prevState: any, formData: FormData) {
@@ -597,7 +618,7 @@ export async function registerUserAction(prevState: any, formData: FormData) {
     };
   }
   
-  const { name, phoneNumber, standard, email, department, eventId } = validatedFields.data;
+  const { name, phoneNumber, standard, email, department, eventId, transactionId, paymentStep } = validatedFields.data;
 
   let events = await getEvents();
   if (events.length === 0) {
@@ -612,29 +633,40 @@ export async function registerUserAction(prevState: any, formData: FormData) {
 
   const users = await getUsers();
   const existingUser = users.find(u => u.email === email || (phoneNumber && u.phoneNumber === phoneNumber));
-  if (existingUser) {
+  if (existingUser && !paymentStep) {
     return { success: false, message: `Registration Failed. A user with this email or phone number already exists.` };
   }
 
   // Handle Paid Event Logic
-  if (activeEvent.eventType === 'Paid') {
-    // In a real application, you would redirect to a payment gateway here.
-    // For this simulation, we'll return a specific state.
-    const tempUser: Omit<User, 'id' | 'uniqueId' | 'status' | 'entered'> = {
-      name, phoneNumber, standard, department, email, eventId, paymentStatus: 'Unpaid'
+  if (activeEvent.eventType === 'Paid' && !paymentStep) {
+    const tempUser: Omit<User, 'id' | 'uniqueId' | 'status' | 'entered' | 'paymentStatus' > = {
+      name, phoneNumber, standard, department, email, eventId
     };
      return { 
-        success: true, // Indicate the initial validation was successful
+        success: true,
         paymentRequired: true, 
         user: tempUser, 
         event: activeEvent,
-        message: 'Please complete the payment to finalize your registration.'
     };
   }
   
   const eventNameFirstLetter = activeEvent.name.charAt(0).toUpperCase();
   const randomDigits = Math.floor(10000 + Math.random() * 90000);
   const uniqueId = `${eventNameFirstLetter}${randomDigits}`;
+
+  if (activeEvent.eventType === 'Paid' && transactionId) {
+      const existingTransaction = users.find(u => u.eventId === activeEvent.id && u.transactionId === transactionId);
+      if (existingTransaction) {
+          return {
+              success: false,
+              paymentRequired: true,
+              user: { name, phoneNumber, standard, department, email, eventId },
+              event: activeEvent,
+              errors: { transactionId: ["This transaction ID has already been used."] },
+              message: 'This transaction ID has already been used.'
+          };
+      }
+  }
 
 
   const newUser: User = {
@@ -647,7 +679,8 @@ export async function registerUserAction(prevState: any, formData: FormData) {
     email,
     eventId: activeEvent.id,
     status: 'Pending',
-    paymentStatus: 'Paid', // For free events, it's considered 'Paid'
+    paymentStatus: activeEvent.eventType === 'Paid' ? 'Pending' : 'Unpaid',
+    transactionId: transactionId,
     entered: false,
   };
 
@@ -674,6 +707,19 @@ export async function updateUserStatusAction(userId: string, status: 'Approved' 
         return { success: false, message: 'An error occurred while updating user status.' };
     }
 }
+
+export async function updateUserPaymentStatusAction(userId: string, paymentStatus: 'Paid' | 'Unpaid') {
+    try {
+        const statusToSet = paymentStatus === 'Paid' ? 'Approved' : 'Rejected';
+        await updateUser(userId, { paymentStatus, status: statusToSet });
+        revalidatePath('/admin/users');
+        revalidatePath('/admin');
+        return { success: true, message: `User payment status updated to ${paymentStatus}.` };
+    } catch (error) {
+         return { success: false, message: 'An error occurred while updating payment status.' };
+    }
+}
+
 
 export async function updateEventStatusAction(eventId: string, status: 'Open' | 'Closed') {
     try {

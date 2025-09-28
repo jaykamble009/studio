@@ -6,7 +6,7 @@
     "secretKey": "secret-ftq6yy2n",
     "adminId": "jay@009",
     "registrationStatus": "Open",
-    "contactInfo": "9876543210",
+    "contactInfo": "9561274934",
     "startDate": "2025-09-30",
     "endDate": "2025-10-02",
     "venue": "cidco",
@@ -17,7 +17,8 @@
     "eventFee": 139,
     "departments": [
       "it"
-    ]
+    ],
+    "upiId": "jaykamble@paytm"
   },
   {
     "id": "evt-1",
@@ -68,7 +69,8 @@
       "Mechanical",
       "Civil"
     ],
-    "eventType": "Free",
-    "eventFee": 0
+    "eventType": "Paid",
+    "eventFee": 50,
+    "upiId": "manager@upi"
   }
 ]

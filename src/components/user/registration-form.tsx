@@ -27,7 +27,7 @@ function SubmitButton({ disabled, eventType, eventFee }: { disabled?: boolean, e
   
   let buttonText = 'Register';
   if (eventType === 'Paid' && eventFee) {
-    buttonText = `Proceed to Pay ₹${eventFee}`;
+    buttonText = `Register & Proceed to Pay`;
   }
 
   return (
@@ -103,7 +103,7 @@ export function RegistrationForm({ onBack }: { onBack?: () => void }) {
                             <Copy className="h-4 w-4"/>
                         </Button>
                     </div>
-                    Please save this ID. You will need it to get your event pass.
+                     Your registration is now pending admin approval. You will be notified once it's approved.
                 </AlertDescription>
              </Alert>
              <Button onClick={onBack} className="w-full">Done</Button>
@@ -113,27 +113,46 @@ export function RegistrationForm({ onBack }: { onBack?: () => void }) {
 
   if (state?.paymentRequired) {
      return (
-        <div className="space-y-4 text-center">
-            <Alert className="bg-blue-500/20 border-blue-500 text-white">
-                <CreditCard className="h-4 w-4" />
-                <AlertTitle className="font-bold">Payment Required</AlertTitle>
-                <AlertDescription>
-                    You are registering for a paid event. Please complete the payment to finalize your registration.
-                </AlertDescription>
-            </Alert>
-            <div className="text-center text-white/90 bg-white/10 rounded-lg p-3 space-y-2">
-                <p className="text-lg font-bold">{state.event?.name}</p>
-                 <div>
-                    <span className="text-sm">Amount to Pay:</span>
-                    <p className="text-3xl font-bold">₹{state.event?.eventFee}</p>
+        <form ref={formRef} action={formAction} className="space-y-3">
+             {/* Pass original form data through hidden inputs */}
+            <input type="hidden" name="name" value={state.user?.name} />
+            <input type="hidden" name="phoneNumber" value={state.user?.phoneNumber} />
+            <input type="hidden" name="standard" value={state.user?.standard} />
+            <input type="hidden" name="department" value={state.user?.department} />
+            <input type="hidden" name="email" value={state.user?.email} />
+            <input type="hidden" name="eventId" value={state.event?.id} />
+             <input type="hidden" name="paymentStep" value="true" />
+             
+             <div className="space-y-4 text-center">
+                 <Alert className="bg-blue-500/20 border-blue-500 text-white">
+                     <CreditCard className="h-4 w-4" />
+                     <AlertTitle className="font-bold">Payment Required</AlertTitle>
+                     <AlertDescription>
+                         To complete your registration for a paid event, please complete the payment.
+                     </AlertDescription>
+                 </Alert>
+                 <div className="text-center text-white/90 bg-white/10 rounded-lg p-3 space-y-2">
+                     <p className="text-lg font-bold">{state.event?.name}</p>
+                      <div>
+                         <span className="text-sm">Amount to Pay:</span>
+                         <p className="text-3xl font-bold">₹{state.event?.eventFee}</p>
+                     </div>
+                     <div>
+                         <span className="text-sm">Pay to UPI ID:</span>
+                         <p className="text-xl font-bold">{state.event?.upiId}</p>
+                     </div>
+                 </div>
+
+                 <div className="space-y-1 text-left">
+                    <Label htmlFor="transactionId">Transaction ID</Label>
+                    <Input id="transactionId" name="transactionId" required className="form-field" placeholder="Enter UPI Transaction ID"/>
+                    {state?.errors?.transactionId && <p className="text-xs text-destructive">{state.errors.transactionId}</p>}
                 </div>
-            </div>
-            {/* Placeholder for payment gateway button */}
-            <Button className="w-full btn-gradient hover:scale-105" onClick={() => alert('Redirecting to payment gateway...')}>
-                Proceed to Payment
-            </Button>
-            <Button variant="link" onClick={onBack} className="text-white/70">Cancel</Button>
-        </div>
+                
+                 <SubmitButton eventType="Paid" eventFee={0} /> {/* Re-using button, text is custom */}
+                 <Button variant="link" onClick={onBack} className="text-white/70">Cancel</Button>
+             </div>
+        </form>
      )
   }
 
@@ -233,7 +252,7 @@ export function RegistrationForm({ onBack }: { onBack?: () => void }) {
                 {state?.errors?.email && <p className="text-sm text-destructive">{state.errors.email}</p>}
             </div>
             
-            {state?.message && !state.success && (
+            {state?.message && !state.success && !state.paymentRequired && (
                 <Alert variant="destructive">
                 <AlertCircle className="h-4 w-4" />
                 <AlertTitle>Registration Failed</AlertTitle>

@@ -19,6 +19,7 @@ export type AppEvent = {
   departments?: string[];
   eventType?: 'Free' | 'Paid';
   eventFee?: number;
+  upiId?: string;
 };
 
 export type User = {
@@ -28,7 +29,7 @@ export type User = {
   standard: string;
   department: string;
   status: 'Pending' | 'Approved' | 'Rejected';
-  paymentStatus: 'Paid' | 'Unpaid';
+  paymentStatus: 'Paid' | 'Unpaid' | 'Pending';
   eventId: string;
   email?: string;
   phoneNumber?: string;
