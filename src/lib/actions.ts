@@ -200,9 +200,10 @@ const createEventAdminSchema = z.object({
   newAdminPhone: z.string().optional(),
 });
 
-const createEventSchema = eventSchemaBase.merge(createEventAdminSchema).extend({
+const createEventSchema = z.object({
     creatorId: z.string(),
-}).superRefine((data, ctx) => {
+  }).merge(eventSchemaBase).merge(createEventAdminSchema)
+  .superRefine((data, ctx) => {
   if (data.eventType === 'Paid' && (data.eventFee === undefined || data.eventFee <= 0)) {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,

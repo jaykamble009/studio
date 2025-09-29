@@ -174,5 +174,19 @@
     "status": "Pending",
     "paymentStatus": "Paid",
     "entered": false
+  },
+  {
+    "id": "usr-1759119746848",
+    "name": "Viraj AMBORE ",
+    "uniqueId": "N72783",
+    "phoneNumber": "9561273964",
+    "standard": "Ty",
+    "department": "It",
+    "email": "vijaraj12@gmail.com",
+    "eventId": "evt-1759048765997",
+    "status": "Pending",
+    "paymentStatus": "Pending",
+    "transactionId": "T2509290616116871961936",
+    "entered": false
   }
 ]

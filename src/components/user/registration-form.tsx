@@ -6,7 +6,7 @@ import { registerUserAction } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { AlertCircle, PartyPopper, Copy, ArrowLeft, Clock, CreditCard } from 'lucide-react';
+import { AlertCircle, PartyPopper, Copy, ArrowLeft, Clock, CreditCard, Upload } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -27,12 +27,15 @@ function SubmitButton({ disabled, eventType, eventFee }: { disabled?: boolean, e
   
   let buttonText = 'Register';
   if (eventType === 'Paid' && eventFee) {
-    buttonText = `Register & Proceed to Pay`;
+    buttonText = `Proceed to Pay`;
+  }
+   if (pending && eventType === 'Paid') {
+    buttonText = 'Finalizing Registration...';
   }
 
   return (
     <Button type="submit" className={cn("w-full transition-all duration-300", disabled ? 'btn-disabled' : 'btn-accent hover:scale-105')} disabled={pending || disabled}>
-      {pending ? 'Processing...' : buttonText}
+      {pending && !eventType ? 'Processing...' : buttonText}
     </Button>
   );
 }
@@ -113,7 +116,7 @@ export function RegistrationForm({ onBack }: { onBack?: () => void }) {
 
   if (state?.paymentRequired) {
      return (
-        <form ref={formRef} action={formAction} className="space-y-3">
+        <form ref={formRef} action={formAction} className="space-y-4">
              {/* Pass original form data through hidden inputs */}
             <input type="hidden" name="name" value={state.user?.name} />
             <input type="hidden" name="phoneNumber" value={state.user?.phoneNumber} />
@@ -124,32 +127,42 @@ export function RegistrationForm({ onBack }: { onBack?: () => void }) {
              <input type="hidden" name="paymentStep" value="true" />
              
              <div className="space-y-4 text-center">
-                 <Alert className="bg-blue-500/20 border-blue-500 text-white">
+                 <Alert className="bg-blue-500/20 border-blue-500 text-white text-left">
                      <CreditCard className="h-4 w-4" />
-                     <AlertTitle className="font-bold">Payment Required</AlertTitle>
+                     <AlertTitle className="font-bold">Event Registration – Paid Pass</AlertTitle>
                      <AlertDescription>
-                         To complete your registration for a paid event, please complete the payment.
+                        To complete your registration, please make the payment using the details below and submit your transaction ID.
                      </AlertDescription>
                  </Alert>
-                 <div className="text-center text-white/90 bg-white/10 rounded-lg p-3 space-y-2">
+                 <div className="text-center text-white/90 bg-white/10 rounded-lg p-4 space-y-3">
                      <p className="text-lg font-bold">{state.event?.name}</p>
                       <div>
-                         <span className="text-sm">Amount to Pay:</span>
+                         <span className="text-sm">Event Fee:</span>
                          <p className="text-3xl font-bold">₹{state.event?.eventFee}</p>
                      </div>
                      <div>
                          <span className="text-sm">Pay to UPI ID:</span>
-                         <p className="text-xl font-bold">{state.event?.upiId}</p>
+                         <p className="text-xl font-mono p-1 rounded-md bg-black/20 inline-block">{state.event?.upiId}</p>
+                         <p className="text-xs text-white/60 mt-1">Or scan the QR code provided by the event organizer.</p>
                      </div>
                  </div>
 
-                 <div className="space-y-1 text-left">
-                    <Label htmlFor="transactionId">Transaction ID</Label>
+                 <div className="space-y-2 text-left">
+                    <Label htmlFor="transactionId">Transaction ID / UTR Number</Label>
                     <Input id="transactionId" name="transactionId" required className="form-field" placeholder="Enter UPI Transaction ID"/>
-                    {state?.errors?.transactionId && <p className="text-xs text-destructive">{state.errors.transactionId}</p>}
+                    {state?.errors?.transactionId && <p className="text-xs text-destructive">{state.errors.transactionId[0]}</p>}
+                </div>
+                 <div className="space-y-2 text-left">
+                    <Label htmlFor="screenshot">Upload Payment Screenshot (Optional)</Label>
+                    <Input id="screenshot" name="screenshot" type="file" className="form-field file:text-white/80"/>
+                     <p className="text-xs text-white/60">This can help with faster verification.</p>
                 </div>
                 
-                 <SubmitButton eventType="Paid" eventFee={0} /> {/* Re-using button, text is custom */}
+                 <div className="text-xs text-white/70 bg-black/20 p-2 rounded-md">
+                   Note: Your registration will be marked as "Pending" until the admin verifies your payment. Once verified, you will receive a confirmation.
+                </div>
+                
+                 <SubmitButton eventType="Paid" eventFee={1} />
                  <Button variant="link" onClick={onBack} className="text-white/70">Cancel</Button>
              </div>
         </form>
@@ -243,7 +256,7 @@ export function RegistrationForm({ onBack }: { onBack?: () => void }) {
             <div className="space-y-1">
                     <Label htmlFor="phoneNumber">Contact Number</Label>
                     <Input id="phoneNumber" name="phoneNumber" type="tel" maxLength={10} required className="form-field"/>
-                    {state?.errors?.phoneNumber && <p className="text-sm text-destructive">{state.errors.phoneNumber}</p>}
+                    {state?.errors?.phoneNumber && <p className="text-sm text-destructive">{state.errors.phoneNumber[0]}</p>}
                 </div>
 
             <div className="space-y-1">
