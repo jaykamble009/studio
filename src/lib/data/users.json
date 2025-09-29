@@ -171,7 +171,7 @@
     "department": "Cs",
     "email": "lakhhuja@gmail.com",
     "eventId": "evt-1",
-    "status": "Pending",
+    "status": "Approved",
     "paymentStatus": "Paid",
     "entered": false
   },
@@ -187,6 +187,20 @@
     "status": "Pending",
     "paymentStatus": "Pending",
     "transactionId": "T2509290616116871961936",
+    "entered": false
+  },
+  {
+    "id": "usr-1759124159821",
+    "name": "Jay Sheshrao Kamble ",
+    "uniqueId": "N17002",
+    "phoneNumber": "8080728886",
+    "standard": "Ty",
+    "department": "It",
+    "email": "jayk5242@gmail.com",
+    "eventId": "evt-1759048765997",
+    "status": "Approved",
+    "paymentStatus": "Pending",
+    "transactionId": "T2509262321029191796705",
     "entered": false
   }
 ]

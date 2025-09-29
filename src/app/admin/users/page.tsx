@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { UsersTable } from "@/components/admin/users-table";
 import { Button } from "@/components/ui/button";
 import { getEvents, getUsers, getAdmins } from "@/lib/data";
-import { PlusCircle, Upload, Trash2 } from "lucide-react";
+import { PlusCircle, Upload } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -14,7 +14,6 @@ import {
 } from "@/components/ui/select";
 import { UploadCsvDialog } from "@/components/admin/upload-csv-dialog";
 import { AddUserDialog } from "@/components/admin/add-user-dialog";
-import { RemoveEventDialog } from "@/components/admin/remove-event-dialog";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { AppEvent, User, Admin } from '@/lib/definitions';
 
@@ -93,9 +92,9 @@ export default function UsersPage() {
           <h2 className="text-3xl font-bold tracking-tight font-headline">Users</h2>
           <p className="text-muted-foreground">Manage users for your events.</p>
         </div>
-        <div className="flex items-center space-x-2">
+        <div className="flex items-center w-full md:w-auto">
            <Select value={selectedEventId || ''} onValueChange={setSelectedEventId}>
-            <SelectTrigger className="w-[280px]">
+            <SelectTrigger className="w-full md:w-[280px]">
               <SelectValue placeholder="Select an event" />
             </SelectTrigger>
             <SelectContent>
@@ -112,24 +111,26 @@ export default function UsersPage() {
       
       {selectedEvent ? (
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
-            <div>
-              <CardTitle>{selectedEvent.name}</CardTitle>
-              <CardDescription>
-                {users.length} user(s) assigned to this event.
-              </CardDescription>
-            </div>
-            <div className="flex items-center space-x-2">
-              <UploadCsvDialog eventId={selectedEvent.id} disabled={!canManageUsers}>
-                <Button variant="outline" disabled={!canManageUsers}>
-                  <Upload className="mr-2 h-4 w-4" /> Upload CSV
-                </Button>
-              </UploadCsvDialog>
-              <AddUserDialog event={selectedEvent} disabled={!canManageUsers}>
-                <Button disabled={!canManageUsers}>
-                  <PlusCircle className="mr-2 h-4 w-4" /> Add User
-                </Button>
-              </AddUserDialog>
+          <CardHeader>
+            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+              <div>
+                <CardTitle>{selectedEvent.name}</CardTitle>
+                <CardDescription>
+                  {users.length} user(s) assigned to this event.
+                </CardDescription>
+              </div>
+              <div className="flex flex-col sm:flex-row items-center gap-2 w-full sm:w-auto">
+                <UploadCsvDialog eventId={selectedEvent.id} disabled={!canManageUsers}>
+                  <Button variant="outline" disabled={!canManageUsers} className="w-full">
+                    <Upload className="mr-2 h-4 w-4" /> Upload CSV
+                  </Button>
+                </UploadCsvDialog>
+                <AddUserDialog event={selectedEvent} disabled={!canManageUsers}>
+                  <Button disabled={!canManageUsers} className="w-full">
+                    <PlusCircle className="mr-2 h-4 w-4" /> Add User
+                  </Button>
+                </AddUserDialog>
+              </div>
             </div>
           </CardHeader>
           <CardContent>

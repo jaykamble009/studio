@@ -53,51 +53,24 @@ export function EventsTable({ events, currentAdmin }: { events: AppEvent[], curr
     }
   }
 
+  if (events.length === 0) {
+    return (
+      <div className="flex items-center justify-center h-24 rounded-md border border-dashed">
+        <p className="text-muted-foreground">No events found.</p>
+      </div>
+    );
+  }
+
+
   return (
-    <div className="rounded-md border">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Event Name</TableHead>
-            <TableHead>Type</TableHead>
-            <TableHead>Registration</TableHead>
-            <TableHead className="text-right">Actions</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-           {events.length === 0 && (
-            <TableRow>
-              <TableCell colSpan={4} className="h-24 text-center">
-                No events found.
-              </TableCell>
-            </TableRow>
-          )}
-          {events.map((event) => {
-            
-            return (
-              <TableRow key={event.id}>
-                <TableCell className="font-medium">{event.name}</TableCell>
-                <TableCell>
-                  <Badge variant={event.eventType === 'Paid' ? 'destructive' : 'secondary'}>
-                    {event.eventType === 'Paid' ? `Paid (₹${event.eventFee})` : 'Free'}
-                  </Badge>
-                </TableCell>
-                <TableCell>
-                  <div className='flex items-center gap-2'>
-                    <Switch 
-                      id={`status-${event.id}`}
-                      checked={event.registrationStatus === 'Open'}
-                      onCheckedChange={(checked) => handleStatusChange(event.id, checked)}
-                      disabled={!isAdmin}
-                      aria-label="Toggle registration status"
-                    />
-                     <Label htmlFor={`status-${event.id}`} className={cn(event.registrationStatus === 'Open' ? 'text-green-600' : 'text-red-600', 'font-medium')}>
-                       {event.registrationStatus}
-                    </Label>
-                  </div>
-                </TableCell>
-                <TableCell className="text-right">
-                  <DropdownMenu>
+    <>
+      {/* Mobile View */}
+      <div className="md:hidden space-y-4">
+        {events.map((event) => (
+          <div key={event.id} className="border rounded-lg p-4 space-y-3">
+            <div className="flex justify-between items-start">
+                <span className="font-medium pr-2">{event.name}</span>
+                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button variant="ghost" className="h-8 w-8 p-0">
                         <span className="sr-only">Open menu</span>
@@ -120,12 +93,101 @@ export function EventsTable({ events, currentAdmin }: { events: AppEvent[], curr
                       </RemoveEventDialog>
                     </DropdownMenuContent>
                   </DropdownMenu>
-                </TableCell>
-              </TableRow>
-            );
-          })}
-        </TableBody>
-      </Table>
-    </div>
+            </div>
+            <div className="space-y-2 text-sm">
+                <div>
+                  <span className="font-medium text-muted-foreground">Type: </span> 
+                   <Badge variant={event.eventType === 'Paid' ? 'destructive' : 'secondary'} className="ml-1">
+                    {event.eventType === 'Paid' ? `Paid (₹${event.eventFee})` : 'Free'}
+                  </Badge>
+                </div>
+                 <div>
+                  <span className="font-medium text-muted-foreground mr-2">Registration: </span> 
+                  <div className='inline-flex items-center gap-2'>
+                    <Switch 
+                      id={`status-${event.id}-mobile`}
+                      checked={event.registrationStatus === 'Open'}
+                      onCheckedChange={(checked) => handleStatusChange(event.id, checked)}
+                      disabled={!isAdmin}
+                      aria-label="Toggle registration status"
+                    />
+                     <Label htmlFor={`status-${event.id}-mobile`} className={cn(event.registrationStatus === 'Open' ? 'text-green-600' : 'text-red-600', 'font-medium')}>
+                       {event.registrationStatus}
+                    </Label>
+                  </div>
+                </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+
+      {/* Desktop View */}
+      <div className="rounded-md border hidden md:block">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Event Name</TableHead>
+              <TableHead>Type</TableHead>
+              <TableHead>Registration</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {events.map((event) => {
+              return (
+                <TableRow key={event.id}>
+                  <TableCell className="font-medium">{event.name}</TableCell>
+                  <TableCell>
+                    <Badge variant={event.eventType === 'Paid' ? 'destructive' : 'secondary'}>
+                      {event.eventType === 'Paid' ? `Paid (₹${event.eventFee})` : 'Free'}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <div className='flex items-center gap-2'>
+                      <Switch 
+                        id={`status-${event.id}`}
+                        checked={event.registrationStatus === 'Open'}
+                        onCheckedChange={(checked) => handleStatusChange(event.id, checked)}
+                        disabled={!isAdmin}
+                        aria-label="Toggle registration status"
+                      />
+                       <Label htmlFor={`status-${event.id}`} className={cn(event.registrationStatus === 'Open' ? 'text-green-600' : 'text-red-600', 'font-medium')}>
+                         {event.registrationStatus}
+                      </Label>
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" className="h-8 w-8 p-0">
+                          <span className="sr-only">Open menu</span>
+                          <MoreHorizontal className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                         <EditEventDialog event={event} disabled={!isAdmin}>
+                           {/* The button is now inside the EditEventDialog */}
+                         </EditEventDialog>
+                        <DropdownMenuSeparator />
+                        <RemoveEventDialog eventId={event.id} onEventRemoved={handleEventRemoved}>
+                           <div className={cn(
+                               'relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm text-destructive outline-none transition-colors hover:bg-accent hover:text-destructive-foreground',
+                               !isAdmin && 'cursor-not-allowed text-muted-foreground hover:bg-transparent hover:text-muted-foreground'
+                           )}>
+                             <Trash className="mr-2 h-4 w-4" />
+                             Remove
+                          </div>
+                        </RemoveEventDialog>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      </div>
+    </>
   );
 }
