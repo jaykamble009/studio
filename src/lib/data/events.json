@@ -12,7 +12,7 @@
     "venue": "cidco",
     "address": "pani taki",
     "registrationStartDate": "2025-09-28",
-    "registrationEndDate": "2025-09-29",
+    "registrationEndDate": "2025-09-30",
     "eventType": "Paid",
     "eventFee": 139,
     "departments": [
@@ -73,7 +73,10 @@
       "Civil"
     ],
     "eventType": "Paid",
-    "eventFee": 50,
-    "upiId": "manager@upi"
+    "eventFee": 5,
+    "upiId": "9561274934@ybl",
+    "startDate": "",
+    "endDate": "",
+    "startTime": "12:00 PM"
   }
 ]

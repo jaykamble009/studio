@@ -9,10 +9,30 @@ const usersPath = path.join(process.cwd(), 'src/lib/data/users.json');
 const logsPath = path.join(process.cwd(), 'src/lib/data/logs.json');
 const adminsPath = path.join(process.cwd(), 'src/lib/data/admins.json');
 
-async function readData<T>(filePath: string): Promise<T[]> {
+type Cache<T> = {
+  data: T[] | null;
+  timestamp: number | null;
+};
+
+const CACHE_DURATION_MS = 1000; // 1 second
+
+const eventsCache: Cache<AppEvent> = { data: null, timestamp: null };
+const usersCache: Cache<User> = { data: null, timestamp: null };
+const logsCache: Cache<EntryLog> = { data: null, timestamp: null };
+const adminsCache: Cache<Admin> = { data: null, timestamp: null };
+
+async function readData<T>(filePath: string, cache: Cache<T>): Promise<T[]> {
+  const now = Date.now();
+  if (cache.data && cache.timestamp && (now - cache.timestamp < CACHE_DURATION_MS)) {
+    return cache.data;
+  }
+
   try {
     const data = await fs.readFile(filePath, 'utf-8');
-    return JSON.parse(data) as T[];
+    const parsedData = JSON.parse(data) as T[];
+    cache.data = parsedData;
+    cache.timestamp = now;
+    return parsedData;
   } catch (error: any) {
     if (error.code === 'ENOENT') {
       return []; // File doesn't exist, return empty array
@@ -21,24 +41,32 @@ async function readData<T>(filePath: string): Promise<T[]> {
   }
 }
 
+function invalidateCache() {
+    eventsCache.timestamp = null;
+    usersCache.timestamp = null;
+    logsCache.timestamp = null;
+    adminsCache.timestamp = null;
+}
+
 async function writeData<T>(filePath: string, data: T[]): Promise<void> {
   await fs.writeFile(filePath, JSON.stringify(data, null, 2), 'utf-8');
+  invalidateCache();
 }
 
 export async function getEvents(): Promise<AppEvent[]> {
-  return readData<AppEvent>(eventsPath);
+  return readData<AppEvent>(eventsPath, eventsCache);
 }
 
 export async function getUsers(): Promise<User[]> {
-  return readData<User>(usersPath);
+  return readData<User>(usersPath, usersCache);
 }
 
 export async function getLogs(): Promise<EntryLog[]> {
-  return readData<EntryLog>(logsPath);
+  return readData<EntryLog>(logsPath, logsCache);
 }
 
 export async function getAdmins(): Promise<Admin[]> {
-  return readData<Admin>(adminsPath);
+  return readData<Admin>(adminsPath, adminsCache);
 }
 
 export async function addEvent(event: AppEvent): Promise<void> {

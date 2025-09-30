@@ -13,30 +13,28 @@ export default function AdminsPage() {
   const [admins, setAdmins] = useState<Admin[]>([]);
   const [currentAdmin, setCurrentAdmin] = useState<Admin | null>(null);
   const router = useRouter();
+  const [isAuthorized, setIsAuthorized] = useState(false);
 
   useEffect(() => {
     const adminId = localStorage.getItem('adminId');
     if (adminId) {
       getAdmins().then(allAdmins => {
         const admin = allAdmins.find(a => a.id === adminId);
-        setCurrentAdmin(admin || null);
-        if (admin?.role !== 'Admin') {
-          // If not an Admin, redirect away from this page.
-          router.push('/admin');
-        } else {
+        if (admin?.role === 'Admin') {
+          setCurrentAdmin(admin);
           setAdmins(allAdmins);
+          setIsAuthorized(true);
+        } else {
+          router.push('/admin');
         }
       });
     } else {
-      // If no admin is logged in, redirect to login.
       router.push('/login');
     }
   }, [router]);
 
-  const isAdmin = currentAdmin?.role === 'Admin';
 
-  // Render nothing or a loading state while redirecting
-  if (!isAdmin) {
+  if (!isAuthorized) {
     return null;
   }
 
@@ -48,13 +46,11 @@ export default function AdminsPage() {
           <p className="text-muted-foreground">View and manage all administrator accounts.</p>
         </div>
         <div className="flex items-center space-x-2">
-          {isAdmin && (
-            <AddAdminDialog>
-              <Button>
-                <PlusCircle className="mr-2 h-4 w-4" /> Add Admin
-              </Button>
-            </AddAdminDialog>
-          )}
+          <AddAdminDialog>
+            <Button>
+              <PlusCircle className="mr-2 h-4 w-4" /> Add Admin
+            </Button>
+          </AddAdminDialog>
         </div>
       </div>
       <Card>

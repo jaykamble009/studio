@@ -69,22 +69,6 @@ export default function UsersPage() {
   const canManageUsers = isAdmin || (selectedEvent?.adminId === currentAdmin?.id);
 
 
-  const handleEventRemoved = () => {
-     if (currentAdmin) {
-      getEvents().then(eventsData => {
-        let adminEvents;
-        if (currentAdmin.role === 'Admin') {
-          adminEvents = eventsData;
-        } else {
-          adminEvents = eventsData.filter(e => e.adminId === currentAdmin.id);
-        }
-        setEvents(adminEvents);
-        const nextEvent = adminEvents.length > 0 ? adminEvents[0].id : undefined;
-        setSelectedEventId(nextEvent);
-      });
-    }
-  };
-
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
