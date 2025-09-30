@@ -12,12 +12,5 @@
     "password": "Event@123",
     "role": "EventsManager",
     "phoneNumber": "9561274934"
-  },
-  {
-    "id": "jay@009",
-    "name": "jay kamble",
-    "password": "jay@0009",
-    "role": "EventsManager",
-    "phoneNumber": "9561274934"
   }
 ]

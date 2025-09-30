@@ -1,36 +1,33 @@
 [
   {
     "id": "evt-1759048765997",
-    "name": "navrati",
-    "description": "dwdbh",
+    "name": "Navratri 2025",
+    "description": "Annual Navratri celebration with Garba and Dandiya.",
     "secretKey": "secret-ftq6yy2n",
-    "adminId": "jay@009",
+    "adminId": "EventsManager",
     "registrationStatus": "Open",
     "contactInfo": "9561274934",
     "startDate": "2025-09-30",
     "endDate": "2025-10-02",
-    "venue": "cidco",
-    "address": "pani taki",
+    "venue": "CIDCO Ground",
+    "address": "Near Pani Taki, CIDCO",
     "registrationStartDate": "2025-09-28",
     "registrationEndDate": "2025-09-30",
     "eventType": "Paid",
     "eventFee": 139,
     "departments": [
-      "it"
+      "IT",
+      "Computer Science",
+      "Electronics"
     ],
     "upiId": "9561274934@ybl",
-    "startTime": "12:00 PM",
+    "startTime": "07:00 PM",
     "registrationStartTime": "12:00 AM",
     "registrationEndTime": "11:59 PM"
   },
   {
     "id": "evt-1",
-    "name": "Freshers Party 2025-26",
-    "date": "2025-09-24",
-    "time": "10:00 PM",
-    "venue": "Deogiri College",
-    "address": "CSM Nagar, Aurangabad, Maharashtra 431005",
-    "contactInfo": "9561274934",
+    "name": "Freshers Party 2025",
     "description": "The annual welcome party for new students of the CS & IT department.",
     "secretKey": "supersecretkey123",
     "registrationStatus": "Open",
@@ -41,9 +38,11 @@
       "Computer Science",
       "IT"
     ],
-    "startDate": "",
-    "endDate": "",
-    "startTime": "12:00 PM",
+    "startDate": "2025-09-24",
+    "venue": "Deogiri College",
+    "address": "CSM Nagar, Aurangabad, Maharashtra 431005",
+    "contactInfo": "9561274934",
+    "startTime": "10:00 AM",
     "registrationStartTime": "12:00 AM",
     "registrationEndTime": "11:59 PM",
     "eventType": "Free",
@@ -52,8 +51,6 @@
   {
     "id": "evt-2",
     "name": "Tech Fest 2025",
-    "date": "2025-11-15",
-    "time": "09:00 AM",
     "venue": "Main Auditorium",
     "address": "CSM Nagar, Aurangabad, Maharashtra 431005",
     "contactInfo": "9561274934",
@@ -77,6 +74,6 @@
     "upiId": "9561274934@ybl",
     "startDate": "2025-11-28",
     "endDate": "2025-11-29",
-    "startTime": "12:00 PM"
+    "startTime": "09:00 AM"
   }
 ]

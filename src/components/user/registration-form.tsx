@@ -37,7 +37,7 @@ function SubmitButton({ disabled, eventType, eventFee }: { disabled?: boolean, e
 
 
   return (
-    <Button type="submit" className={cn("w-full transition-all duration-300", disabled ? 'btn-disabled' : 'btn-accent hover:scale-105')} disabled={pending || disabled}>
+    <Button type="submit" className="w-full btn-accent hover:scale-105" disabled={pending || disabled}>
       {buttonText}
     </Button>
   );
@@ -47,8 +47,8 @@ export function RegistrationForm({ onBack }: { onBack?: () => void }) {
   const [state, formAction] = useActionState(registerUserAction, null);
   const [uniqueId, setUniqueId] = useState<string | null>(null);
   const [events, setEvents] = useState<AppEvent[]>([]);
+  const [isLoadingEvents, setIsLoadingEvents] = useState(true);
   const [selectedEventId, setSelectedEventId] = useState<string | undefined>();
-  const formRef = useRef<HTMLFormElement>(null);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -58,6 +58,7 @@ export function RegistrationForm({ onBack }: { onBack?: () => void }) {
         if (availableEvents.length > 0) {
             setSelectedEventId(availableEvents[0].id);
         }
+        setIsLoadingEvents(false);
     });
   }, []);
 
@@ -105,7 +106,7 @@ export function RegistrationForm({ onBack }: { onBack?: () => void }) {
 
   if (state?.paymentRequired) {
      return (
-        <form ref={formRef} action={formAction} className="space-y-4">
+        <form key={`${selectedEventId}-payment`} action={formAction} className="space-y-4">
              {/* Pass original form data through hidden inputs */}
             <input type="hidden" name="name" value={state.user?.name} />
             <input type="hidden" name="phoneNumber" value={state.user?.phoneNumber} />
@@ -159,7 +160,7 @@ export function RegistrationForm({ onBack }: { onBack?: () => void }) {
   }
 
   return (
-    <form ref={formRef} action={formAction} className="space-y-3">
+    <form key={selectedEventId} action={formAction} className="space-y-3">
       {onBack && (
         <Button
           variant="ghost"
@@ -170,8 +171,10 @@ export function RegistrationForm({ onBack }: { onBack?: () => void }) {
           Back
         </Button>
       )}
-
-      {events.length === 0 ? (
+      
+      {isLoadingEvents ? (
+          <div className="flex justify-center items-center h-48"><p>Loading events...</p></div>
+      ) : events.length === 0 ? (
         <Alert variant="destructive" className="bg-red-500/10 border-2 border-red-500/50 text-white/90 text-center p-4 space-y-2">
           <AlertTitle className="text-xl font-bold uppercase tracking-wider text-shadow-lg">Registration Closed</AlertTitle>
           <AlertDescription className="text-white/80">
