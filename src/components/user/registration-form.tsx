@@ -31,11 +31,14 @@ function SubmitButton({ disabled, eventType, eventFee }: { disabled?: boolean, e
   }
    if (pending && eventType === 'Paid') {
     buttonText = 'Finalizing Registration...';
-  }
+   } else if (pending) {
+    buttonText = 'Processing...';
+   }
+
 
   return (
     <Button type="submit" className={cn("w-full transition-all duration-300", disabled ? 'btn-disabled' : 'btn-accent hover:scale-105')} disabled={pending || disabled}>
-      {pending && !eventType ? 'Processing...' : buttonText}
+      {buttonText}
     </Button>
   );
 }
@@ -45,7 +48,6 @@ export function RegistrationForm({ onBack }: { onBack?: () => void }) {
   const [uniqueId, setUniqueId] = useState<string | null>(null);
   const [events, setEvents] = useState<AppEvent[]>([]);
   const [selectedEventId, setSelectedEventId] = useState<string | undefined>();
-  const [isFormInvalid, setIsFormInvalid] = useState(true);
   const formRef = useRef<HTMLFormElement>(null);
   const { toast } = useToast();
 
@@ -75,19 +77,6 @@ export function RegistrationForm({ onBack }: { onBack?: () => void }) {
         });
     }
   };
-  
-  const validateForm = () => {
-    const form = formRef.current;
-    if (form) {
-      const inputs = Array.from(form.elements) as (HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement)[];
-      const isInvalid = inputs.some(input => input.required && !input.value);
-      setIsFormInvalid(isInvalid);
-    }
-  };
-
-  useEffect(() => {
-    validateForm();
-  }, [selectedEventId]); // Re-validate when event changes
 
   const selectedEvent = events.find(e => e.id === selectedEventId);
 
@@ -170,7 +159,7 @@ export function RegistrationForm({ onBack }: { onBack?: () => void }) {
   }
 
   return (
-    <form ref={formRef} action={formAction} className="space-y-3" onChange={validateForm}>
+    <form ref={formRef} action={formAction} className="space-y-3">
       {onBack && (
         <Button
           variant="ghost"
@@ -274,7 +263,6 @@ export function RegistrationForm({ onBack }: { onBack?: () => void }) {
             )}
 
             <SubmitButton 
-              disabled={isFormInvalid} 
               eventType={selectedEvent?.eventType} 
               eventFee={selectedEvent?.eventFee}
             />
