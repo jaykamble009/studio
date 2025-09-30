@@ -3,9 +3,10 @@ import { QrPassView } from '@/components/admin/qr-pass-view';
 import { getEvents, getUsers, getAdmins } from '@/lib/data';
 import { AppEvent, User, Admin } from '@/lib/definitions';
 import { notFound } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, use } from 'react';
 
-export default function PublicUserPassPage({ params }: { params: { userId: string } }) {
+export default function PublicUserPassPage({ params: paramsPromise }: { params: Promise<{ userId: string }> }) {
+  const params = use(paramsPromise);
   const [user, setUser] = useState<User | null>(null);
   const [event, setEvent] = useState<AppEvent | null>(null);
   const [eventAdmin, setEventAdmin] = useState<Admin | null>(null);

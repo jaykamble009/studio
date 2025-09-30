@@ -186,7 +186,7 @@
     "email": "jaykamble123@gmail.com",
     "eventId": "evt-2",
     "status": "Approved",
-    "paymentStatus": "Pending",
+    "paymentStatus": "Paid",
     "transactionId": "XXXX20240928ABC123456",
     "entered": false
   }
