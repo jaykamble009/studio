@@ -722,17 +722,32 @@ export async function registerUserAction(prevState: any, formData: FormData) {
   };
 }
 
+const updateUserStatusSchema = z.object({
+  userId: z.string(),
+  status: z.enum(['Approved', 'Rejected']),
+});
 
-export async function updateUserStatusAction(userId: string, status: 'Approved' | 'Rejected') {
-    try {
-        await updateUser(userId, { status });
-        revalidatePath('/admin/users');
-        revalidatePath('/admin');
+export async function updateUserStatusAction(prevState: any, formData: FormData) {
+  const validatedFields = updateUserStatusSchema.safeParse(Object.fromEntries(formData.entries()));
 
-        return { success: true, message: `User status updated to ${status}.` };
-    } catch (error) {
-        return { success: false, message: 'An error occurred while updating user status.' };
-    }
+  if (!validatedFields.success) {
+    return {
+      success: false,
+      message: 'Invalid input.',
+    };
+  }
+
+  const { userId, status } = validatedFields.data;
+
+  try {
+      await updateUser(userId, { status });
+      revalidatePath('/admin/users');
+      revalidatePath('/admin');
+
+      return { success: true, message: `User status updated to ${status}.` };
+  } catch (error) {
+      return { success: false, message: 'An error occurred while updating user status.' };
+  }
 }
 
 export async function updateUserPaymentStatusAction(userId: string, paymentStatus: 'Paid' | 'Unpaid') {

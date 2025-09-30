@@ -26,6 +26,8 @@ import { useToast } from '@/hooks/use-toast';
 import { SharePassDialog } from './share-pass-dialog';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
+import { useActionState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 
 function StatusBadge({ status }: { status: User['status'] }) {
     const variant = {
@@ -56,35 +58,41 @@ function PaymentStatusBadge({ status }: { status: User['paymentStatus'] }) {
 
 function StatusActionButton({ userId, status, disabled, children }: { userId: string; status: 'Approved' | 'Rejected', disabled?: boolean, children: React.ReactNode }) {
     const { toast } = useToast();
-    
-    const handleClick = async () => {
-        if(disabled) return;
-        const result = await updateUserStatusAction(userId, status);
-        if (result.success) {
+    const router = useRouter();
+    const [state, formAction, isPending] = useActionState(updateUserStatusAction, null);
+
+    useEffect(() => {
+        if (state?.success) {
             toast({
                 title: 'Success',
-                description: result.message,
+                description: state.message,
             });
-        } else {
+            // Re-fetching data is handled by revalidatePath in the action
+        } else if (state?.message) {
             toast({
                 variant: 'destructive',
                 title: 'Error',
-                description: result.message,
+                description: state.message,
             });
         }
-    };
-    
+    }, [state, toast, router]);
+
+    const isDisabled = disabled || isPending;
+
     return (
-        <DropdownMenuItem 
-            onSelect={(e) => {
-                e.preventDefault();
-                handleClick();
-            }} 
-            className={cn("flex items-center cursor-pointer", disabled && "cursor-not-allowed text-muted-foreground")}
-            disabled={disabled}
-        >
-            {children}
-        </DropdownMenuItem>
+        <form action={formAction}>
+             <input type="hidden" name="userId" value={userId} />
+             <input type="hidden" name="status" value={status} />
+             <button type="submit" disabled={isDisabled} className='w-full'>
+                <DropdownMenuItem 
+                    onSelect={(e) => e.preventDefault()}
+                    className={cn("flex items-center cursor-pointer", isDisabled && "cursor-not-allowed text-muted-foreground")}
+                    disabled={isDisabled}
+                >
+                    {children}
+                </DropdownMenuItem>
+             </button>
+        </form>
     );
 }
 
