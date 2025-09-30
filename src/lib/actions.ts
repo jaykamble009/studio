@@ -185,6 +185,7 @@ const eventSchemaBase = z.object({
   registrationStartTime: z.string().optional(),
   registrationEndTime: z.string().optional(),
   eventType: z.enum(['Free', 'Paid']),
+  payeeName: z.string().optional(),
   eventFee: z.preprocess(
     (val) => (val ? Number(val) : undefined),
     z.number().min(0, 'Fee must be a positive number.').optional()
@@ -275,7 +276,7 @@ export async function createEventAction(prevState: any, formData: FormData) {
     };
   }
 
-  const { creatorId, newAdminName, newAdminId, newAdminPassword, newAdminPhone, departments, eventType, eventFee, upiId, ...eventData } = validatedFields.data;
+  const { creatorId, newAdminName, newAdminId, newAdminPassword, newAdminPhone, departments, eventType, eventFee, upiId, payeeName, ...eventData } = validatedFields.data;
 
   const allAdmins = await getAdmins();
   const creator = allAdmins.find(a => a.id === creatorId);
@@ -307,6 +308,7 @@ export async function createEventAction(prevState: any, formData: FormData) {
       eventType: eventType,
       eventFee: eventType === 'Paid' ? eventFee : 0,
       upiId: eventType === 'Paid' ? upiId : undefined,
+      payeeName: eventType === 'Paid' ? (payeeName || 'EventPass') : undefined,
     };
   if (typeof departments === 'string' && departments.trim() !== '') {
     finalEventData.departments = departments.split(',').map(d => d.trim()).filter(Boolean);
@@ -361,13 +363,14 @@ export async function updateEventAction(prevState: any, formData: FormData) {
     };
   }
   
-  const { eventId, departments, eventType, eventFee, upiId, ...eventData } = validatedFields.data;
+  const { eventId, departments, eventType, eventFee, upiId, payeeName, ...eventData } = validatedFields.data;
   
   const finalEventData: Partial<AppEvent> = { 
     ...eventData,
     eventType: eventType,
     eventFee: eventType === 'Paid' ? eventFee : 0,
     upiId: eventType === 'Paid' ? upiId : undefined,
+    payeeName: eventType === 'Paid' ? (payeeName || 'EventPass') : undefined,
   };
 
 

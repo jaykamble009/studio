@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { AlertCircle, PartyPopper, Copy, Clock, CreditCard, Upload } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import { useToast } from '@/hooks/use-toast';
+import QRCode from 'qrcode.react';
 import {
   Select,
   SelectContent,
@@ -67,18 +68,21 @@ export function RegistrationForm() {
     }
   }, [state]);
 
-  const handleCopy = () => {
-    if (uniqueId) {
-        navigator.clipboard.writeText(uniqueId).then(() => {
-            toast({
-                title: "Copied!",
-                description: "Your Pass ID has been copied to the clipboard.",
-            });
+  const handleCopy = (textToCopy: string, type: string) => {
+    navigator.clipboard.writeText(textToCopy).then(() => {
+        toast({
+            title: "Copied!",
+            description: `The ${type} has been copied to the clipboard.`,
         });
-    }
+    });
   };
 
   const selectedEvent = events.find(e => e.id === selectedEventId);
+
+  let upiUri = '';
+  if (state?.paymentRequired && state.event?.upiId && state.event?.eventFee) {
+      upiUri = `upi://pay?pa=${state.event.upiId}&pn=${encodeURIComponent(state.event.payeeName || 'EventPass')}&am=${state.event.eventFee}&cu=INR`;
+  }
 
 
   if (uniqueId) {
@@ -91,7 +95,7 @@ export function RegistrationForm() {
                     Your Pass ID is:
                     <div className="flex items-center justify-center gap-2 my-2">
                         <p className="font-bold text-2xl tracking-widest">{uniqueId}</p>
-                        <Button variant="ghost" size="icon" onClick={handleCopy} className="h-8 w-8 text-white">
+                        <Button variant="ghost" size="icon" onClick={() => handleCopy(uniqueId, 'Pass ID')} className="h-8 w-8 text-white">
                             <Copy className="h-4 w-4"/>
                         </Button>
                     </div>
@@ -116,25 +120,42 @@ export function RegistrationForm() {
              <input type="hidden" name="paymentStep" value="true" />
              
              <div className="space-y-4 text-center">
-                 <Alert className="bg-blue-500/20 border-blue-500 text-white text-left">
-                     <CreditCard className="h-4 w-4" />
-                     <AlertTitle className="font-bold">Event Registration – Paid Pass</AlertTitle>
-                     <AlertDescription>
+                <Alert className="bg-blue-500/20 border-blue-500 text-white text-left">
+                    <CreditCard className="h-4 w-4" />
+                    <AlertTitle className="font-bold">Event Registration – Paid Pass</AlertTitle>
+                    <AlertDescription>
                         To complete your registration, please make the payment using the details below and submit your transaction ID.
-                     </AlertDescription>
-                 </Alert>
-                 <div className="text-center text-white/90 bg-white/10 rounded-lg p-4 space-y-3">
-                     <p className="text-lg font-bold">{state.event?.name}</p>
-                      <div>
-                         <span className="text-sm">Event Fee:</span>
-                         <p className="text-3xl font-bold">₹{state.event?.eventFee}</p>
-                     </div>
-                     <div>
-                         <span className="text-sm">Pay to UPI ID:</span>
-                         <p className="text-xl font-mono p-1 rounded-md bg-black/20 inline-block">{state.event?.upiId}</p>
-                         <p className="text-xs text-white/60 mt-1">Or scan the QR code provided by the event organizer.</p>
-                     </div>
-                 </div>
+                    </AlertDescription>
+                </Alert>
+
+                <div className="text-center text-white/90 bg-white/10 rounded-lg p-4 space-y-4">
+                    <p className="text-lg font-bold">{state.event?.name}</p>
+                    
+                    <div className="bg-white p-2 sm:p-3 inline-block rounded-lg shadow-md border max-w-[200px] aspect-square">
+                      {upiUri && <QRCode value={upiUri} size={256} style={{ height: "auto", maxWidth: "100%", width: "100%" }} level="M" />}
+                    </div>
+
+                    <div className='space-y-2'>
+                        <div>
+                            <span className="text-sm">Scan QR or pay to UPI ID:</span>
+                            <div className="flex items-center justify-center gap-2">
+                               <p className="text-base font-mono p-1 rounded-md bg-black/20 inline-block">{state.event?.upiId}</p>
+                               <Button type="button" variant="ghost" size="icon" onClick={() => handleCopy(state.event?.upiId || '', 'UPI ID')} className="h-7 w-7 text-white">
+                                  <Copy className="h-4 w-4"/>
+                               </Button>
+                            </div>
+                        </div>
+                         <div>
+                            <span className="text-sm">Amount:</span>
+                             <div className="flex items-center justify-center gap-2">
+                                <p className="text-2xl font-bold">₹{state.event?.eventFee}</p>
+                                 <Button type="button" variant="ghost" size="icon" onClick={() => handleCopy(String(state.event?.eventFee || ''), 'Amount')} className="h-7 w-7 text-white">
+                                  <Copy className="h-4 w-4"/>
+                               </Button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
                  <div className="space-y-2 text-left">
                     <Label htmlFor="transactionId">Transaction ID / UTR Number</Label>

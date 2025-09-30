@@ -175,5 +175,19 @@
     "paymentStatus": "Pending",
     "transactionId": "T2509262321029191796705",
     "entered": false
+  },
+  {
+    "id": "usr-1759238610349",
+    "name": "jay ",
+    "uniqueId": "T74534",
+    "phoneNumber": "9322539652",
+    "standard": "ty",
+    "department": "it",
+    "email": "jaykamble123@gmail.com",
+    "eventId": "evt-2",
+    "status": "Approved",
+    "paymentStatus": "Pending",
+    "transactionId": "XXXX20240928ABC123456",
+    "entered": false
   }
 ]

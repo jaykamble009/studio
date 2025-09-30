@@ -20,6 +20,7 @@ export type AppEvent = {
   eventType?: 'Free' | 'Paid';
   eventFee?: number;
   upiId?: string;
+  payeeName?: string;
 };
 
 export type User = {

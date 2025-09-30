@@ -270,9 +270,13 @@ export function EditEventDialog({ event, children, disabled }: { event: AppEvent
                     {state?.errors?.eventFee && <p className="text-xs text-destructive">{state.errors.eventFee[0]}</p>}
                 </div>
                  <div className="space-y-2">
-                    <Label htmlFor="upiId">UPI ID / Bank Account</Label>
+                    <Label htmlFor="upiId">UPI ID</Label>
                     <Input id="upiId" name="upiId" placeholder="e.g. yourname@upi" defaultValue={event.upiId} />
                     {state?.errors?.upiId && <p className="text-xs text-destructive">{state.errors.upiId[0]}</p>}
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="payeeName">Payee Name (for UPI)</Label>
+                    <Input id="payeeName" name="payeeName" placeholder="e.g. EventPass Org" defaultValue={event.payeeName} />
                 </div>
              </div>
           )}
