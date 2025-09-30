@@ -20,7 +20,7 @@ export default function Home() {
         <CardContent>
             <div className="flex flex-col gap-4">
                 <Button className="w-full btn-accent shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-green-500/50" asChild>
-                    <Link href="/">
+                    <Link href="/register">
                         <UserPlus className="mr-2 h-4 w-4" />
                         Register for Event
                     </Link>

@@ -1,12 +1,12 @@
 'use client';
 
-import { useActionState, useEffect, useState, useRef } from 'react';
+import { useActionState, useEffect, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { registerUserAction } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { AlertCircle, PartyPopper, Copy, ArrowLeft, Clock, CreditCard, Upload } from 'lucide-react';
+import { AlertCircle, PartyPopper, Copy, Clock, CreditCard, Upload } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -18,7 +18,6 @@ import {
 } from "@/components/ui/select";
 import { getEvents } from '@/lib/data';
 import { AppEvent } from '@/lib/definitions';
-import { cn } from '@/lib/utils';
 import { format, parseISO } from 'date-fns';
 
 
@@ -43,7 +42,7 @@ function SubmitButton({ disabled, eventType, eventFee }: { disabled?: boolean, e
   );
 }
 
-export function RegistrationForm({ onBack }: { onBack?: () => void }) {
+export function RegistrationForm() {
   const [state, formAction] = useActionState(registerUserAction, null);
   const [uniqueId, setUniqueId] = useState<string | null>(null);
   const [events, setEvents] = useState<AppEvent[]>([]);
@@ -99,7 +98,7 @@ export function RegistrationForm({ onBack }: { onBack?: () => void }) {
                      Your registration is now pending admin approval. You will be notified once it's approved.
                 </AlertDescription>
              </Alert>
-             <Button onClick={onBack} className="w-full">Done</Button>
+             <Button onClick={() => window.location.reload()} className="w-full">Register Another</Button>
         </div>
     );
   }
@@ -153,7 +152,7 @@ export function RegistrationForm({ onBack }: { onBack?: () => void }) {
                 </div>
                 
                  <SubmitButton eventType="Paid" eventFee={1} />
-                 <Button variant="link" onClick={onBack} className="text-white/70">Cancel</Button>
+                 <Button variant="link" onClick={() => window.location.reload()} className="text-white/70">Cancel</Button>
              </div>
         </form>
      )
@@ -161,17 +160,6 @@ export function RegistrationForm({ onBack }: { onBack?: () => void }) {
 
   return (
     <form key={selectedEventId} action={formAction} className="space-y-3">
-      {onBack && (
-        <Button
-          variant="ghost"
-          onClick={onBack}
-          className="absolute top-4 left-4 text-white hover:bg-white/10 hover:text-white"
-        >
-          <ArrowLeft className="mr-2 h-4 w-4" />
-          Back
-        </Button>
-      )}
-      
       {isLoadingEvents ? (
           <div className="flex justify-center items-center h-48"><p>Loading events...</p></div>
       ) : events.length === 0 ? (
