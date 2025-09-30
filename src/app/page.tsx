@@ -1,11 +1,9 @@
 'use client';
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { QrCode, Ticket, LogIn } from 'lucide-react';
+import { QrCode, Ticket, LogIn, UserPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { RegisterDialog } from '@/components/user/register-dialog';
-import { GetPassDialog } from '@/components/user/get-pass-dialog';
 
 export default function Home() {
 
@@ -21,17 +19,18 @@ export default function Home() {
         </CardHeader>
         <CardContent>
             <div className="flex flex-col gap-4">
-                <RegisterDialog>
-                    <Button className="w-full btn-accent shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-green-500/50">
+                <Button className="w-full btn-accent shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-green-500/50" asChild>
+                    <Link href="/">
+                        <UserPlus className="mr-2 h-4 w-4" />
                         Register for Event
-                    </Button>
-                </RegisterDialog>
-                <GetPassDialog>
-                    <Button className="w-full btn-gradient shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-blue-500/50">
+                    </Link>
+                </Button>
+                <Button className="w-full btn-gradient shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-blue-500/50" asChild>
+                    <Link href="/get-pass">
                         <Ticket className="mr-2 h-4 w-4"/>
                         Get Your Pass
-                    </Button>
-                </GetPassDialog>
+                    </Link>
+                </Button>
             </div>
            <Separator className="my-4 bg-white/20" />
            <div className="text-center">
