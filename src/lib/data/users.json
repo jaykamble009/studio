@@ -171,8 +171,8 @@
     "department": "It",
     "email": "jayk5242@gmail.com",
     "eventId": "evt-1759048765997",
-    "status": "Approved",
-    "paymentStatus": "Pending",
+    "status": "Rejected",
+    "paymentStatus": "Unpaid",
     "transactionId": "T2509262321029191796705",
     "entered": false
   },

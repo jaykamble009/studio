@@ -646,7 +646,7 @@ export async function registerUserAction(prevState: any, formData: FormData) {
     if (existingUser) {
       return { 
         success: false, 
-        message: `Registration Failed. A user with this email or phone number already exists.` 
+        message: `Registration Failed. A user with this email or phone number already exists for an event.` 
       };
     }
   }
