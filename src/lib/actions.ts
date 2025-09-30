@@ -407,9 +407,10 @@ const addUserSchema = z.object({
   name: z.string().min(1, "Name is required"),
   standard: z.string().min(1, "Class is required"),
   department: z.string().min(1, "Department is required"),
-  phoneNumber: z.string().length(10, "Contact number must be exactly 10 digits.").refine(val => /^[6-9]\d{9}$/.test(val), "Invalid phone number format."),
+  phoneNumber: z.string().length(10, "Contact number must be 10 digits.").optional().or(z.literal('')),
   email: z.string().email("Invalid email address"),
   eventId: z.string(),
+  paymentStatus: z.enum(['Paid', 'Pending', 'Unpaid']).optional(),
 });
 
 
@@ -423,7 +424,7 @@ export async function addUserAction(prevState: any, formData: FormData) {
     };
   }
 
-  const { name, eventId, email, phoneNumber, ...otherData } = validatedFields.data;
+  const { name, eventId, email, phoneNumber, paymentStatus, ...otherData } = validatedFields.data;
   const users = await getUsers();
   
   const existingUser = users.find(u => u.email === email || (phoneNumber && u.phoneNumber === phoneNumber));
@@ -444,6 +445,18 @@ export async function addUserAction(prevState: any, formData: FormData) {
   const randomDigits = Math.floor(10000 + Math.random() * 90000);
   const finalUniqueId = `${eventNameFirstLetter}${randomDigits}`;
 
+  let finalPaymentStatus: User['paymentStatus'];
+  let finalStatus: User['status'];
+
+  if (event.eventType === 'Paid') {
+    finalPaymentStatus = paymentStatus || 'Pending';
+    finalStatus = finalPaymentStatus === 'Paid' ? 'Approved' : 'Pending';
+  } else {
+    finalPaymentStatus = 'Unpaid';
+    finalStatus = 'Approved';
+  }
+
+
   const newUser: User = {
     id: `usr-${Date.now()}`,
     uniqueId: finalUniqueId,
@@ -453,8 +466,8 @@ export async function addUserAction(prevState: any, formData: FormData) {
     phoneNumber,
     standard: otherData.standard,
     department: otherData.department,
-    status: 'Approved', 
-    paymentStatus: event.eventType === 'Paid' ? 'Paid' : 'Unpaid',
+    status: finalStatus, 
+    paymentStatus: finalPaymentStatus,
     entered: false,
   };
 

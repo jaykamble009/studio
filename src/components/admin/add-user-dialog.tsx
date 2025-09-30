@@ -19,6 +19,7 @@ import { addUserAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
 import { AppEvent } from '@/lib/definitions';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -95,14 +96,31 @@ export function AddUserDialog({ children, event, disabled }: { children: React.R
            </div>
           <div className="space-y-2">
             <Label htmlFor="phoneNumber">Contact Number (10 digits)</Label>
-            <Input id="phoneNumber" name="phoneNumber" type="tel" maxLength={10} pattern="\\d{10}" title="Please enter a 10-digit phone number" onChange={(e) => { e.target.value = e.target.value.replace(/[^0-9]/g, ''); }}/>
-            {state?.errors?.phoneNumber && <p className="text-xs text-destructive">{state.errors.phoneNumber}</p>}
+            <Input id="phoneNumber" name="phoneNumber" type="tel" maxLength={10} pattern="\d{10}" title="Please enter a 10-digit phone number" onChange={(e) => { e.target.value = e.target.value.replace(/[^0-9]/g, ''); }}/>
+            {state?.errors?.phoneNumber && <p className="text-xs text-destructive">{state.errors.phoneNumber[0]}</p>}
           </div>
            <div className="space-y-2">
             <Label htmlFor="email">Email</Label>
             <Input id="email" name="email" type="email" required/>
              {state?.errors?.email && <p className="text-xs text-destructive">{state.errors.email}</p>}
           </div>
+
+          {event.eventType === 'Paid' && (
+             <div className="space-y-2">
+                <Label htmlFor="paymentStatus">Payment Status</Label>
+                <Select name="paymentStatus" defaultValue="Pending">
+                    <SelectTrigger>
+                        <SelectValue placeholder="Select payment status" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="Paid">Paid</SelectItem>
+                        <SelectItem value="Pending">Pending</SelectItem>
+                    </SelectContent>
+                </Select>
+                 {state?.errors?.paymentStatus && <p className="text-xs text-destructive">{state.errors.paymentStatus}</p>}
+              </div>
+          )}
+
           <DialogFooter>
             <DialogClose asChild>
               <Button type="button" variant="outline">Cancel</Button>
