@@ -622,22 +622,29 @@ export async function registerUserAction(prevState: any, formData: FormData) {
   const { name, phoneNumber, standard, email, department, eventId, transactionId, paymentStep } = validatedFields.data;
 
   let events = await getEvents();
-  if (events.length === 0) {
-     return { success: false, message: "No events are available for registration." };
+  const availableEvents = events.filter(e => e.registrationStatus === 'Open');
+
+  if (availableEvents.length === 0) {
+     return { success: false, message: "Sorry, there are no events currently open for registration." };
   }
 
-  const activeEvent = events.find(e => e.id === eventId && e.registrationStatus === 'Open');
+  const activeEvent = availableEvents.find(e => e.id === eventId);
 
   if (!activeEvent) {
     return { success: false, message: "The selected event is not open for registration." };
   }
 
   const users = await getUsers();
-  const existingUser = users.find(u => u.email === email || (phoneNumber && u.phoneNumber === phoneNumber));
-  if (existingUser && !paymentStep) {
-    return { success: false, message: `Registration Failed. A user with this email or phone number already exists.` };
+  if (!paymentStep) {
+    const existingUser = users.find(u => u.email.toLowerCase() === email.toLowerCase() || (phoneNumber && u.phoneNumber === phoneNumber));
+    if (existingUser) {
+      return { 
+        success: false, 
+        message: `Registration Failed. A user with this email or phone number already exists.` 
+      };
+    }
   }
-
+  
   // Handle Paid Event Logic
   if (activeEvent.eventType === 'Paid' && !paymentStep) {
     const tempUser: Omit<User, 'id' | 'uniqueId' | 'status' | 'entered' | 'paymentStatus' > = {

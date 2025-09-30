@@ -175,7 +175,7 @@ export function RegistrationForm({ onBack }: { onBack?: () => void }) {
         <Alert variant="destructive" className="bg-red-500/10 border-2 border-red-500/50 text-white/90 text-center p-4 space-y-2">
           <AlertTitle className="text-xl font-bold uppercase tracking-wider text-shadow-lg">Registration Closed</AlertTitle>
           <AlertDescription className="text-white/80">
-            There are no events currently open for registration.
+            Sorry, there are no events currently open for registration. Please check back later.
           </AlertDescription>
         </Alert>
       ) : (

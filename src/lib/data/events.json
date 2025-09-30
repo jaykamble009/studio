@@ -60,7 +60,7 @@
     "description": "A festival of technology and innovation.",
     "secretKey": "techfestsecret456",
     "registrationStatus": "Open",
-    "registrationStartDate": "2025-10-01",
+    "registrationStartDate": "2025-09-30",
     "registrationEndDate": "2025-11-10",
     "registrationStartTime": "10:00 AM",
     "registrationEndTime": "06:00 PM",
@@ -75,8 +75,8 @@
     "eventType": "Paid",
     "eventFee": 5,
     "upiId": "9561274934@ybl",
-    "startDate": "",
-    "endDate": "",
+    "startDate": "2025-11-28",
+    "endDate": "2025-11-29",
     "startTime": "12:00 PM"
   }
 ]
