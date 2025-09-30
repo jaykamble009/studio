@@ -636,7 +636,10 @@ export async function registerUserAction(prevState: any, formData: FormData) {
 
   const users = await getUsers();
   if (!paymentStep) {
-    const existingUser = users.find(u => u.email.toLowerCase() === email.toLowerCase() || (phoneNumber && u.phoneNumber === phoneNumber));
+    const existingUser = users.find(u => 
+        (u.email && u.email.toLowerCase() === email.toLowerCase()) || 
+        (u.phoneNumber && phoneNumber && u.phoneNumber === phoneNumber)
+    );
     if (existingUser) {
       return { 
         success: false, 
