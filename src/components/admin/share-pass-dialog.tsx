@@ -9,11 +9,13 @@ import {
   DialogTitle,
   DialogTrigger,
   DialogDescription,
-  DialogFooter
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { intelligentQrPublishing, IntelligentQrPublishingOutput } from '@/ai/flows/intelligent-qr-publishing';
-import { Loader2, Send, Mail, MessageSquare, ExternalLink } from 'lucide-react';
+import {
+  intelligentQrPublishing,
+  IntelligentQrPublishingOutput,
+} from '@/ai/flows/intelligent-qr-publishing';
+import { Loader2, Send, Mail, MessageSquare } from 'lucide-react';
 
 export function SharePassDialog({ user, children }: { user: User; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
@@ -64,7 +66,6 @@ export function SharePassDialog({ user, children }: { user: User; children: Reac
     }
   };
 
-
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
@@ -96,11 +97,14 @@ export function SharePassDialog({ user, children }: { user: User; children: Reac
                 Recommended: {result.deliveryMethod.charAt(0).toUpperCase() + result.deliveryMethod.slice(1)}
               </div>
               <p className="text-sm p-3 bg-background rounded-md border">{result.message}</p>
-              <Button className='w-full' onClick={() => {
-                // In a real app, this would integrate with a messaging service API
-                alert(`Message sent via ${result.deliveryMethod}!`)
-              }}>
-                <Send className='mr-2 h-4 w-4'/> Confirm and Send
+              <Button
+                className="w-full"
+                onClick={() => {
+                  // In a real app, this would integrate with a messaging service API
+                  alert(`Message sent via ${result.deliveryMethod}!`);
+                }}
+              >
+                <Send className="mr-2 h-4 w-4" /> Confirm and Send
               </Button>
             </div>
           )}
