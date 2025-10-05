@@ -74,6 +74,7 @@ export type RefundRequest = {
   reason: string;
   status: 'Pending' | 'Approved' | 'Rejected';
   requestedAt: string;
-  userId?: string; // The ID of the user who requested the refund
-  userName?: string;
+  userId: string;
+  userName: string;
 };
+

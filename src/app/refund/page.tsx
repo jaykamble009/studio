@@ -96,6 +96,7 @@ export default function RefundPage() {
                           {event.name}
                         </SelectItem>
                       ))}
+                       {events.length === 0 && <SelectItem value="no-events" disabled>No paid events available</SelectItem>}
                     </SelectContent>
                   </Select>
                   {state?.errors?.eventId && <p className="text-xs text-destructive">{state.errors.eventId[0]}</p>}
@@ -120,7 +121,7 @@ export default function RefundPage() {
                     <Input id="screenshot" name="screenshot" type="file" className="form-field file:text-white/80" accept="image/png, image/jpeg, application/pdf" />
                 </div>
                 
-                 {state && !state.success && (
+                 {state && !state.success && state.message && (
                     <Alert variant="destructive">{state.message}</Alert>
                  )}
 
