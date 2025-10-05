@@ -1,3 +1,4 @@
+
 [
   {
     "id": "usr-101",
@@ -36,8 +37,7 @@
     "paymentStatus": "Paid",
     "eventId": "evt-1",
     "email": "charlie@example.com",
-    "entered": true,
-    "entryTime": "2025-09-22T05:50:06.752Z"
+    "entered": false
   },
   {
     "id": "usr-1758353848785",

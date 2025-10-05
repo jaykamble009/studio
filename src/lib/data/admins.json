@@ -1,3 +1,4 @@
+
 [
   {
     "id": "Admin",
@@ -12,5 +13,12 @@
     "password": "Event@123",
     "role": "EventsManager",
     "phoneNumber": "9561274934"
+  },
+  {
+    "id": "1234567890",
+    "name": "AAKASH BIRSONE",
+    "password": "QWERTYUIOP",
+    "role": "EventsManager",
+    "phoneNumber": "9322539561"
   }
 ]

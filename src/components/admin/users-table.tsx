@@ -1,3 +1,4 @@
+
 'use client';
 
 import type { User, AppEvent, Admin } from '@/lib/definitions';

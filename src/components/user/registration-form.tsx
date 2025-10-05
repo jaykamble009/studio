@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useActionState, useEffect, useState } from 'react';
@@ -60,7 +61,7 @@ export function RegistrationForm() {
         }
         setIsLoadingEvents(false);
     }).catch(() => setIsLoadingEvents(false));
-  }, [selectedEventId]);
+  }, []);
 
   useEffect(() => {
     if (state?.success && state.uniqueId) {
