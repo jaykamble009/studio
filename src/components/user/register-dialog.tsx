@@ -25,10 +25,6 @@ export function RegisterDialog({ children }: { children: React.ReactNode }) {
     setShowForm(true);
   };
 
-  const handleCloseForm = () => {
-    setShowForm(false);
-  }
-
   return (
     <>
       <div onClick={handleTriggerClick}>{children}</div>
@@ -45,7 +41,7 @@ export function RegisterDialog({ children }: { children: React.ReactNode }) {
             </DialogDescription>
           </DialogHeader>
           <div className="px-6 pb-6">
-            <RegistrationForm onBack={handleCloseForm} />
+            <RegistrationForm />
           </div>
         </DialogContent>
       </Dialog>
