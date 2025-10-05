@@ -134,7 +134,7 @@ export function QrScanner() {
   };
 
   const getDialogTitle = () => {
-     const isRefunded = result.message.toLowerCase().includes('refunded');
+    const isRefunded = result.message.toLowerCase().includes('refunded');
     const isCheckedIn = result.message.toLowerCase().includes('already checked in');
 
     if (result.status === 'invalid' && isRefunded) {

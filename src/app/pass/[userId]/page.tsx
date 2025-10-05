@@ -57,14 +57,22 @@ export default function PublicUserPassPage({ params: paramsPromise }: { params: 
     return notFound();
   }
   
+  if (user.paymentStatus === 'Refunded') {
+    return (
+        <div className="flex flex-col min-h-screen items-center justify-center bg-muted p-4">
+            <div className="w-full max-w-sm text-center p-4 mb-4 rounded-md border bg-card">
+                 <h1 className="text-lg font-bold text-destructive">Pass Invalid</h1>
+                <p className="text-sm text-muted-foreground">This pass is invalid because the payment has been refunded. Please contact the event organizer for more information.</p>
+            </div>
+        </div>
+    )
+  }
+
   if (user.status !== 'Approved') {
     let title = 'Pass Not Available';
     let message = `Your registration is currently '${user.status}'. Please wait for admin approval before accessing your pass.`;
 
-    if (user.paymentStatus === 'Refunded') {
-        title = 'Pass Invalid';
-        message = 'This pass is invalid because the payment has been refunded. Please contact the event organizer for more information.';
-    } else if (user.status === 'Rejected') {
+    if (user.status === 'Rejected') {
         title = 'Registration Rejected';
         message = 'Your registration for this event was not approved. Please contact the event organizer for more information.';
     }
