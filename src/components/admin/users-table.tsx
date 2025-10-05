@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, Trash, ThumbsUp, ThumbsDown, Share2, Eye, CheckCircle, XCircle } from 'lucide-react';
+import { MoreHorizontal, Trash, ThumbsUp, ThumbsDown, Share2, Eye, CheckCircle, XCircle, ExternalLink } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -53,6 +53,25 @@ function PaymentStatusBadge({ status }: { status: User['paymentStatus'] }) {
     }[status];
 
     return <Badge variant={variant}>{text}</Badge>
+}
+
+function getUpiTransactionLink(transactionId?: string): string | null {
+    if (!transactionId || transactionId.length < 12) return null;
+    
+    // GPay format (seems to be common)
+    if (transactionId.startsWith('T') && transactionId.length > 20) {
+        return `https://pay.google.com/gp/p/ui/transaction/${transactionId}`;
+    }
+    // PhonePe format (12 digits, sometimes prefixed)
+    if (/^\d{12}$/.test(transactionId) || (transactionId.startsWith('P') && transactionId.length > 12)) {
+         return `https://phonepe.com/contact-support/transaction/${transactionId}`;
+    }
+     // Paytm format
+    if (/^\d{16,}$/.test(transactionId)) {
+        return `https://paytm.com/care/ticket/transaction/${transactionId}`;
+    }
+    // Generic search as a fallback
+    return `https://www.google.com/search?q=upi+transaction+${transactionId}`;
 }
 
 
@@ -163,6 +182,7 @@ export function UsersTable({ users, events, admins, currentAdmin }: { users: Use
           {users.map((user) => {
             const { event } = getUserEventAndAdmin(user);
             const canManageUser = isAdmin || currentAdmin?.id === event?.adminId;
+            const transactionLink = getUpiTransactionLink(user.transactionId);
 
             return (
               <TableRow key={user.id}>
@@ -178,7 +198,13 @@ export function UsersTable({ users, events, admins, currentAdmin }: { users: Use
                     <PaymentStatusBadge status={user.paymentStatus} />
                     {user.transactionId && (
                         <div className="text-xs text-muted-foreground mt-1">
-                            ID: {user.transactionId}
+                           {transactionLink ? (
+                             <a href={transactionLink} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-blue-500 hover:underline">
+                               ID: {user.transactionId} <ExternalLink className="h-3 w-3"/>
+                             </a>
+                           ) : (
+                             <span>ID: {user.transactionId}</span>
+                           )}
                         </div>
                     )}
                 </TableCell>

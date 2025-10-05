@@ -158,7 +158,7 @@ export function RegistrationForm() {
                 </div>
 
                  <div className="space-y-2 text-left">
-                    <Label htmlFor="transactionId">Transaction ID / UTR Number</Label>
+                    <Label htmlFor="transactionId">Transaction ID / UTR Number (12 digits)</Label>
                     <Input id="transactionId" name="transactionId" required className="form-field" placeholder="Enter UPI Transaction ID"/>
                     {state?.errors?.transactionId && <p className="text-xs text-destructive">{state.errors.transactionId[0]}</p>}
                 </div>

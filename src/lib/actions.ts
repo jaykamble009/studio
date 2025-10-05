@@ -622,7 +622,16 @@ const registrationSchema = z.object({
   eventId: z.string().min(1, "Please select an event."),
   transactionId: z.string().optional(),
   paymentStep: z.string().optional(),
+}).refine(data => {
+    if (data.paymentStep) {
+        return data.transactionId && /^\d{12}$/.test(data.transactionId);
+    }
+    return true;
+}, {
+    message: "A valid 12-digit transaction ID is required.",
+    path: ["transactionId"],
 });
+
 
 export async function registerUserAction(prevState: any, formData: FormData) {
   const validatedFields = registrationSchema.safeParse(Object.fromEntries(formData.entries()));
@@ -653,13 +662,13 @@ export async function registerUserAction(prevState: any, formData: FormData) {
   const users = await getUsers();
   if (!paymentStep) {
     const existingUser = users.find(u => 
-        (u.email && u.email.toLowerCase() === email.toLowerCase()) || 
-        (u.phoneNumber && phoneNumber && u.phoneNumber === phoneNumber)
+        (u.email && u.email.toLowerCase() === email.toLowerCase() && u.eventId === eventId) || 
+        (u.phoneNumber && phoneNumber && u.phoneNumber === phoneNumber && u.eventId === eventId)
     );
     if (existingUser) {
       return { 
         success: false, 
-        message: `Registration Failed. A user with this email or phone number already exists for an event.` 
+        message: `Registration Failed. A user with this email or phone number is already registered for this event.` 
       };
     }
   }
