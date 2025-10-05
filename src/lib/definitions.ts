@@ -76,5 +76,7 @@ export type RefundRequest = {
   requestedAt: string;
   userId: string;
   userName: string;
+  rejectionReason?: string;
 };
+
 

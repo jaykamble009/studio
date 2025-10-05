@@ -192,3 +192,15 @@ export async function deleteAdmin(adminId: string): Promise<void> {
   }
   await writeData(adminsPath, admins);
 }
+
+export async function updateRefund(refundId: string, updatedData: Partial<Omit<RefundRequest, 'id'>>): Promise<RefundRequest> {
+  const refunds = await getRefunds();
+  const refundIndex = refunds.findIndex(r => r.id === refundId);
+  if (refundIndex > -1) {
+    refunds[refundIndex] = { ...refunds[refundIndex], ...updatedData };
+    await writeData(refundsPath, refunds);
+    return refunds[refundIndex];
+  } else {
+    throw new Error('Refund request not found');
+  }
+}

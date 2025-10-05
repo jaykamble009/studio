@@ -14,7 +14,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { RefundDetailsDialog } from '@/components/admin/refund-details-dialog';
 
 export default function RefundsPage() {
   const [refunds, setRefunds] = useState<RefundRequest[]>([]);
@@ -28,14 +28,15 @@ export default function RefundsPage() {
   }, []);
 
   useEffect(() => {
-    if (currentAdmin) {
-      getRefunds().then(allRefunds => {
-        // Here you would filter based on admin role and event assignment
-        // For now, we show all refunds to any admin
-        setRefunds(allRefunds);
-      });
-    }
-  }, [currentAdmin]);
+    // Fetch refunds every time the component mounts or the admin changes, to get the latest data.
+    // In a real-time app, this would be handled by a subscription.
+    getRefunds().then(allRefunds => {
+      // In a real app with more complex roles, you would filter refunds
+      // based on whether the currentAdmin is the super admin or the event admin.
+      // For now, we show all refunds to any logged-in admin.
+      setRefunds(allRefunds.reverse());
+    });
+  }, [currentAdmin]); // Re-fetch when admin changes, or add a polling interval if needed
 
   const getStatusVariant = (status: RefundRequest['status']) => {
     switch (status) {
@@ -92,7 +93,9 @@ export default function RefundsPage() {
                         {new Date(req.requestedAt).toLocaleString()}
                       </TableCell>
                        <TableCell className="text-right">
-                        <Button variant="outline" size="sm">View Details</Button>
+                         <RefundDetailsDialog request={req}>
+                           {/* This button will trigger the dialog */}
+                         </RefundDetailsDialog>
                       </TableCell>
                     </TableRow>
                   ))

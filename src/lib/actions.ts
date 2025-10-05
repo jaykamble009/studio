@@ -19,6 +19,7 @@ import {
   deleteAdmin,
   addRefundRequest,
   getRefunds,
+  updateRefund,
 } from './data';
 import type { User, AppEvent, EntryLog, Admin, RefundRequest } from './definitions';
 
@@ -881,7 +882,7 @@ export async function removeAdminAction(prevState: any, formData: FormData) {
 const refundRequestSchema = z.object({
   eventId: z.string().min(1, 'Please select an event.'),
   passId: z.string().min(1, 'Unique Pass ID is required.'),
-  transactionId: z.string().min(1, 'Transaction ID is required.'),
+  transactionId: z.string().regex(/^\d{12}$/, "A valid 12-digit transaction ID is required."),
   reason: z.string().min(10, 'Please provide a reason for your refund request (at least 10 characters).'),
 });
 
@@ -941,4 +942,48 @@ export async function requestRefundAction(prevState: any, formData: FormData) {
     success: true,
     message: 'Your refund request has been successfully submitted. The event admin will review it shortly.',
   };
+}
+
+const updateRefundStatusSchema = z.object({
+  refundId: z.string(),
+  status: z.enum(['Approved', 'Rejected']),
+  rejectionReason: z.string().optional(),
+});
+
+export async function updateRefundStatusAction(prevState: any, formData: FormData) {
+    const validatedFields = updateRefundStatusSchema.safeParse(Object.fromEntries(formData.entries()));
+
+    if (!validatedFields.success) {
+        return {
+            success: false,
+            message: 'Invalid input for updating refund status.',
+        };
+    }
+
+    const { refundId, status, rejectionReason } = validatedFields.data;
+
+    try {
+        const updateData: Partial<RefundRequest> = { status };
+        if (status === 'Rejected' && rejectionReason) {
+            updateData.rejectionReason = rejectionReason;
+        }
+
+        await updateRefund(refundId, updateData);
+        revalidatePath('/admin/refunds');
+        
+        return {
+            success: true,
+            message: `Refund request has been successfully ${status.toLowerCase()}.`
+        };
+
+    } catch (error) {
+        let message = 'An unknown error occurred.';
+        if (error instanceof Error) {
+            message = error.message;
+        }
+        return {
+            success: false,
+            message: `Failed to update refund status: ${message}`
+        };
+    }
 }
