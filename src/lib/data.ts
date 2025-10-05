@@ -1,13 +1,16 @@
+
 'use server';
 
 import fs from 'fs/promises';
 import path from 'path';
-import type { AppEvent, User, EntryLog, Admin } from '@/lib/definitions';
+import type { AppEvent, User, EntryLog, Admin, RefundRequest } from '@/lib/definitions';
 
 const eventsPath = path.join(process.cwd(), 'src/lib/data/events.json');
 const usersPath = path.join(process.cwd(), 'src/lib/data/users.json');
 const logsPath = path.join(process.cwd(), 'src/lib/data/logs.json');
 const adminsPath = path.join(process.cwd(), 'src/lib/data/admins.json');
+const refundsPath = path.join(process.cwd(), 'src/lib/data/refunds.json');
+
 
 type Cache<T> = {
   data: T[] | null;
@@ -20,6 +23,8 @@ const eventsCache: Cache<AppEvent> = { data: null, timestamp: null };
 const usersCache: Cache<User> = { data: null, timestamp: null };
 const logsCache: Cache<EntryLog> = { data: null, timestamp: null };
 const adminsCache: Cache<Admin> = { data: null, timestamp: null };
+const refundsCache: Cache<RefundRequest> = { data: null, timestamp: null };
+
 
 async function readData<T>(filePath: string, cache: Cache<T>): Promise<T[]> {
   const now = Date.now();
@@ -35,7 +40,8 @@ async function readData<T>(filePath: string, cache: Cache<T>): Promise<T[]> {
     return parsedData;
   } catch (error: any) {
     if (error.code === 'ENOENT') {
-      return []; // File doesn't exist, return empty array
+      await writeData(filePath, []);
+      return []; // File doesn't exist, create it and return empty array
     }
     throw error;
   }
@@ -46,6 +52,7 @@ function invalidateCache() {
     usersCache.timestamp = null;
     logsCache.timestamp = null;
     adminsCache.timestamp = null;
+    refundsCache.timestamp = null;
 }
 
 async function writeData<T>(filePath: string, data: T[]): Promise<void> {
@@ -69,6 +76,11 @@ export async function getAdmins(): Promise<Admin[]> {
   return readData<Admin>(adminsPath, adminsCache);
 }
 
+export async function getRefunds(): Promise<RefundRequest[]> {
+  return readData<RefundRequest>(refundsPath, refundsCache);
+}
+
+
 export async function addEvent(event: AppEvent): Promise<void> {
     const events = await getEvents();
     events.unshift(event);
@@ -91,6 +103,12 @@ export async function addLog(log: EntryLog): Promise<void> {
     const logs = await getLogs();
     logs.push(log);
     await writeData(logsPath, logs);
+}
+
+export async function addRefundRequest(request: RefundRequest): Promise<void> {
+    const requests = await getRefunds();
+    requests.push(request);
+    await writeData(refundsPath, requests);
 }
 
 

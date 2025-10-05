@@ -1,3 +1,4 @@
+
 export type AppEvent = {
   id: string;
   name: string;
@@ -62,4 +63,17 @@ export type Admin = {
   password?: string; // Should be hashed in a real app
   role: 'Admin' | 'EventsManager';
   phoneNumber?: string;
+};
+
+export type RefundRequest = {
+  id: string;
+  eventId: string;
+  passId: string;
+  eventName: string;
+  transactionId: string;
+  reason: string;
+  status: 'Pending' | 'Approved' | 'Rejected';
+  requestedAt: string;
+  userId?: string; // The ID of the user who requested the refund
+  userName?: string;
 };

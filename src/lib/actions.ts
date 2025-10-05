@@ -17,8 +17,10 @@ import {
   getAdmins,
   addAdmin as addAdminToData,
   deleteAdmin,
+  addRefundRequest,
+  getRefunds,
 } from './data';
-import type { User, AppEvent, EntryLog, Admin } from './definitions';
+import type { User, AppEvent, EntryLog, Admin, RefundRequest } from './definitions';
 
 
 const loginSchema = z.object({
@@ -874,4 +876,69 @@ export async function removeAdminAction(prevState: any, formData: FormData) {
   } catch (error) {
     return { success: false, message: 'Failed to remove admin.' };
   }
+}
+
+const refundRequestSchema = z.object({
+  eventId: z.string().min(1, 'Please select an event.'),
+  passId: z.string().min(1, 'Unique Pass ID is required.'),
+  transactionId: z.string().min(1, 'Transaction ID is required.'),
+  reason: z.string().min(10, 'Please provide a reason for your refund request (at least 10 characters).'),
+});
+
+export async function requestRefundAction(prevState: any, formData: FormData) {
+  const validatedFields = refundRequestSchema.safeParse(Object.fromEntries(formData.entries()));
+
+  if (!validatedFields.success) {
+    return {
+      success: false,
+      errors: validatedFields.error.flatten().fieldErrors,
+      message: 'Please correct the errors and try again.',
+    };
+  }
+
+  const { eventId, passId, transactionId, reason } = validatedFields.data;
+
+  const users = await getUsers();
+  const user = users.find(u => u.uniqueId.toLowerCase() === passId.toLowerCase() && u.eventId === eventId);
+  
+  if (!user) {
+    return { success: false, message: "No user found with this Pass ID for the selected event." };
+  }
+
+  if (user.transactionId?.toLowerCase() !== transactionId.toLowerCase()) {
+    return { success: false, message: "The Transaction ID does not match our records for this pass." };
+  }
+  
+  const existingRefunds = await getRefunds();
+  if (existingRefunds.some(r => r.userId === user.id && r.eventId === eventId)) {
+    return { success: false, message: "A refund request for this pass has already been submitted." };
+  }
+
+  const event = (await getEvents()).find(e => e.id === eventId);
+  if (!event) {
+    // This case should be rare due to the dropdown, but it's good practice
+    return { success: false, message: "The selected event could not be found." };
+  }
+
+  const newRefundRequest: RefundRequest = {
+    id: `ref-${Date.now()}`,
+    eventId: event.id,
+    eventName: event.name,
+    passId: user.uniqueId,
+    userId: user.id,
+    userName: user.name,
+    transactionId: user.transactionId,
+    reason,
+    status: 'Pending',
+    requestedAt: new Date().toISOString(),
+  };
+
+  await addRefundRequest(newRefundRequest);
+  
+  revalidatePath('/admin/refunds');
+
+  return {
+    success: true,
+    message: 'Your refund request has been successfully submitted. The event admin will review it shortly.',
+  };
 }
