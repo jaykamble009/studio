@@ -132,5 +132,3 @@ export function AddUserDialog({ children, event, disabled }: { children: React.R
     </Dialog>
   );
 }
-
-    
