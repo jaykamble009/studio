@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import type { AppEvent, Admin } from '@/lib/definitions';
@@ -86,13 +87,15 @@ export function EventsTable({ events, currentAdmin }: { events: AppEvent[], curr
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                        <EditEventDialog event={event} disabled={!isAdmin}>
-                          <div className={cn(
+                           <button className={cn(
                              'relative flex w-full cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors hover:bg-accent',
                              !isAdmin && 'cursor-not-allowed opacity-50 hover:bg-transparent'
-                           )}>
+                           )}
+                           disabled={!isAdmin}
+                           >
                              <Pencil className="mr-2 h-4 w-4" />
                              Edit
-                          </div>
+                          </button>
                        </EditEventDialog>
                       <DropdownMenuSeparator />
                       <RemoveEventDialog eventId={event.id} onEventRemoved={handleEventRemoved}>
@@ -180,13 +183,15 @@ export function EventsTable({ events, currentAdmin }: { events: AppEvent[], curr
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                          <EditEventDialog event={event} disabled={!isAdmin}>
-                           <div className={cn(
+                           <button className={cn(
                              'relative flex w-full cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors hover:bg-accent',
                              !isAdmin && 'cursor-not-allowed opacity-50 hover:bg-transparent'
-                           )}>
+                           )}
+                           disabled={!isAdmin}
+                           >
                              <Pencil className="mr-2 h-4 w-4" />
                              Edit
-                          </div>
+                          </button>
                          </EditEventDialog>
                         <DropdownMenuSeparator />
                         <RemoveEventDialog eventId={event.id} onEventRemoved={handleEventRemoved}>

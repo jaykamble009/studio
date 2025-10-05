@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState, useActionState } from 'react';
@@ -41,29 +42,11 @@ import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
 
 function parseFlexibleDate(dateString?: string): Date | undefined {
   if (!dateString) return undefined;
-
-  let date;
-  // Try parsing 'yyyy-MM-dd' (ISO format from file) first
-  date = parse(dateString, 'yyyy-MM-dd', new Date());
-  if (isValid(date)) {
-     // Adjust for timezone offset to prevent date from appearing as the previous day
-    return new Date(date.valueOf() + date.getTimezoneOffset() * 60 * 1000);
-  }
-
-  // Fallback to 'd/M/yy'
-  date = parse(dateString, 'd/M/yy', new Date());
-  if (isValid(date)) {
-    return date;
-  }
-
-  // Fallback for other native Date parsing
-  date = new Date(dateString);
-   if (isValid(date)) {
-     return new Date(date.valueOf() + date.getTimezoneOffset() * 60 * 1000);
-  }
-
-  console.error("Could not parse date", dateString);
-  return undefined;
+  
+  // The backend now consistently uses 'yyyy-MM-dd'
+  const date = new Date(dateString);
+  // Add timezone offset to prevent date from being off by one day
+  return new Date(date.valueOf() + date.getTimezoneOffset() * 60 * 1000);
 }
 
 

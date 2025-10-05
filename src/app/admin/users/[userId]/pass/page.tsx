@@ -1,3 +1,4 @@
+
 'use client';
 
 import { QrPassView } from '@/components/admin/qr-pass-view';

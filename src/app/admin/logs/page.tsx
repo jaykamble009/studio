@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -33,7 +34,7 @@ export default function LogsPage() {
     if (currentAdmin) {
       getEvents().then(eventsData => {
         let adminEvents: AppEvent[];
-        if (currentAdmin.role === 'SuperAdmin') {
+        if (currentAdmin.role === 'Admin') {
           adminEvents = eventsData;
         } else {
           adminEvents = eventsData.filter(event => event.adminId === currentAdmin.id);
@@ -52,7 +53,7 @@ export default function LogsPage() {
 
   useEffect(() => {
     const filteredLogs = selectedEventId ? allLogs.filter(log => log.eventId === selectedEventId) : allLogs;
-     if (currentAdmin?.role === 'EventAdmin') {
+     if (currentAdmin?.role === 'EventsManager') {
         const adminEventIds = events.map(e => e.id);
         const adminLogs = filteredLogs.filter(log => adminEventIds.includes(log.eventId));
         setLogs(adminLogs);
