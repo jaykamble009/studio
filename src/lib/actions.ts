@@ -1010,3 +1010,35 @@ export async function updateRefundStatusAction(prevState: any, formData: FormDat
         };
     }
 }
+
+
+const checkRefundStatusSchema = z.object({
+  passId: z.string().min(1, 'Unique Pass ID is required.'),
+});
+
+export async function checkRefundStatusAction(prevState: any, formData: FormData) {
+    const validatedFields = checkRefundStatusSchema.safeParse(Object.fromEntries(formData.entries()));
+    
+    if (!validatedFields.success) {
+        return {
+            errors: validatedFields.error.flatten().fieldErrors,
+            message: 'Please provide a valid Pass ID.',
+        };
+    }
+
+    const { passId } = validatedFields.data;
+
+    const allRefunds = await getRefunds();
+    const userRequests = allRefunds.filter(r => r.passId.toLowerCase() === passId.toLowerCase());
+
+    if (userRequests.length === 0) {
+        return {
+            message: 'No refund requests found for this Pass ID.',
+        };
+    }
+
+    return {
+        requests: userRequests,
+        message: `Found ${userRequests.length} request(s).`
+    };
+}

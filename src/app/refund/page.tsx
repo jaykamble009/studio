@@ -2,7 +2,7 @@
 'use client';
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { CircleDollarSign, Home, LogIn, PartyPopper } from 'lucide-react';
+import { CircleDollarSign, Home, LogIn, PartyPopper, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -10,10 +10,12 @@ import { Textarea } from '@/components/ui/textarea';
 import { useState, useEffect, useActionState } from 'react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useFormStatus } from 'react-dom';
-import { requestRefundAction } from '@/lib/actions';
+import { requestRefundAction, checkRefundStatusAction } from '@/lib/actions';
 import { getEvents } from '@/lib/data';
-import { AppEvent } from '@/lib/definitions';
+import { AppEvent, RefundRequest } from '@/lib/definitions';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Badge } from '@/components/ui/badge';
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -24,9 +26,29 @@ function SubmitButton() {
   );
 }
 
+function CheckStatusButton() {
+  const { pending } = useFormStatus();
+  return (
+    <Button type="submit" className="w-full" disabled={pending}>
+      <Search className="mr-2 h-4 w-4" />
+      {pending ? 'Checking...' : 'Check Status'}
+    </Button>
+  )
+}
+
+function getStatusVariant(status: RefundRequest['status']) {
+    switch (status) {
+      case 'Pending': return 'secondary';
+      case 'Approved': return 'default';
+      case 'Rejected': return 'destructive';
+      default: return 'outline';
+    }
+}
 
 export default function RefundPage() {
-  const [state, formAction, isPending] = useActionState(requestRefundAction, null);
+  const [requestState, requestFormAction, isRequestPending] = useActionState(requestRefundAction, null);
+  const [checkState, checkFormAction, isCheckPending] = useActionState(checkRefundStatusAction, null);
+
   const [events, setEvents] = useState<AppEvent[]>([]);
   const [selectedEvent, setSelectedEvent] = useState<string | undefined>();
   
@@ -65,69 +87,115 @@ export default function RefundPage() {
           </div>
           <CardTitle className="text-3xl font-headline">Refund Request</CardTitle>
           <CardDescription className="text-gray-300">
-            Fill out the form below to request a refund for a paid event.
+            Submit a new request or check the status of an existing one.
           </CardDescription>
         </CardHeader>
         <CardContent>
-           {state?.success ? (
-            <div className="space-y-4 text-center">
-                <Alert className="bg-green-500/20 border-green-500 text-white">
-                    <PartyPopper className="h-4 w-4" />
-                    <AlertTitle className="font-bold">Request Submitted!</AlertTitle>
-                    <AlertDescription>
-                        {state.message}
-                    </AlertDescription>
-                </Alert>
-                <Button onClick={() => window.location.reload()} className="w-full btn-gradient">
-                    Submit Another Request
-                </Button>
-            </div>
-          ) : (
-             <form action={formAction} className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="eventId">Event Name</Label>
-                  <Select name="eventId" value={selectedEvent} onValueChange={setSelectedEvent}>
-                    <SelectTrigger className="form-field">
-                      <SelectValue placeholder="Select a paid event" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {events.map(event => (
-                        <SelectItem key={event.id} value={event.id}>
-                          {event.name}
-                        </SelectItem>
-                      ))}
-                       {events.length === 0 && <SelectItem value="no-events" disabled>No paid events available</SelectItem>}
-                    </SelectContent>
-                  </Select>
-                  {state?.errors?.eventId && <p className="text-xs text-destructive">{state.errors.eventId[0]}</p>}
+          <Tabs defaultValue="new-request" className="w-full">
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="new-request">New Request</TabsTrigger>
+              <TabsTrigger value="check-status">Check Status</TabsTrigger>
+            </TabsList>
+            <TabsContent value="new-request">
+              {requestState?.success ? (
+                <div className="space-y-4 text-center pt-4">
+                    <Alert className="bg-green-500/20 border-green-500 text-white">
+                        <PartyPopper className="h-4 w-4" />
+                        <AlertTitle className="font-bold">Request Submitted!</AlertTitle>
+                        <AlertDescription>
+                            {requestState.message}
+                        </AlertDescription>
+                    </Alert>
+                    <Button onClick={() => window.location.reload()} className="w-full btn-gradient">
+                        Submit Another Request
+                    </Button>
                 </div>
-                <div className="space-y-2">
-                    <Label htmlFor="passId">Unique Pass ID</Label>
-                    <Input id="passId" name="passId" required className="form-field" placeholder="e.g., F12345" />
-                    {state?.errors?.passId && <p className="text-xs text-destructive">{state.errors.passId[0]}</p>}
-                </div>
-                 <div className="space-y-2">
-                    <Label htmlFor="transactionId">UTR / Transaction ID</Label>
-                    <Input id="transactionId" name="transactionId" required className="form-field" placeholder="Enter the 12-digit payment ID" />
-                    {state?.errors?.transactionId && <p className="text-xs text-destructive">{state.errors.transactionId[0]}</p>}
-                </div>
-                <div className="space-y-2">
-                    <Label htmlFor="reason">Reason for Refund</Label>
-                    <Textarea id="reason" name="reason" required className="form-field" placeholder="Please provide a brief reason for your request." />
-                    {state?.errors?.reason && <p className="text-xs text-destructive">{state.errors.reason[0]}</p>}
-                </div>
-                 <div className="space-y-2">
-                    <Label htmlFor="screenshot">Payment Screenshot (Optional)</Label>
-                    <Input id="screenshot" name="screenshot" type="file" className="form-field file:text-white/80" accept="image/png, image/jpeg, application/pdf" />
-                </div>
-                
-                 {state && !state.success && state.message && (
-                    <Alert variant="destructive">{state.message}</Alert>
-                 )}
+              ) : (
+                <form action={requestFormAction} className="space-y-4 pt-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="eventId">Event Name</Label>
+                      <Select name="eventId" value={selectedEvent} onValueChange={setSelectedEvent}>
+                        <SelectTrigger className="form-field">
+                          <SelectValue placeholder="Select a paid event" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {events.map(event => (
+                            <SelectItem key={event.id} value={event.id}>
+                              {event.name}
+                            </SelectItem>
+                          ))}
+                          {events.length === 0 && <SelectItem value="no-events" disabled>No paid events available</SelectItem>}
+                        </SelectContent>
+                      </Select>
+                      {requestState?.errors?.eventId && <p className="text-xs text-destructive">{requestState.errors.eventId[0]}</p>}
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="passId">Unique Pass ID</Label>
+                        <Input id="passId" name="passId" required className="form-field" placeholder="e.g., F12345" />
+                        {requestState?.errors?.passId && <p className="text-xs text-destructive">{requestState.errors.passId[0]}</p>}
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="transactionId">UTR / Transaction ID</Label>
+                        <Input id="transactionId" name="transactionId" required className="form-field" placeholder="Enter the 12-digit payment ID" />
+                        {requestState?.errors?.transactionId && <p className="text-xs text-destructive">{requestState.errors.transactionId[0]}</p>}
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="reason">Reason for Refund</Label>
+                        <Textarea id="reason" name="reason" required className="form-field" placeholder="Please provide a brief reason for your request." />
+                        {requestState?.errors?.reason && <p className="text-xs text-destructive">{requestState.errors.reason[0]}</p>}
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="screenshot">Payment Screenshot (Optional)</Label>
+                        <Input id="screenshot" name="screenshot" type="file" className="form-field file:text-white/80" accept="image/png, image/jpeg, application/pdf" />
+                    </div>
+                    
+                    {requestState && !requestState.success && requestState.message && (
+                        <Alert variant="destructive">{requestState.message}</Alert>
+                    )}
 
-                <SubmitButton />
-            </form>
-           )}
+                    <SubmitButton />
+                </form>
+              )}
+            </TabsContent>
+            <TabsContent value="check-status">
+              <form action={checkFormAction} className="space-y-4 pt-4">
+                <div className="space-y-2">
+                    <Label htmlFor="checkPassId">Unique Pass ID</Label>
+                    <Input id="checkPassId" name="passId" required className="form-field" placeholder="e.g., F12345" />
+                    {checkState?.errors?.passId && <p className="text-xs text-destructive">{checkState.errors.passId[0]}</p>}
+                </div>
+
+                <CheckStatusButton />
+
+                {checkState?.message && (
+                  <Alert variant={checkState.requests ? 'default' : 'destructive'} className="mt-4">
+                    <AlertTitle>{checkState.requests ? 'Results' : 'Error'}</AlertTitle>
+                    <AlertDescription>
+                      {checkState.message}
+                    </AlertDescription>
+                  </Alert>
+                )}
+
+                {checkState?.requests && checkState.requests.length > 0 && (
+                  <div className="space-y-2 pt-4">
+                    <h3 className="font-semibold">Your Refund Requests:</h3>
+                    {checkState.requests.map(req => (
+                      <div key={req.id} className="border rounded-md p-3 text-sm bg-background/20">
+                          <div className="flex justify-between items-start">
+                              <div>
+                                  <p className="font-semibold">{req.eventName}</p>
+                                  <p className="text-xs text-white/70">Requested on: {new Date(req.requestedAt).toLocaleDateString()}</p>
+                              </div>
+                              <Badge variant={getStatusVariant(req.status)}>{req.status}</Badge>
+                          </div>
+                          {req.rejectionReason && <p className="text-xs mt-2 text-destructive border-l-2 border-destructive pl-2">Reason: {req.rejectionReason}</p>}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </form>
+            </TabsContent>
+          </Tabs>
         </CardContent>
       </Card>
     </div>
