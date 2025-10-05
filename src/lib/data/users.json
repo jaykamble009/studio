@@ -1,4 +1,3 @@
-
 [
   {
     "id": "usr-101",
@@ -62,8 +61,8 @@
     "department": "it",
     "email": "mayyuooo12@gmail.com",
     "eventId": "evt-2",
-    "status": "Approved",
-    "paymentStatus": "Paid",
+    "status": "Rejected",
+    "paymentStatus": "Refunded",
     "transactionId": "56440222359",
     "entered": true,
     "entryTime": "2025-10-05T08:47:31.813Z"

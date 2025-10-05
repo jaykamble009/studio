@@ -99,6 +99,9 @@ export async function getPassAction(prevState: any, formData: FormData): Promise
   }
 
   if (user.status === 'Rejected') {
+    if (user.paymentStatus === 'Refunded') {
+        return { message: 'Your pass is invalid because the payment was refunded.', user };
+    }
     return { message: 'Your registration request for this event has been rejected. Please contact the event organizer for more details.', user };
   }
 
@@ -143,6 +146,10 @@ export async function validateQrAction(qrDataString: string): Promise<{ status: 
 
   if (!event) {
     return { status: 'invalid', message: `Event for user ${user.name} not found.` };
+  }
+  
+  if (user.paymentStatus === 'Refunded') {
+    return { status: 'invalid', message: 'User payment has been refunded. Access denied.', user, event };
   }
 
   if (user.entered) {

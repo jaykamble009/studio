@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState, useRef, useCallback } from 'react';
@@ -114,11 +115,14 @@ export function QrScanner() {
   };
   
   const ResultIcon = () => {
+    const isRefunded = result.message.toLowerCase().includes('refunded');
+    const isCheckedIn = result.message.toLowerCase().includes('already checked in');
+
     switch (result.status) {
       case 'success':
         return <CheckCircle className="w-16 h-16 text-green-500" />;
       case 'invalid':
-        if (result.message.includes("already checked in")) {
+        if (isRefunded || isCheckedIn) {
             return <AlertTriangle className="w-16 h-16 text-yellow-500" />;
         }
         return <XCircle className="w-16 h-16 text-red-500" />;
@@ -128,6 +132,19 @@ export function QrScanner() {
         return <Loader2 className="w-16 h-16 animate-spin text-primary" />;
     }
   };
+
+  const getDialogTitle = () => {
+     const isRefunded = result.message.toLowerCase().includes('refunded');
+    const isCheckedIn = result.message.toLowerCase().includes('already checked in');
+
+    if (result.status === 'invalid' && isRefunded) {
+      return "Payment Refunded";
+    }
+    if (result.status === 'invalid' && isCheckedIn) {
+      return "Already Checked In";
+    }
+    return result.status.charAt(0).toUpperCase() + result.status.slice(1);
+  }
 
 
   return (
@@ -156,7 +173,7 @@ export function QrScanner() {
             <AlertDialogHeader className="flex flex-col items-center text-center">
               <ResultIcon />
               <AlertDialogTitle className="text-2xl mt-4">
-                 {result.message.includes("already checked in") ? "Already Checked In" : result.status.charAt(0).toUpperCase() + result.status.slice(1)}
+                 {getDialogTitle()}
               </AlertDialogTitle>
               <AlertDialogDescription>{result.message}</AlertDialogDescription>
             </AlertDialogHeader>
