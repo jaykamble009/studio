@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { GetPassForm } from '@/components/user/get-pass-form';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Ticket, Home } from 'lucide-react';
+import { Ticket, Home, LogIn } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { InstagramLogo } from '@/components/icons/instagram-logo';
 
@@ -17,10 +17,13 @@ export default function GetPassPage() {
            </Link>
         </Button>
       </div>
-      <div className="absolute top-4 right-4">
-        <Link href="/login" className="text-sm font-medium text-primary hover:underline">
-          Admin Login
-        </Link>
+       <div className="absolute top-4 right-4">
+          <Button asChild variant="outline" className="w-auto bg-transparent border-blue-400/50 text-blue-300 hover:bg-blue-400/10 hover:text-white transition-all duration-300">
+            <Link href="/login">
+              <LogIn className="mr-2 h-4 w-4" />
+              Admin Login
+            </Link>
+          </Button>
       </div>
       <Card className="w-full max-w-md glass-card text-white">
         <CardHeader className="text-center">

@@ -25,12 +25,18 @@ import { Label } from '../ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { updateEventStatusAction } from '@/lib/actions';
 import { Badge } from '../ui/badge';
+import { useRouter } from 'next/navigation';
 
 export function EventsTable({ events, currentAdmin }: { events: AppEvent[], currentAdmin?: Admin | null }) {
   const { toast } = useToast();
+  const router = useRouter();
 
   const handleEventRemoved = () => {
-    console.log("Event removed, UI should update via revalidation.");
+    toast({
+      title: "Action Queued",
+      description: "Event removal is in progress. The list will update shortly."
+    });
+    router.refresh();
   };
   
   const isAdmin = currentAdmin?.role === 'Admin';

@@ -55,12 +55,12 @@ export function RegistrationForm() {
      getEvents().then(eventsData => {
         const availableEvents = eventsData.filter(event => event.registrationStatus === 'Open');
         setEvents(availableEvents);
-        if (availableEvents.length > 0) {
+        if (availableEvents.length > 0 && !selectedEventId) {
             setSelectedEventId(availableEvents[0].id);
         }
         setIsLoadingEvents(false);
-    });
-  }, []);
+    }).catch(() => setIsLoadingEvents(false));
+  }, [selectedEventId]);
 
   useEffect(() => {
     if (state?.success && state.uniqueId) {
@@ -81,7 +81,8 @@ export function RegistrationForm() {
 
   let upiUri = '';
   if (state?.paymentRequired && state.event?.upiId && state.event?.eventFee) {
-      upiUri = `upi://pay?pa=${state.event.upiId}&pn=${encodeURIComponent(state.event.payeeName || 'EventPass')}&am=${state.event.eventFee}&cu=INR`;
+      const payeeName = state.event.payeeName || 'EventPass';
+      upiUri = `upi://pay?pa=${state.event.upiId}&pn=${encodeURIComponent(payeeName)}&am=${state.event.eventFee}&cu=INR`;
   }
 
 
@@ -107,7 +108,7 @@ export function RegistrationForm() {
     );
   }
 
-  if (state?.paymentRequired) {
+  if (state?.paymentRequired && state.event) {
      return (
         <form key={`${selectedEventId}-payment`} action={formAction} className="space-y-4">
              {/* Pass original form data through hidden inputs */}
@@ -172,7 +173,7 @@ export function RegistrationForm() {
                    Note: Your registration will be marked as "Pending" until the admin verifies your payment. Once verified, you will receive a confirmation.
                 </div>
                 
-                 <SubmitButton eventType="Paid" eventFee={1} />
+                 <SubmitButton eventType="Paid" eventFee={state.event?.eventFee} />
                  <Button variant="link" onClick={() => window.location.reload()} className="text-white/70">Cancel</Button>
              </div>
         </form>
@@ -192,7 +193,7 @@ export function RegistrationForm() {
         </Alert>
       ) : (
         <>
-            {events.length > 1 ? (
+            {events.length > 0 ? (
                 <div className="space-y-1">
                 <Label htmlFor="eventId">Event</Label>
                 <Select name="eventId" value={selectedEventId} onValueChange={setSelectedEventId} required>
@@ -277,6 +278,7 @@ export function RegistrationForm() {
             <SubmitButton 
               eventType={selectedEvent?.eventType} 
               eventFee={selectedEvent?.eventFee}
+              disabled={!selectedEvent}
             />
         </>
       )}

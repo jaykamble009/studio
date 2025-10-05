@@ -45,6 +45,7 @@ export async function loginAction(prevState: any, formData: FormData) {
     return {
       success: true,
       adminId: admin.id,
+      role: admin.role,
     };
   } else {
     return {
@@ -427,12 +428,17 @@ export async function addUserAction(prevState: any, formData: FormData) {
   const { name, eventId, email, phoneNumber, paymentStatus, ...otherData } = validatedFields.data;
   const users = await getUsers();
   
-  const existingUser = users.find(u => u.email === email || (phoneNumber && u.phoneNumber === phoneNumber));
-  if (existingUser) {
-    return {
-      success: false,
-      message: 'A user with this email or phone number already exists.',
-    };
+  if (email) {
+    const existingUser = users.find(u => u.email && u.email.toLowerCase() === email.toLowerCase() && u.eventId === eventId);
+    if (existingUser) {
+        return { success: false, message: 'A user with this email already exists for this event.' };
+    }
+  }
+  if (phoneNumber) {
+      const existingUser = users.find(u => u.phoneNumber === phoneNumber && u.eventId === eventId);
+       if (existingUser) {
+        return { success: false, message: 'A user with this phone number already exists for this event.' };
+    }
   }
   
   const events = await getEvents();
@@ -452,7 +458,7 @@ export async function addUserAction(prevState: any, formData: FormData) {
     finalPaymentStatus = paymentStatus || 'Pending';
     finalStatus = finalPaymentStatus === 'Paid' ? 'Approved' : 'Pending';
   } else {
-    finalPaymentStatus = 'Unpaid';
+    finalPaymentStatus = 'Unpaid'; // Explicitly set for free events
     finalStatus = 'Approved';
   }
 
@@ -622,25 +628,37 @@ const registrationSchema = z.object({
   eventId: z.string().min(1, "Please select an event."),
   transactionId: z.string().optional(),
   paymentStep: z.string().optional(),
-}).refine(data => {
-    if (data.paymentStep) {
-        return data.transactionId && /^\d{12}$/.test(data.transactionId);
-    }
-    return true;
-}, {
-    message: "A valid 12-digit transaction ID is required.",
-    path: ["transactionId"],
+});
+
+const paymentStepSchema = registrationSchema.extend({
+  paymentStep: z.literal("true"),
+  transactionId: z.string().regex(/^\d{12}$/, "A valid 12-digit transaction ID is required."),
 });
 
 
 export async function registerUserAction(prevState: any, formData: FormData) {
-  const validatedFields = registrationSchema.safeParse(Object.fromEntries(formData.entries()));
+    const rawData = Object.fromEntries(formData.entries());
+    const isPaymentStep = rawData.paymentStep === 'true';
+
+    const validatedFields = isPaymentStep 
+        ? paymentStepSchema.safeParse(rawData)
+        : registrationSchema.safeParse(rawData);
 
   if (!validatedFields.success) {
     return {
       success: false,
       errors: validatedFields.error.flatten().fieldErrors,
-      message: "Please check the fields and try again."
+      message: "Please check the fields and try again.",
+      paymentRequired: isPaymentStep, // Keep user on payment screen
+      user: isPaymentStep ? {
+          name: rawData.name,
+          phoneNumber: rawData.phoneNumber,
+          standard: rawData.standard,
+          department: rawData.department,
+          email: rawData.email,
+          eventId: rawData.eventId,
+      } : undefined,
+      event: isPaymentStep ? (await getEvents()).find(e => e.id === rawData.eventId) : undefined,
     };
   }
   
@@ -661,10 +679,10 @@ export async function registerUserAction(prevState: any, formData: FormData) {
 
   const users = await getUsers();
   if (!paymentStep) {
-    const existingUser = users.find(u => 
-        (u.email && u.email.toLowerCase() === email.toLowerCase() && u.eventId === eventId) || 
-        (u.phoneNumber && phoneNumber && u.phoneNumber === phoneNumber && u.eventId === eventId)
-    );
+    const existingUser = users.find(u => u.eventId === eventId && (
+        (u.email && u.email.toLowerCase() === email.toLowerCase()) || 
+        (u.phoneNumber && phoneNumber && u.phoneNumber === phoneNumber)
+    ));
     if (existingUser) {
       return { 
         success: false, 
@@ -761,8 +779,19 @@ export async function updateUserStatusAction(prevState: any, formData: FormData)
 
 export async function updateUserPaymentStatusAction(userId: string, paymentStatus: 'Paid' | 'Unpaid') {
     try {
-        const statusToSet = paymentStatus === 'Paid' ? 'Approved' : 'Rejected';
-        await updateUser(userId, { paymentStatus, status: statusToSet });
+        const user = (await getUsers()).find(u => u.id === userId);
+        if (!user) {
+            return { success: false, message: 'User not found.' };
+        }
+        
+        let newStatus: User['status'] = user.status;
+        if (paymentStatus === 'Paid') {
+            newStatus = 'Approved';
+        } else if (paymentStatus === 'Unpaid') {
+            newStatus = 'Rejected';
+        }
+        
+        await updateUser(userId, { paymentStatus, status: newStatus });
         revalidatePath('/admin/users');
         revalidatePath('/admin');
         return { success: true, message: `User payment status updated to ${paymentStatus}.` };
@@ -776,7 +805,7 @@ export async function updateEventStatusAction(eventId: string, status: 'Open' | 
     try {
         await updateEvent(eventId, { registrationStatus: status });
         revalidatePath('/admin/events');
-        revalidatePath('/user/register');
+        revalidatePath('/register');
         return { success: true, message: `Event registration status updated to ${status}.` };
     } catch (error) {
         return { success: false, message: 'An error occurred while updating event status.' };
@@ -804,7 +833,7 @@ export async function addAdminAction(prevState: any, formData: FormData) {
   const { id, name, password, role, phoneNumber } = validatedFields.data;
   
   const admins = await getAdmins();
-  if (admins.some(admin => admin.id === id)) {
+  if (admins.some(admin => admin.id.toLowerCase() === id.toLowerCase())) {
     return { success: false, message: `Admin with ID "${id}" already exists.` };
   }
 
