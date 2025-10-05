@@ -31,17 +31,6 @@ export function QrScanner() {
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const scannerRef = useRef<Html5Qrcode | null>(null);
   const readerRef = useRef<HTMLDivElement>(null);
-  const successAudioRef = useRef<HTMLAudioElement | null>(null);
-  const errorAudioRef = useRef<HTMLAudioElement | null>(null);
-
-
-  useEffect(() => {
-    // Initialize audio on the client side
-    if (typeof window !== 'undefined') {
-      successAudioRef.current = new Audio('/audio/success.mp3');
-      errorAudioRef.current = new Audio('/audio/error.mp3');
-    }
-  }, []);
 
   const stopScanner = useCallback(async () => {
     if (scannerRef.current && scannerRef.current.isScanning) {
@@ -97,11 +86,6 @@ export function QrScanner() {
             await stopScanner(); // Stop scanning before processing
             const validationResult = await validateQrAction(decodedText);
             setResult(validationResult);
-            if (validationResult.status === 'success') {
-              successAudioRef.current?.play().catch(e => console.error("Error playing success sound:", e));
-            } else {
-              errorAudioRef.current?.play().catch(e => console.error("Error playing error sound:", e));
-            }
           }
         },
         (errorMessage) => { /* ignore errors */ }
@@ -207,5 +191,3 @@ export function QrScanner() {
     </Card>
   );
 }
-
-    

@@ -47,5 +47,12 @@
     "uniqueId": "F38594",
     "entryTime": "2025-09-27T03:14:01.512Z",
     "eventId": "evt-1"
+  },
+  {
+    "id": "log-1759654051813",
+    "userName": "mayuri k",
+    "uniqueId": "T88975",
+    "entryTime": "2025-10-05T08:47:31.813Z",
+    "eventId": "evt-2"
   }
 ]
