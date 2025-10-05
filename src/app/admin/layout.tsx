@@ -25,6 +25,7 @@ import {
   Clock,
   LogIn,
   Shield,
+  CircleDollarSign,
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { useEffect, useState } from 'react';
@@ -148,6 +149,14 @@ export default function AdminLayout({
                 <Link href="/admin/logs">
                   <Clock />
                   Entry Logs
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={isPageActive(pathname, '/admin/refunds')}>
+                <Link href="/admin/refunds">
+                  <CircleDollarSign />
+                  Refunds
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
