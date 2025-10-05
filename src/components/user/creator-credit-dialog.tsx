@@ -45,7 +45,7 @@ export function CreatorCreditDialog({ onFinished }: { onFinished: () => void }) 
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-xs glass-card text-white border-white/20 p-0">
         <DialogHeader className="text-center items-center p-6 pb-2">
-          <DialogTitle className="text-lg font-normal">Created by</DialogTitle>
+           <DialogTitle className="text-lg font-normal">Created by</DialogTitle>
           <p className="text-2xl font-bold font-headline">Jay Kamble</p>
         </DialogHeader>
         <div className="flex justify-center pb-6">
