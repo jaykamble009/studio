@@ -2,7 +2,7 @@
 'use client';
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { QrCode, Ticket, LogIn, UserPlus } from 'lucide-react';
+import { QrCode, Ticket, LogIn, UserPlus, CircleDollarSign } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 
@@ -34,14 +34,20 @@ export default function Home() {
                 </Button>
             </div>
            <Separator className="my-4 bg-white/20" />
-           <div className="text-center">
-             <Button asChild variant="outline" className="w-auto bg-transparent border-blue-400/50 text-blue-300 hover:bg-blue-400/10 hover:text-white transition-all duration-300">
-                <Link href="/login">
-                  <LogIn className="mr-2 h-4 w-4" />
-                  Admin Login
-                </Link>
-             </Button>
-          </div>
+            <div className="flex flex-col gap-4">
+                <Button asChild variant="outline" className="w-full bg-transparent border-yellow-400/50 text-yellow-300 hover:bg-yellow-400/10 hover:text-white transition-all duration-300">
+                    <Link href="/refund">
+                      <CircleDollarSign className="mr-2 h-4 w-4" />
+                      Request Refund
+                    </Link>
+                 </Button>
+                 <Button asChild variant="outline" className="w-full bg-transparent border-blue-400/50 text-blue-300 hover:bg-blue-400/10 hover:text-white transition-all duration-300">
+                    <Link href="/login">
+                      <LogIn className="mr-2 h-4 w-4" />
+                      Admin Login
+                    </Link>
+                 </Button>
+            </div>
         </CardContent>
       </Card>
     </main>
