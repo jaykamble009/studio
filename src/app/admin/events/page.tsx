@@ -1,3 +1,4 @@
+
 'use client';
 
 import { EventsTable } from "@/components/admin/events-table";
