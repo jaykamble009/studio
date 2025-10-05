@@ -34,7 +34,7 @@ function SubmitButton() {
 export function LoginForm() {
   const [state, formAction, isPending] = useActionState(loginAction, null);
   const router = useRouter();
-  const [selectedRole, setSelectedRole] = useState<string | undefined>();
+  const [selectedRole, setSelectedRole] = useState<string>('');
   
 
   useEffect(() => {
@@ -58,7 +58,7 @@ export function LoginForm() {
         <form action={formAction} className="space-y-4">
            <div className="space-y-2">
             <Label htmlFor="role">Select Role</Label>
-            <Select name="role" onValueChange={setSelectedRole} value={selectedRole}>
+            <Select name="role" onValueChange={setSelectedRole} value={selectedRole} required>
               <SelectTrigger id="role" className={cn(state?.errors?.role && "border-destructive")}>
                 <SelectValue placeholder="Select a role to login" />
               </SelectTrigger>

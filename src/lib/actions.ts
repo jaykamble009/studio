@@ -287,7 +287,7 @@ export async function createEventAction(prevState: any, formData: FormData) {
     return { success: false, message: 'Unauthorized action: Creator not found.' };
   }
   
-  let finalAdminId = creatorId;
+  let finalAdminId = creator.role === 'Admin' ? creatorId : creatorId;
 
   // Only a SuperAdmin can create a new EventsManager
   if (creator.role === 'Admin' && newAdminId && newAdminName && newAdminPassword) {
