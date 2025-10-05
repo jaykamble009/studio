@@ -117,20 +117,15 @@ export function EditEventDialog({ event, children, disabled }: { event: AppEvent
   const [defaultRegStartHour, defaultRegStartMinute, defaultRegStartAmPm] = event.registrationStartTime ? event.registrationStartTime.split(/[\s:]+/) : ["12", "00", "AM"];
   const [defaultRegEndHour, defaultRegEndMinute, defaultRegEndAmPm] = event.registrationEndTime ? event.registrationEndTime.split(/[\s:]+/) : ["11", "59", "PM"];
 
+  const handleOpenChange = (isOpen: boolean) => {
+    if (disabled) return;
+    setOpen(isOpen);
+  };
+
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-       <DialogTrigger asChild disabled={disabled}>
-        <button
-          className={cn(
-            'relative flex w-full cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors hover:bg-accent',
-            disabled && 'cursor-not-allowed opacity-50 hover:bg-transparent'
-          )}
-          disabled={disabled}
-          onClick={(e) => { if (disabled) e.preventDefault(); }}
-        >
-          <Pencil className="mr-2 h-4 w-4" />
-          Edit
-        </button>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+       <DialogTrigger asChild>
+        {children}
       </DialogTrigger>
       <DialogContent className="max-w-2xl">
         <DialogHeader>

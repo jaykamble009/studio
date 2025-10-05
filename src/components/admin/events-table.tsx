@@ -11,7 +11,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, Trash } from 'lucide-react';
+import { MoreHorizontal, Trash, Pencil } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -86,7 +86,13 @@ export function EventsTable({ events, currentAdmin }: { events: AppEvent[], curr
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                        <EditEventDialog event={event} disabled={!isAdmin}>
-                         {/* The button is now inside the EditEventDialog */}
+                          <div className={cn(
+                             'relative flex w-full cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors hover:bg-accent',
+                             !isAdmin && 'cursor-not-allowed opacity-50 hover:bg-transparent'
+                           )}>
+                             <Pencil className="mr-2 h-4 w-4" />
+                             Edit
+                          </div>
                        </EditEventDialog>
                       <DropdownMenuSeparator />
                       <RemoveEventDialog eventId={event.id} onEventRemoved={handleEventRemoved}>
@@ -174,7 +180,13 @@ export function EventsTable({ events, currentAdmin }: { events: AppEvent[], curr
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                          <EditEventDialog event={event} disabled={!isAdmin}>
-                           {/* The button is now inside the EditEventDialog */}
+                           <div className={cn(
+                             'relative flex w-full cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors hover:bg-accent',
+                             !isAdmin && 'cursor-not-allowed opacity-50 hover:bg-transparent'
+                           )}>
+                             <Pencil className="mr-2 h-4 w-4" />
+                             Edit
+                          </div>
                          </EditEventDialog>
                         <DropdownMenuSeparator />
                         <RemoveEventDialog eventId={event.id} onEventRemoved={handleEventRemoved}>
