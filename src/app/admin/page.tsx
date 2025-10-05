@@ -60,7 +60,7 @@ export default function AdminDashboardPage() {
                 <QrCode className="mr-2 h-4 w-4" /> Scan QR
              </Link>
           </Button>
-           <AddUserToEventDialog>
+           <AddUserToEventDialog disabled={!canAddUser}>
              <Button disabled={!canAddUser}>
                 <UserPlus className="mr-2 h-4 w-4" /> Add User
              </Button>

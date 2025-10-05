@@ -44,7 +44,7 @@ function SubmitButton() {
   );
 }
 
-export function AddUserToEventDialog({ children }: { children: React.ReactNode }) {
+export function AddUserToEventDialog({ children, disabled }: { children: React.ReactNode, disabled?: boolean }) {
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
   const [state, formAction] = useActionState(addUserAction, null);
@@ -77,9 +77,14 @@ export function AddUserToEventDialog({ children }: { children: React.ReactNode }
         }
     }
   }, [state, toast]);
+  
+  const handleOpenChange = (isOpen: boolean) => {
+    if (disabled) return;
+    setOpen(isOpen);
+  }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
