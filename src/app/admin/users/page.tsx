@@ -38,7 +38,7 @@ export default function UsersPage() {
 
   useEffect(() => {
     if (currentAdmin) {
-      getEvents().then(eventsData => {
+      Promise.all([getEvents(), getUsers()]).then(([eventsData, usersData]) => {
         let adminEvents: AppEvent[];
         if (currentAdmin.role === 'Admin') {
           adminEvents = eventsData;
@@ -46,6 +46,7 @@ export default function UsersPage() {
           adminEvents = eventsData.filter(e => e.adminId === currentAdmin.id);
         }
         setEvents(adminEvents);
+        setAllUsers(usersData);
         
         if (adminEvents.length > 0 && !selectedEventId) {
           setSelectedEventId(adminEvents[0].id);
@@ -54,18 +55,19 @@ export default function UsersPage() {
         }
       });
     }
-    getUsers().then(setAllUsers);
-  }, [currentAdmin, selectedEventId]);
+  }, [currentAdmin]);
 
   useEffect(() => {
-    const filteredUsers = selectedEventId ? allUsers.filter(u => u.eventId === selectedEventId) : [];
-    setUsers(filteredUsers);
+    if (selectedEventId) {
+      const filteredUsers = allUsers.filter(u => u.eventId === selectedEventId);
+      setUsers(filteredUsers);
+    } else {
+      setUsers([]);
+    }
   }, [selectedEventId, allUsers]);
 
   const selectedEvent = events.find(e => e.id === selectedEventId);
   const isAdmin = currentAdmin?.role === 'Admin';
-  // An EventsManager can manage users only if they are the admin of the selected event.
-  // A Super Admin can manage users for any event.
   const canManageUsers = isAdmin || (selectedEvent?.adminId === currentAdmin?.id);
 
 

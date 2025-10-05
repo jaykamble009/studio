@@ -17,20 +17,21 @@ export default function AdminsPage() {
 
   useEffect(() => {
     const adminId = localStorage.getItem('adminId');
-    if (adminId) {
-      getAdmins().then(allAdmins => {
-        const admin = allAdmins.find(a => a.id === adminId);
-        if (admin?.role === 'Admin') {
-          setCurrentAdmin(admin);
-          setAdmins(allAdmins);
-          setIsAuthorized(true);
-        } else {
-          router.push('/admin');
-        }
-      });
-    } else {
+    if (!adminId) {
       router.push('/login');
+      return;
     }
+    
+    getAdmins().then(allAdmins => {
+      const admin = allAdmins.find(a => a.id === adminId);
+      if (admin?.role === 'Admin') {
+        setCurrentAdmin(admin);
+        setAdmins(allAdmins);
+        setIsAuthorized(true);
+      } else {
+        router.push('/admin');
+      }
+    });
   }, [router]);
 
 

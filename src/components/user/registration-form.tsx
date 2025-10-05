@@ -6,7 +6,7 @@ import { registerUserAction } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { AlertCircle, PartyPopper, Copy, Clock, CreditCard, Upload } from 'lucide-react';
+import { AlertCircle, PartyPopper, Copy, Clock, CreditCard } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import { useToast } from '@/hooks/use-toast';
 import QRCode from 'qrcode.react';

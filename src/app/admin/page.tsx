@@ -47,7 +47,8 @@ export default function AdminDashboardPage() {
     }
   }, [currentAdmin]);
 
-  const canAddUser = currentAdmin?.role === 'EventsManager' && events.length > 0;
+  const canAddUser = currentAdmin?.role === 'Admin' || (currentAdmin?.role === 'EventsManager' && events.length > 0);
+
 
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">

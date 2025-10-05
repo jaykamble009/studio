@@ -17,6 +17,7 @@ export default function LoginPage() {
         }
     }, [router]);
 
+    // Prevents the login form from flashing for a logged-in user before redirection
     if (isLoading) {
         return (
             <main className="flex min-h-screen items-center justify-center p-4">
