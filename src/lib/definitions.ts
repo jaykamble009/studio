@@ -31,7 +31,7 @@ export type User = {
   standard: string;
   department: string;
   status: 'Pending' | 'Approved' | 'Rejected';
-  paymentStatus: 'Paid' | 'Unpaid' | 'Pending';
+  paymentStatus: 'Paid' | 'Unpaid' | 'Pending' | 'Refunded';
   eventId: string;
   email?: string;
   phoneNumber?: string;
@@ -78,5 +78,6 @@ export type RefundRequest = {
   userName: string;
   rejectionReason?: string;
 };
+
 
 

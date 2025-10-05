@@ -963,14 +963,30 @@ export async function updateRefundStatusAction(prevState: any, formData: FormDat
     const { refundId, status, rejectionReason } = validatedFields.data;
 
     try {
+        const refunds = await getRefunds();
+        const refundRequest = refunds.find(r => r.id === refundId);
+        if (!refundRequest) {
+            throw new Error('Refund request not found.');
+        }
+
         const updateData: Partial<RefundRequest> = { status };
         if (status === 'Rejected' && rejectionReason) {
             updateData.rejectionReason = rejectionReason;
         }
 
         await updateRefund(refundId, updateData);
-        revalidatePath('/admin/refunds');
+
+        if (status === 'Approved') {
+            await updateUser(refundRequest.userId, {
+                status: 'Rejected', // Invalidate the pass
+                paymentStatus: 'Refunded'
+            });
+        }
         
+        revalidatePath('/admin/refunds');
+        revalidatePath('/admin/users');
+        revalidatePath('/admin');
+
         return {
             success: true,
             message: `Refund request has been successfully ${status.toLowerCase()}.`

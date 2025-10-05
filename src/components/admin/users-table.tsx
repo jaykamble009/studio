@@ -45,12 +45,14 @@ function PaymentStatusBadge({ status }: { status: User['paymentStatus'] }) {
         'Paid': 'default',
         'Pending': 'secondary',
         'Unpaid': 'destructive',
-    }[status] as "default" | "secondary" | "destructive" | null | undefined;
+        'Refunded': 'outline',
+    }[status] as "default" | "secondary" | "destructive" | "outline" | null | undefined;
     
     const text = {
         'Paid': 'Paid',
         'Pending': 'Pending',
         'Unpaid': 'Not Paid',
+        'Refunded': 'Refunded',
     }[status];
 
     return <Badge variant={variant}>{text}</Badge>
