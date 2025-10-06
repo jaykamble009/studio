@@ -62,7 +62,6 @@ export async function loginAction(prevState: LoginState, formData: FormData): Pr
 
   if (admin) {
     if (admin.role === 'Admin' && !admin.hasCompletedSetup) {
-      // First time Main Admin login, redirect to setup.
       redirect('/admin/settings'); 
     }
      // Successful login, set adminId and trigger redirect in the component.
