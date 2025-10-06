@@ -5,6 +5,7 @@ import { getEvents, getUsers, getAdmins } from '@/lib/data';
 import { AppEvent, User, Admin } from '@/lib/definitions';
 import { notFound } from 'next/navigation';
 import { useEffect, useState, use } from 'react';
+import { CreatorFooter } from '@/components/user/creator-footer';
 
 export default function PublicUserPassPage({ params: paramsPromise }: { params: Promise<{ userId: string }> }) {
   const params = use(paramsPromise);
@@ -64,6 +65,7 @@ export default function PublicUserPassPage({ params: paramsPromise }: { params: 
                  <h1 className="text-lg font-bold text-destructive">Pass Invalid</h1>
                 <p className="text-sm text-muted-foreground">This pass is invalid because the payment has been refunded. Please contact the event organizer for more information.</p>
             </div>
+            <CreatorFooter />
         </div>
     )
   }
@@ -83,6 +85,7 @@ export default function PublicUserPassPage({ params: paramsPromise }: { params: 
                  <h1 className="text-lg font-bold text-destructive">{title}</h1>
                 <p className="text-sm text-muted-foreground">{message}</p>
             </div>
+             <CreatorFooter />
         </div>
     )
   }
@@ -94,6 +97,7 @@ export default function PublicUserPassPage({ params: paramsPromise }: { params: 
                  <h1 className="text-lg font-bold text-destructive">Event Not Found</h1>
                 <p className="text-sm text-muted-foreground">The event associated with your pass could not be found. Please contact support.</p>
             </div>
+             <CreatorFooter />
         </div>
     )
   }
@@ -104,6 +108,7 @@ export default function PublicUserPassPage({ params: paramsPromise }: { params: 
         <h1 className="text-lg font-bold text-primary">Your event pass is ready! Thank you for registering.</h1>
       </header>
       <QrPassView user={user} event={event} eventAdmin={eventAdmin} />
+      <CreatorFooter />
     </div>
   );
 }

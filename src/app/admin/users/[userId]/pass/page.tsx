@@ -6,6 +6,7 @@ import { getEvents, getUsers, getAdmins } from '@/lib/data';
 import { AppEvent, User, Admin } from '@/lib/definitions';
 import { notFound, useRouter } from 'next/navigation';
 import { useEffect, useState, use } from 'react';
+import { CreatorFooter } from '@/components/user/creator-footer';
 
 export default function UserPassPage({ params: paramsPromise }: { params: Promise<{ userId: string }> }) {
   const params = use(paramsPromise);
@@ -82,6 +83,7 @@ export default function UserPassPage({ params: paramsPromise }: { params: Promis
                  <h1 className="text-lg font-bold text-destructive">Access Denied</h1>
                 <p className="text-sm text-muted-foreground">You are not authorized to view this pass.</p>
             </div>
+             <CreatorFooter />
         </div>
     )
   }
@@ -97,6 +99,7 @@ export default function UserPassPage({ params: paramsPromise }: { params: Promis
                  <h1 className="text-lg font-bold text-destructive">Pass Not Available</h1>
                 <p className="text-sm text-muted-foreground">This user's registration is currently '{user.status}'. An 'Approved' status is required to view the pass.</p>
             </div>
+             <CreatorFooter />
         </div>
     )
   }
@@ -108,6 +111,7 @@ export default function UserPassPage({ params: paramsPromise }: { params: Promis
         <p className="text-sm text-muted-foreground">This is the admin view for the user's pass.</p>
       </header>
       <QrPassView user={user} event={event} eventAdmin={eventAdmin} />
+      <CreatorFooter />
     </div>
   );
 }
