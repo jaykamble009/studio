@@ -76,7 +76,7 @@ export default function RefundPage() {
   }, [selectedEventId, events]);
 
   useEffect(() => {
-    if (checkState?.user && checkState.events) {
+    if (checkState?.user && checkState.events && !checkState.cooldown) {
       setUser(checkState.user);
       setEvents(checkState.events);
       if (checkState.events.length > 0) {
@@ -86,6 +86,8 @@ export default function RefundPage() {
   }, [checkState]);
 
   const selectedEvent = events.find(e => e.id === selectedEventId);
+  const showRefundForm = user && !checkState?.cooldown;
+
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-transparent p-4">
@@ -135,21 +137,21 @@ export default function RefundPage() {
                         Submit Another Request
                     </Button>
                 </div>
-              ) : requestState?.cooldown && requestState.lastRequestTimestamp ? (
+              ) : checkState?.cooldown && checkState.lastRequestTimestamp ? (
                  <div className="space-y-4 text-center pt-4">
                     <Alert className="bg-yellow-500/20 border-yellow-500 text-white">
                         <AlertTriangle className="h-4 w-4" />
                         <AlertTitle className="font-bold">Cooldown Period Active</AlertTitle>
                         <AlertDescription>
-                            {requestState.message}
-                            <Countdown lastRequestTimestamp={requestState.lastRequestTimestamp} />
+                            {checkState.message}
+                            <Countdown lastRequestTimestamp={checkState.lastRequestTimestamp} />
                         </AlertDescription>
                     </Alert>
                     <Button onClick={() => window.location.reload()} className="w-full">
                         Try with Another ID
                     </Button>
                  </div>
-              ) : !user ? (
+              ) : !showRefundForm ? (
                  <form action={checkFormAction} className="space-y-4 pt-4">
                     <input type="hidden" name="context" value="refund" />
                     <div className="space-y-2">
@@ -157,7 +159,7 @@ export default function RefundPage() {
                         <Input id="checkPassIdMain" name="passId" required className="form-field" placeholder="e.g., F12345" />
                         {checkState?.errors?.passId && <p className="text-xs text-destructive">{checkState.errors.passId[0]}</p>}
                     </div>
-                     {checkState?.message && !checkState.user && (
+                     {checkState?.message && !checkState.user && !checkState.cooldown && (
                         <Alert variant="destructive">{checkState.message}</Alert>
                      )}
                     <CheckStatusButton />
@@ -283,7 +285,7 @@ export default function RefundPage() {
 
                 <CheckStatusButton />
 
-                {checkState?.message && (
+                {checkState?.message && !checkState.cooldown && (
                   <Alert variant={checkState.requests ? 'default' : 'destructive'} className="mt-4">
                     <AlertTitle>{checkState.requests ? 'Results' : 'Error'}</AlertTitle>
                     <AlertDescription>

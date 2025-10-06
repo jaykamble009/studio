@@ -1075,26 +1075,41 @@ export async function checkRefundStatusAction(prevState: any, formData: FormData
     }
 
     const { passId, context } = validatedFields.data;
+    const users = await getUsers();
+    const user = users.find(u => u.uniqueId.toLowerCase() === passId.toLowerCase());
 
+    if (!user) {
+        return { message: 'No registration found for this Pass ID.' };
+    }
+
+    const allRefunds = await getRefunds();
+    const userRequests = allRefunds.filter(r => r.userId === user.id);
+
+    // This block handles the initial check on the refund page
     if (context === 'refund') {
-        const users = await getUsers();
-        const user = users.find(u => u.uniqueId.toLowerCase() === passId.toLowerCase());
-
-        if (!user) {
-            return { message: 'No registration found for this Pass ID.' };
+        const recentUserRequest = userRequests.sort((a, b) => new Date(b.requestedAt).getTime() - new Date(a.requestedAt).getTime())[0];
+        
+        if (recentUserRequest) {
+            const fortyEightHours = 48 * 60 * 60 * 1000;
+            const timeSinceLastRequest = new Date().getTime() - new Date(recentUserRequest.requestedAt).getTime();
+            
+            if (timeSinceLastRequest < fortyEightHours) {
+                return { 
+                    message: "You have already submitted a refund request for this event. You can submit a new request in 48 hours from your previous request.",
+                    cooldown: true,
+                    lastRequestTimestamp: recentUserRequest.requestedAt,
+                };
+            }
         }
+        
         const userEvents = (await getEvents()).filter(e => e.id === user.eventId && e.eventType === 'Paid');
-
         if (userEvents.length === 0) {
             return { message: 'This Pass ID is not associated with any paid events eligible for a refund.' };
         }
         return { user, events: userEvents };
     }
-
-
-    const allRefunds = await getRefunds();
-    const userRequests = allRefunds.filter(r => r.passId.toLowerCase() === passId.toLowerCase());
-
+    
+    // This block handles the "Check Status" tab
     if (userRequests.length === 0) {
         return {
             message: 'No refund requests found for this Pass ID.',
