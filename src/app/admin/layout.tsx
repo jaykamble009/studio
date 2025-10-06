@@ -49,6 +49,8 @@ import {
 } from '@/components/ui/alert-dialog';
 import { MobileHeader } from '@/components/admin/mobile-header';
 import { cn } from '@/lib/utils';
+import { useToast } from '@/hooks/use-toast';
+import { PartyPopper } from 'lucide-react';
 
 
 const isPageActive = (pathname: string, path: string) => {
@@ -67,6 +69,7 @@ export default function AdminLayout({
   const router = useRouter();
   const pathname = usePathname();
   const [isLockdown, setIsLockdown] = useState(false);
+  const { toast } = useToast();
 
   useEffect(() => {
     const adminId = localStorage.getItem('adminId');
@@ -81,6 +84,11 @@ export default function AdminLayout({
            const lockdownActive = sessionStorage.getItem('emergencyLockdownActive') === 'true';
            if (lockdownActive && currentAdmin.role !== 'EmergencyAdmin') {
                setIsLockdown(true);
+               toast({
+                   variant: 'destructive',
+                   title: '🚨 Emergency Access Detected!',
+                   description: 'System is temporarily locked for security reasons.',
+               })
            }
         }
       });
@@ -94,6 +102,11 @@ export default function AdminLayout({
     // If the emergency admin is logging out, release the lockdown
     if (admin?.role === 'EmergencyAdmin') {
       sessionStorage.removeItem('emergencyLockdownActive');
+       toast({
+          title: '✅ System Restored',
+          description: 'Normal operations have been resumed for all admins.',
+          className: 'bg-green-500/20 border-green-500 text-white',
+        });
     }
     localStorage.removeItem('adminId');
     sessionStorage.removeItem('emergencyAdminId');
