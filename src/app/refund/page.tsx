@@ -16,6 +16,12 @@ import { AppEvent, RefundRequest } from '@/lib/definitions';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { CalendarIcon } from 'lucide-react';
+import { format } from 'date-fns';
+import { Calendar } from '@/components/ui/calendar';
+import { cn } from '@/lib/utils';
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -51,6 +57,7 @@ export default function RefundPage() {
 
   const [events, setEvents] = useState<AppEvent[]>([]);
   const [selectedEvent, setSelectedEvent] = useState<string | undefined>();
+  const [paymentDate, setPaymentDate] = useState<Date | undefined>();
   
   useEffect(() => {
     getEvents().then(data => {
@@ -80,7 +87,7 @@ export default function RefundPage() {
             </Link>
           </Button>
       </div>
-      <Card className="w-full max-w-md glass-card text-white">
+      <Card className="w-full max-w-lg glass-card text-white">
         <CardHeader className="text-center">
            <div className="flex justify-center mb-4">
             <CircleDollarSign className="w-12 h-12 text-yellow-400" />
@@ -112,9 +119,22 @@ export default function RefundPage() {
                 </div>
               ) : (
                 <form action={requestFormAction} className="space-y-4 pt-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                          <Label htmlFor="fullName">Full Name</Label>
+                          <Input id="fullName" name="fullName" required className="form-field" placeholder="Enter your full name" />
+                          {requestState?.errors?.fullName && <p className="text-xs text-destructive">{requestState.errors.fullName[0]}</p>}
+                      </div>
+                       <div className="space-y-2">
+                          <Label htmlFor="emailOrPhone">Registered Email / Mobile</Label>
+                          <Input id="emailOrPhone" name="emailOrPhone" required className="form-field" placeholder="your@email.com or 10-digit mobile" />
+                          {requestState?.errors?.emailOrPhone && <p className="text-xs text-destructive">{requestState.errors.emailOrPhone[0]}</p>}
+                      </div>
+                    </div>
+
                     <div className="space-y-2">
                       <Label htmlFor="eventId">Event Name</Label>
-                      <Select name="eventId" value={selectedEvent} onValueChange={setSelectedEvent}>
+                      <Select name="eventId" value={selectedEvent} onValueChange={setSelectedEvent} required>
                         <SelectTrigger className="form-field">
                           <SelectValue placeholder="Select a paid event" />
                         </SelectTrigger>
@@ -129,26 +149,66 @@ export default function RefundPage() {
                       </Select>
                       {requestState?.errors?.eventId && <p className="text-xs text-destructive">{requestState.errors.eventId[0]}</p>}
                     </div>
+
                     <div className="space-y-2">
-                        <Label htmlFor="passId">Unique Pass ID</Label>
-                        <Input id="passId" name="passId" required className="form-field" placeholder="e.g., F12345" />
-                        {requestState?.errors?.passId && <p className="text-xs text-destructive">{requestState.errors.passId[0]}</p>}
+                      <Label>Payment Method</Label>
+                      <RadioGroup name="paymentMethod" className="flex items-center gap-4 text-sm" required>
+                          <div className="flex items-center space-x-2"><RadioGroupItem value="GPay" id="gpay" className="text-blue-400 border-blue-400/50" /><Label htmlFor="gpay">GPay</Label></div>
+                          <div className="flex items-center space-x-2"><RadioGroupItem value="PhonePe" id="phonepe" className="text-purple-400 border-purple-400/50" /><Label htmlFor="phonepe">PhonePe</Label></div>
+                          <div className="flex items-center space-x-2"><RadioGroupItem value="Paytm" id="paytm" className="text-sky-400 border-sky-400/50" /><Label htmlFor="paytm">Paytm</Label></div>
+                      </RadioGroup>
+                      {requestState?.errors?.paymentMethod && <p className="text-xs text-destructive">{requestState.errors.paymentMethod[0]}</p>}
                     </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="transactionId">UTR / Transaction ID</Label>
-                        <Input id="transactionId" name="transactionId" required className="form-field" placeholder="Enter the 12-digit payment ID" />
-                        {requestState?.errors?.transactionId && <p className="text-xs text-destructive">{requestState.errors.transactionId[0]}</p>}
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                          <Label htmlFor="transactionId">Transaction ID / Reference No</Label>
+                          <Input id="transactionId" name="transactionId" required className="form-field" placeholder="12-digit payment ID" />
+                          {requestState?.errors?.transactionId && <p className="text-xs text-destructive">{requestState.errors.transactionId[0]}</p>}
+                      </div>
+                      <div className="space-y-2">
+                          <Label htmlFor="upiIdOrAccount">Your UPI ID or Account No</Label>
+                          <Input id="upiIdOrAccount" name="upiIdOrAccount" required className="form-field" placeholder="yourname@upi or account no." />
+                          {requestState?.errors?.upiIdOrAccount && <p className="text-xs text-destructive">{requestState.errors.upiIdOrAccount[0]}</p>}
+                      </div>
                     </div>
+                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                            <Label>Payment Date</Label>
+                            <input type="hidden" name="paymentDate" value={paymentDate ? format(paymentDate, "yyyy-MM-dd") : ''} />
+                            <Popover>
+                                <PopoverTrigger asChild>
+                                <Button variant={"outline"} className={cn("w-full justify-start text-left font-normal form-field", !paymentDate && "text-white/60")}>
+                                    <CalendarIcon className="mr-2 h-4 w-4" />
+                                    {paymentDate ? format(paymentDate, "PPP") : <span>Pick a date</span>}
+                                </Button>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-auto p-0"><Calendar mode="single" selected={paymentDate} onSelect={setPaymentDate} initialFocus /></PopoverContent>
+                            </Popover>
+                             {requestState?.errors?.paymentDate && <p className="text-xs text-destructive">{requestState.errors.paymentDate[0]}</p>}
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="amountPaid">Amount Paid (₹)</Label>
+                            <Input id="amountPaid" name="amountPaid" type="number" required className="form-field" placeholder="e.g. 100" />
+                            {requestState?.errors?.amountPaid && <p className="text-xs text-destructive">{requestState.errors.amountPaid[0]}</p>}
+                        </div>
+                    </div>
+                    
                     <div className="space-y-2">
                         <Label htmlFor="reason">Reason for Refund</Label>
                         <Textarea id="reason" name="reason" required className="form-field" placeholder="Please provide a brief reason for your request." />
                         {requestState?.errors?.reason && <p className="text-xs text-destructive">{requestState.errors.reason[0]}</p>}
                     </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="screenshot">Payment Screenshot (Optional)</Label>
-                        <Input id="screenshot" name="screenshot" type="file" className="form-field file:text-white/80" accept="image/png, image/jpeg, application/pdf" />
+
+                    <div className="text-xs text-white/60 bg-black/20 p-3 rounded-lg">
+                      <p>⚠️ **Note:**</p>
+                      <ul className="list-disc list-inside pl-2">
+                        <li>Refund will be sent to the same UPI ID or bank account from which payment was made.</li>
+                        <li>Please ensure the details entered are correct.</li>
+                        <li>Once verified by admin, refund will be processed within 24 to 48 working hours.</li>
+                      </ul>
                     </div>
-                    
+
                     {requestState && !requestState.success && requestState.message && (
                         <Alert variant="destructive">{requestState.message}</Alert>
                     )}

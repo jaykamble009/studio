@@ -887,15 +887,26 @@ export async function removeAdminAction(prevState: any, formData: FormData) {
 }
 
 const refundRequestSchema = z.object({
+  fullName: z.string().min(1, 'Full name is required.'),
+  emailOrPhone: z.string().min(1, 'Email or mobile number is required.'),
   eventId: z.string().min(1, 'Please select an event.'),
-  passId: z.string().min(1, 'Unique Pass ID is required.'),
-  transactionId: z.string().regex(/^\d{12}$/, "A valid 12-digit transaction ID is required."),
+  paymentMethod: z.enum(['GPay', 'PhonePe', 'Paytm'], {
+    errorMap: () => ({ message: 'Please select a payment method.' }),
+  }),
+  transactionId: z.string().min(1, 'Transaction ID is required.'),
+  upiIdOrAccount: z.string().min(1, 'UPI ID or Account No. is required.'),
+  paymentDate: z.string().min(1, 'Payment date is required.'),
+  amountPaid: z.preprocess(
+    (val) => Number(String(val)),
+    z.number().min(1, 'Amount paid must be greater than 0.')
+  ),
   reason: z.string().min(10, 'Please provide a reason for your refund request (at least 10 characters).'),
 });
 
+
 export async function requestRefundAction(prevState: any, formData: FormData) {
   const validatedFields = refundRequestSchema.safeParse(Object.fromEntries(formData.entries()));
-
+  
   if (!validatedFields.success) {
     return {
       success: false,
@@ -904,17 +915,17 @@ export async function requestRefundAction(prevState: any, formData: FormData) {
     };
   }
 
-  const { eventId, passId, transactionId, reason } = validatedFields.data;
+  const { eventId, transactionId, ...rest } = validatedFields.data;
 
   const users = await getUsers();
-  const user = users.find(u => u.uniqueId.toLowerCase() === passId.toLowerCase() && u.eventId === eventId);
+  const user = users.find(u => u.emailOrPhone?.toLowerCase() === rest.emailOrPhone.toLowerCase() && u.eventId === eventId);
   
   if (!user) {
-    return { success: false, message: "No user found with this Pass ID for the selected event." };
+    return { success: false, message: "No user found with this Email/Mobile for the selected event." };
   }
 
   if (user.transactionId?.toLowerCase() !== transactionId.toLowerCase()) {
-    return { success: false, message: "The Transaction ID does not match our records for this pass." };
+    return { success: false, message: "The Transaction ID does not match our records for this user." };
   }
   
   const existingRefunds = await getRefunds();
@@ -924,7 +935,6 @@ export async function requestRefundAction(prevState: any, formData: FormData) {
 
   const event = (await getEvents()).find(e => e.id === eventId);
   if (!event) {
-    // This case should be rare due to the dropdown, but it's good practice
     return { success: false, message: "The selected event could not be found." };
   }
 
@@ -934,11 +944,11 @@ export async function requestRefundAction(prevState: any, formData: FormData) {
     eventName: event.name,
     passId: user.uniqueId,
     userId: user.id,
-    userName: user.name,
-    transactionId: user.transactionId,
-    reason,
+    userName: user.name, // Keep original user name for reference
+    transactionId: transactionId,
     status: 'Pending',
     requestedAt: new Date().toISOString(),
+    ...rest
   };
 
   await addRefundRequest(newRefundRequest);

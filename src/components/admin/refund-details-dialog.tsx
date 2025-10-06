@@ -19,6 +19,7 @@ import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import { CheckCircle, XCircle } from 'lucide-react';
 import { updateRefundStatusAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
+import { Separator } from '../ui/separator';
 
 export function RefundDetailsDialog({ request, children }: { request: RefundRequest, children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
@@ -45,6 +46,13 @@ export function RefundDetailsDialog({ request, children }: { request: RefundRequ
     }
   }, [approveState, rejectState, toast]);
 
+  const DetailRow = ({ label, value }: { label: string, value?: string | number | null }) => (
+    <div className="grid grid-cols-3 items-center gap-4">
+      <Label className="text-right text-muted-foreground">{label}</Label>
+      <p className="col-span-2 font-medium break-words">{value || 'N/A'}</p>
+    </div>
+  );
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
@@ -57,32 +65,26 @@ export function RefundDetailsDialog({ request, children }: { request: RefundRequ
             Review the user's refund request and take action.
           </DialogDescription>
         </DialogHeader>
-        <div className="space-y-4 py-4">
-          <div className="grid grid-cols-3 items-center gap-4">
-            <Label className="text-right">User</Label>
-            <p className="col-span-2 font-medium">{request.userName}</p>
-          </div>
-          <div className="grid grid-cols-3 items-center gap-4">
-            <Label className="text-right">Event</Label>
-            <p className="col-span-2">{request.eventName}</p>
-          </div>
-          <div className="grid grid-cols-3 items-center gap-4">
-            <Label className="text-right">Pass ID</Label>
-            <p className="col-span-2 font-mono">{request.passId}</p>
-          </div>
-          <div className="grid grid-cols-3 items-center gap-4">
-            <Label className="text-right">Transaction ID</Label>
-            <p className="col-span-2 font-mono">{request.transactionId}</p>
-          </div>
-          <div className="grid grid-cols-3 items-start gap-4">
-            <Label className="text-right mt-2">Reason</Label>
+        <div className="space-y-4 py-4 max-h-[60vh] overflow-y-auto pr-2">
+          <h4 className="text-sm font-semibold text-muted-foreground">User & Event Info</h4>
+          <DetailRow label="User Name" value={request.fullName} />
+          <DetailRow label="Email/Mobile" value={request.emailOrPhone} />
+          <DetailRow label="Event Name" value={request.eventName} />
+          <DetailRow label="Pass ID" value={request.passId} />
+          <Separator />
+          <h4 className="text-sm font-semibold text-muted-foreground">Payment Details</h4>
+          <DetailRow label="Payment Method" value={request.paymentMethod} />
+          <DetailRow label="Transaction ID" value={request.transactionId} />
+          <DetailRow label="Payer UPI/Account" value={request.upiIdOrAccount} />
+          <DetailRow label="Payment Date" value={request.paymentDate ? new Date(request.paymentDate).toLocaleDateString() : 'N/A'} />
+          <DetailRow label="Amount Paid" value={`₹${request.amountPaid}`} />
+           <Separator />
+           <div className="grid grid-cols-3 items-start gap-4">
+            <Label className="text-right text-muted-foreground mt-2">Reason</Label>
             <p className="col-span-2 border p-2 rounded-md bg-muted text-sm">{request.reason}</p>
           </div>
            {request.status !== 'Pending' && (
-             <div className="grid grid-cols-3 items-center gap-4">
-              <Label className="text-right">Current Status</Label>
-              <p className="col-span-2 font-semibold">{request.status}</p>
-            </div>
+             <DetailRow label="Current Status" value={request.status} />
            )}
 
             {showRejectionInput && (

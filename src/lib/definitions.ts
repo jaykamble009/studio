@@ -34,6 +34,7 @@ export type User = {
   paymentStatus: 'Paid' | 'Unpaid' | 'Pending' | 'Refunded';
   eventId: string;
   email?: string;
+  emailOrPhone?: string;
   phoneNumber?: string;
   whatsappNumber?: string;
   entered: boolean;
@@ -68,16 +69,19 @@ export type Admin = {
 export type RefundRequest = {
   id: string;
   eventId: string;
-  passId: string;
   eventName: string;
+  passId: string;
+  userId: string;
+  userName: string;
+  fullName: string;
+  emailOrPhone: string;
+  paymentMethod: 'GPay' | 'PhonePe' | 'Paytm';
   transactionId: string;
+  upiIdOrAccount: string;
+  paymentDate: string;
+  amountPaid: number;
   reason: string;
   status: 'Pending' | 'Approved' | 'Rejected';
   requestedAt: string;
-  userId: string;
-  userName: string;
   rejectionReason?: string;
 };
-
-
-
