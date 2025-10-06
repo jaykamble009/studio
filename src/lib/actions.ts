@@ -1,4 +1,5 @@
 
+
 'use server';
 
 import { z } from 'zod';
@@ -940,8 +941,21 @@ export async function requestRefundAction(prevState: any, formData: FormData) {
   }
   
   const existingRefunds = await getRefunds();
-  if (existingRefunds.some(r => r.userId === user.id && r.eventId === eventId)) {
-    return { success: false, message: "A refund request for this pass has already been submitted." };
+  const recentUserRequest = existingRefunds
+    .filter(r => r.userId === user.id)
+    .sort((a, b) => new Date(b.requestedAt).getTime() - new Date(a.requestedAt).getTime())[0];
+
+  if (recentUserRequest) {
+      const fortyEightHours = 48 * 60 * 60 * 1000;
+      const timeSinceLastRequest = new Date().getTime() - new Date(recentUserRequest.requestedAt).getTime();
+      if (timeSinceLastRequest < fortyEightHours) {
+          return { success: false, message: "You cannot request another refund within 48 hours of your previous request. Multiple refund attempts may lead to cancellation." };
+      }
+  }
+
+
+  if (existingRefunds.some(r => r.userId === user.id && r.eventId === eventId && r.status !== 'Rejected')) {
+    return { success: false, message: "A refund request for this pass is already pending or has been approved." };
   }
 
   const event = (await getEvents()).find(e => e.id === eventId);
