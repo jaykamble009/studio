@@ -24,6 +24,7 @@ import {
   Clock,
   Shield,
   CircleDollarSign,
+  Settings,
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { useEffect, useState } from 'react';
@@ -134,14 +135,24 @@ export default function AdminLayout({
               </SidebarMenuButton>
             </SidebarMenuItem>
              {admin?.role === 'Admin' && (
-                <SidebarMenuItem>
-                <SidebarMenuButton asChild isActive={isPageActive(pathname, '/admin/admins')}>
-                    <Link href="/admin/admins">
-                    <Shield />
-                    Admins
-                    </Link>
-                </SidebarMenuButton>
-                </SidebarMenuItem>
+                <>
+                  <SidebarMenuItem>
+                  <SidebarMenuButton asChild isActive={isPageActive(pathname, '/admin/admins')}>
+                      <Link href="/admin/admins">
+                      <Shield />
+                      Admins
+                      </Link>
+                  </SidebarMenuButton>
+                  </SidebarMenuItem>
+                   <SidebarMenuItem>
+                    <SidebarMenuButton asChild isActive={isPageActive(pathname, '/admin/settings')}>
+                        <Link href="/admin/settings">
+                        <Settings />
+                        Settings
+                        </Link>
+                    </SidebarMenuButton>
+                    </SidebarMenuItem>
+                </>
             )}
           </SidebarMenu>
         </SidebarContent>

@@ -193,6 +193,18 @@ export async function deleteAdmin(adminId: string): Promise<void> {
   await writeData(adminsPath, admins);
 }
 
+export async function updateAdmin(adminId: string, updatedData: Partial<Omit<Admin, 'role'>>): Promise<Admin> {
+    const admins = await getAdmins();
+    const adminIndex = admins.findIndex(a => a.id === adminId);
+    if (adminIndex > -1) {
+        admins[adminIndex] = { ...admins[adminIndex], ...updatedData };
+        await writeData(adminsPath, admins);
+        return admins[adminIndex];
+    } else {
+        throw new Error('Admin not found');
+    }
+}
+
 export async function updateRefund(refundId: string, updatedData: Partial<Omit<RefundRequest, 'id'>>): Promise<RefundRequest> {
   const refunds = await getRefunds();
   const refundIndex = refunds.findIndex(r => r.id === refundId);

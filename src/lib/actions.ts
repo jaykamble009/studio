@@ -20,6 +20,7 @@ import {
   addRefundRequest,
   getRefunds,
   updateRefund,
+  updateAdmin,
 } from './data';
 import type { User, AppEvent, EntryLog, Admin, RefundRequest } from './definitions';
 
@@ -1051,4 +1052,64 @@ export async function checkRefundStatusAction(prevState: any, formData: FormData
         requests: userRequests,
         message: `Found ${userRequests.length} request(s).`
     };
+}
+
+
+const updateAdminCredentialsSchema = z.object({
+    loggedInAdminId: z.string(),
+    verificationUid: z.string().min(1, { message: "Verification UID is required." }),
+    currentAdminId: z.string().min(1, { message: "Current Admin ID is required." }),
+    currentPassword: z.string().min(1, { message: "Current Password is required." }),
+    newAdminId: z.string().min(1, { message: "New Admin ID is required." }),
+    newPassword: z.string().min(6, { message: "New Password must be at least 6 characters." }),
+    confirmNewPassword: z.string(),
+}).refine((data) => data.newPassword === data.confirmNewPassword, {
+    message: "New passwords do not match.",
+    path: ["confirmNewPassword"],
+});
+
+export async function updateAdminCredentialsAction(prevState: any, formData: FormData) {
+    const validatedFields = updateAdminCredentialsSchema.safeParse(Object.fromEntries(formData.entries()));
+
+    if (!validatedFields.success) {
+        return { success: false, errors: validatedFields.error.flatten().fieldErrors };
+    }
+
+    const { loggedInAdminId, verificationUid, currentAdminId, currentPassword, newAdminId, newPassword } = validatedFields.data;
+
+    const admins = await getAdmins();
+    const loggedInAdmin = admins.find(a => a.id === loggedInAdminId);
+    
+    if (!loggedInAdmin || loggedInAdmin.role !== 'Admin') {
+        return { success: false, message: "You are not authorized to perform this action." };
+    }
+    
+    const mainAdmin = admins.find(a => a.role === 'Admin');
+    if (!mainAdmin) {
+        return { success: false, message: "Main admin account not found." };
+    }
+
+    if (verificationUid !== mainAdmin.id) {
+        return { success: false, message: "Invalid UID. You are not authorized to change admin credentials." };
+    }
+
+    if (currentAdminId !== mainAdmin.id || currentPassword !== mainAdmin.password) {
+        return { success: false, message: "Current Admin ID or Password is incorrect." };
+    }
+
+    const isNewIdTaken = admins.some(a => a.id.toLowerCase() === newAdminId.toLowerCase() && a.id !== mainAdmin.id);
+    if (isNewIdTaken) {
+        return { success: false, errors: { newAdminId: ["This Admin ID is already taken."] } };
+    }
+
+    try {
+        await updateAdmin(mainAdmin.id, { id: newAdminId, password: newPassword });
+        revalidatePath('/admin/settings');
+        revalidatePath('/admin/admins');
+
+        return { success: true, message: "Admin ID/Password successfully changed. You may need to log in again with the new credentials." };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : "An unknown error occurred.";
+        return { success: false, message: `Failed to update credentials: ${message}` };
+    }
 }
