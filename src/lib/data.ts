@@ -86,7 +86,8 @@ export async function getRefunds(): Promise<RefundRequest[]> {
 }
 
 export async function getAuditLogs(): Promise<AuditLog[]> {
-  return readData<AuditLog>(auditLogPath, auditLogCache);
+  const logs = await readData<AuditLog>(auditLogPath, auditLogCache);
+  return logs.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
 }
 
 

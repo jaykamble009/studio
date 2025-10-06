@@ -2,6 +2,15 @@
   {
     "action": "UPDATE",
     "entityType": "ADMIN",
+    "entityId": "EventsManager",
+    "adminId": "Admin",
+    "details": "Events Manager Default Manager (EventsManager) credentials updated. New ID: EventsManager.",
+    "id": "audit-1759775648342",
+    "timestamp": "2025-10-06T18:34:08.342Z"
+  },
+  {
+    "action": "UPDATE",
+    "entityType": "ADMIN",
     "entityId": "jay@009",
     "adminId": "Admin",
     "details": "Events Manager Jay Kamble  (jay@009) credentials updated. New ID: jay@009.",

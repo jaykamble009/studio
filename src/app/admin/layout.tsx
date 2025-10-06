@@ -28,7 +28,6 @@ import {
   Settings,
   History,
   AlertTriangle,
-  ShieldAlert,
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { useEffect, useState } from 'react';
