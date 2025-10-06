@@ -42,7 +42,7 @@ export default function UsersPage() {
     if (currentAdmin) {
       Promise.all([getEvents(), getUsers()]).then(([eventsData, usersData]) => {
         let adminEvents: AppEvent[];
-        if (currentAdmin.role === 'Admin' || currentAdmin.role === 'EmergencyAdmin') {
+        if (currentAdmin.role === 'Admin') {
           adminEvents = eventsData;
         } else {
           adminEvents = eventsData.filter(e => e.adminId === currentAdmin.id);

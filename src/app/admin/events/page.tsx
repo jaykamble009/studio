@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { EventsTable } from "@/components/admin/events-table";
@@ -23,10 +24,10 @@ export default function EventsPage() {
         const admin = allAdmins.find(a => a.id === adminId);
         setCurrentAdmin(admin || null);
         
-        const isAdminOrEmergency = admin?.role === 'Admin' || admin?.role === 'EmergencyAdmin';
+        const isAdmin = admin?.role === 'Admin';
 
         // Admin sees all events, EventsManager sees only their own.
-        const filteredEvents = isAdminOrEmergency
+        const filteredEvents = isAdmin
             ? allEvents 
             : allEvents.filter(event => event.adminId === admin?.id);
 
@@ -39,7 +40,6 @@ export default function EventsPage() {
   }, []);
 
   const isAdmin = currentAdmin?.role === 'Admin';
-  const isEmergencyAdmin = currentAdmin?.role === 'EmergencyAdmin';
 
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
@@ -50,9 +50,9 @@ export default function EventsPage() {
             <p className="text-muted-foreground">Create, view, and manage all your events.</p>
         </div>
         <div className="flex items-center space-x-2 w-full md:w-auto">
-          {currentAdmin && (isAdmin || isEmergencyAdmin) && (
-            <CreateEventDialog currentAdmin={currentAdmin} disabled={!isAdmin && !isEmergencyAdmin}>
-              <Button disabled={!isAdmin && !isEmergencyAdmin} className="w-full md:w-auto">
+          {currentAdmin && isAdmin && (
+            <CreateEventDialog currentAdmin={currentAdmin} disabled={!isAdmin}>
+              <Button disabled={!isAdmin} className="w-full md:w-auto">
                 <PlusCircle className="mr-2 h-4 w-4" /> Create Event
               </Button>
             </CreateEventDialog>

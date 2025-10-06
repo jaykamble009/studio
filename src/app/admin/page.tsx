@@ -1,3 +1,4 @@
+
 'use client';
 import { Analytics } from "@/components/admin/analytics";
 import { AddUserToEventDialog } from "@/components/admin/add-user-to-event-dialog";
@@ -34,7 +35,7 @@ export default function AdminDashboardPage() {
     if (currentAdmin) {
       Promise.all([getUsers(), getEvents()]).then(([allUsers, allEvents]) => {
         let relevantEvents;
-        if (currentAdmin.role === 'Admin' || currentAdmin.role === 'EmergencyAdmin') {
+        if (currentAdmin.role === 'Admin') {
           relevantEvents = allEvents;
         } else {
           relevantEvents = allEvents.filter(e => e.adminId === currentAdmin.id);
@@ -48,7 +49,7 @@ export default function AdminDashboardPage() {
     }
   }, [currentAdmin]);
 
-  const canAddUser = currentAdmin?.role === 'Admin' || currentAdmin?.role === 'EmergencyAdmin' || (currentAdmin?.role === 'EventsManager' && events.length > 0);
+  const canAddUser = currentAdmin?.role === 'Admin' || (currentAdmin?.role === 'EventsManager' && events.length > 0);
 
 
   return (

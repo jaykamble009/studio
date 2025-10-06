@@ -27,7 +27,6 @@ import {
   CircleDollarSign,
   Settings,
   History,
-  ShieldAlert,
   AlertTriangle,
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
@@ -101,12 +100,11 @@ export default function AdminLayout({
         localStorage.removeItem('lockdownExpiresAt');
       }
 
-      const emergencySessionActive = sessionStorage.getItem('emergencyLockdownActive') === 'true';
+      // Main admin being logged in does not constitute a lockdown itself
+      const lockdownActive = manualLockdownActive;
 
-      const lockdownActive = manualLockdownActive || emergencySessionActive;
-
-      // Show toast only to non-emergency admins when lockdown becomes active
-      if (lockdownActive && !isLockdown && admin?.role !== 'EmergencyAdmin') {
+      // Show toast only to non-main admins when lockdown becomes active
+      if (lockdownActive && !isLockdown && admin?.role !== 'Admin') {
           toast({
               variant: 'destructive',
               title: '⚠️ System is now in Emergency Lockdown Mode.',
@@ -132,25 +130,16 @@ export default function AdminLayout({
   }, [admin, toast, isLockdown]);
 
   const handleLogout = () => {
-    if (admin?.role === 'EmergencyAdmin') {
-      sessionStorage.removeItem('emergencyLockdownActive');
-      sessionStorage.removeItem('emergencyAdminId');
-      localStorage.removeItem('moduleStates'); // Clean up module states on logout
-      toast({
-          title: '✅ Emergency Session Ended',
-          description: 'Normal operations have been resumed for all admins.',
-          className: 'bg-green-500/20 border-green-500 text-white',
-        });
-    }
+    // No special logout for emergency admin anymore
     localStorage.removeItem('adminId');
+    localStorage.removeItem('lockdownExpiresAt');
+    localStorage.removeItem('moduleStates');
     router.replace('/login');
   };
   
   const getRoleBadgeVariant = (role: Admin['role']) => {
     switch (role) {
       case 'Admin':
-        return 'destructive';
-      case 'EmergencyAdmin':
         return 'destructive';
       case 'EventsManager':
         return 'secondary';
@@ -160,13 +149,13 @@ export default function AdminLayout({
   }
 
   const isModuleDisabled = (moduleName: string): boolean => {
-    // EmergencyAdmin is never disabled by module toggles
-    if (admin?.role === 'EmergencyAdmin') return false;
+    // Admin role is never disabled by module toggles or lockdown
+    if (admin?.role === 'Admin') return false;
 
     // Check for a system-wide lockdown first
     if (isLockdown) {
-      // During lockdown, a module is only usable if the Emergency Admin
-      // has explicitly enabled it. Otherwise, it defaults to disabled.
+      // During lockdown, a module is only usable if the Main Admin
+      // has explicitly enabled it via the settings panel. Otherwise, it defaults to disabled.
       return moduleStates[moduleName] !== true;
     }
     
@@ -177,7 +166,7 @@ export default function AdminLayout({
 
   // Determine if the entire fieldset should be disabled
   // This is a broader check. The most specific check should be if a particular page is disabled.
-  const isFieldsetDisabled = isLockdown && admin?.role !== 'EmergencyAdmin';
+  const isFieldsetDisabled = isLockdown && admin?.role !== 'Admin';
 
 
   return (
@@ -188,11 +177,6 @@ export default function AdminLayout({
               <Ticket className="w-8 h-8 text-primary" />
               <h1 className="text-xl font-headline font-semibold">EventPass</h1>
             </div>
-             {admin?.role === 'EmergencyAdmin' && (
-                <div className="w-full p-1 rounded-full bg-destructive/20 text-center animate-pulse">
-                    <span className="text-xs font-bold text-destructive-foreground">EMERGENCY ACCESS</span>
-                </div>
-            )}
         </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>
@@ -264,16 +248,6 @@ export default function AdminLayout({
                     </SidebarMenuItem>
                 </>
             )}
-             {admin?.role === 'EmergencyAdmin' && (
-               <SidebarMenuItem>
-                <SidebarMenuButton asChild isActive={isPageActive(pathname, '/emergency-access')} className={cn("bg-destructive/20 text-destructive-foreground hover:bg-destructive/30 animate-pulse")}>
-                    <Link href="/emergency-access">
-                    <ShieldAlert />
-                    Emergency Access
-                    </Link>
-                </SidebarMenuButton>
-                </SidebarMenuItem>
-            )}
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter>
@@ -316,7 +290,7 @@ export default function AdminLayout({
       </Sidebar>
       <SidebarInset>
          <MobileHeader />
-         {isLockdown && admin?.role !== 'EmergencyAdmin' && (
+         {isLockdown && admin?.role !== 'Admin' && (
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>
@@ -326,7 +300,7 @@ export default function AdminLayout({
                 </div>
               </TooltipTrigger>
               <TooltipContent>
-                <p>Activate or deactivate system-wide lockdown.</p>
+                <p>An admin has initiated a system-wide security lockdown.</p>
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>

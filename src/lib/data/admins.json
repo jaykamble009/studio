@@ -1,3 +1,4 @@
+
 [
   {
     "id": "Admin",
@@ -5,17 +6,6 @@
     "password": "Admin@123",
     "role": "Admin",
     "phoneNumber": "9876543210"
-  },
-  {
-    "id": "NOOPK0636B",
-    "name": "Emergency Admin",
-    "password": "438408513357",
-    "role": "EmergencyAdmin",
-    "phoneNumber": "9999999999",
-    "hasCompletedSetup": true,
-    "pin": "143214",
-    "securityQuestion": "My Girlfriend Name",
-    "securityAnswer": "Babali"
   },
   {
     "id": "EventsManager",

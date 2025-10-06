@@ -40,10 +40,7 @@ export function LoginForm() {
 
   useEffect(() => {
     if (state?.success) {
-      if (state.redirect) {
-        sessionStorage.setItem('emergencyAdminId', state.adminId);
-        router.replace(state.redirect);
-      } else if (state.adminId) {
+      if (state.adminId) {
         localStorage.setItem('adminId', state.adminId);
         router.replace('/admin');
       }
@@ -71,7 +68,6 @@ export function LoginForm() {
               <SelectContent>
                 <SelectItem value="Admin">Admin</SelectItem>
                 <SelectItem value="EventsManager">Events Manager</SelectItem>
-                <SelectItem value="EmergencyAdmin">Emergency Admin</SelectItem>
               </SelectContent>
             </Select>
             {state?.errors?.role && <p className="text-sm text-destructive">{state.errors.role}</p>}

@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import type { Admin } from '@/lib/definitions';
@@ -30,8 +31,6 @@ export function AdminsTable({ admins, currentAdmin }: { admins: Admin[], current
     switch (role) {
       case 'Admin':
         return 'destructive';
-      case 'EmergencyAdmin':
-        return 'destructive';
       case 'EventsManager':
         return 'secondary';
       default:
@@ -39,7 +38,7 @@ export function AdminsTable({ admins, currentAdmin }: { admins: Admin[], current
     }
   }
   
-  const visibleAdmins = admins.filter(admin => admin.role !== 'EmergencyAdmin');
+  const visibleAdmins = admins;
 
   return (
     <div className="rounded-md border">
@@ -54,7 +53,7 @@ export function AdminsTable({ admins, currentAdmin }: { admins: Admin[], current
         </TableHeader>
         <TableBody>
           {visibleAdmins.map((admin) => {
-             const canManage = isAdmin && admin.id !== currentAdmin?.id && admin.role !== 'Admin' && admin.role !== 'EmergencyAdmin';
+             const canManage = isAdmin && admin.id !== currentAdmin?.id && admin.role !== 'Admin';
 
             return (
               <TableRow key={admin.id}>

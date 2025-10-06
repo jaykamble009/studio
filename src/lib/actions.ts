@@ -49,14 +49,6 @@ export async function loginAction(prevState: any, formData: FormData) {
   const admin = admins.find(a => a.id === adminId && a.password === password && a.role === role);
 
   if (admin) {
-    if (admin.role === 'EmergencyAdmin') {
-      const needsSetup = !admin.hasCompletedSetup;
-      return {
-        success: true,
-        redirect: needsSetup ? '/emergency-login?setup=true' : '/emergency-access',
-        adminId: admin.id,
-      };
-    }
     return {
       success: true,
       adminId: admin.id,
@@ -846,7 +838,7 @@ const addAdminSchema = z.object({
   id: z.string().min(1, "Login ID is required"),
   name: z.string().min(1, "Name is required"),
   password: z.string().min(1, "Password is required"),
-  role: z.enum(["Admin", "EventsManager", "EmergencyAdmin"]),
+  role: z.enum(["Admin", "EventsManager"]),
   phoneNumber: z.string().optional(),
 });
 
@@ -1277,34 +1269,5 @@ export async function updateEventsManagerAction(prevState: any, formData: FormDa
     } catch (error) {
         const message = error instanceof Error ? error.message : "An unknown error occurred.";
         return { success: false, message: `Failed to update credentials: ${message}` };
-    }
-}
-
-const emergencyAdminSetupSchema = z.object({
-  adminId: z.string(),
-  pin: z.string().length(6),
-  securityQuestion: z.string().min(1),
-  securityAnswer: z.string().min(1),
-});
-
-export async function completeEmergencyAdminSetupAction(prevState: any, formData: FormData) {
-    const validatedFields = emergencyAdminSetupSchema.safeParse(Object.fromEntries(formData.entries()));
-
-    if (!validatedFields.success) {
-        return {
-            success: false,
-            message: 'Invalid setup data provided.',
-        };
-    }
-    
-    const { adminId, ...securityData } = validatedFields.data;
-
-    try {
-        await updateAdmin(adminId, { ...securityData, hasCompletedSetup: true });
-        revalidatePath('/admin');
-        revalidatePath('/emergency-access');
-        return { success: true, message: 'Setup complete!' };
-    } catch (error) {
-        return { success: false, message: 'Failed to save security settings.' };
     }
 }

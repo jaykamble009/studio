@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState } from "react";
@@ -32,7 +33,7 @@ export function Analytics() {
   useEffect(() => {
     if (currentAdmin) {
         getEvents().then(eventsData => {
-            if (currentAdmin.role === 'Admin' || currentAdmin.role === 'EmergencyAdmin') {
+            if (currentAdmin.role === 'Admin') {
                 setEvents(eventsData);
             } else {
                 const adminEvents = eventsData.filter(event => event.adminId === currentAdmin.id);
@@ -40,7 +41,7 @@ export function Analytics() {
             }
 
             if(eventsData.length > 0 && !selectedEventId) {
-                const adminEvents = currentAdmin.role === 'Admin' || currentAdmin.role === 'EmergencyAdmin' ? eventsData : eventsData.filter(event => event.adminId === currentAdmin.id);
+                const adminEvents = currentAdmin.role === 'Admin' ? eventsData : eventsData.filter(event => event.adminId === currentAdmin.id);
                 if (adminEvents.length > 0) {
                     setSelectedEventId(adminEvents[0].id);
                 }
