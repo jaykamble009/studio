@@ -169,9 +169,6 @@
     0%, 100% { border-color: hsl(var(--destructive)); box-shadow: 0 0 8px hsl(var(--destructive)); }
     50% { border-color: transparent; box-shadow: none; }
   }
-  .animate-blink-border-red {
-    animation: blink-border-red 1.5s infinite;
-  }
 
   @keyframes glow-border {
       0%, 100% { border-color: hsl(var(--destructive) / 0.8); box-shadow: 0 0 5px hsl(var(--destructive) / 0.6); }
@@ -188,6 +185,10 @@
   }
   .animate-glow-text {
     animation: glow-text 2s ease-in-out infinite;
+  }
+  
+  .animate-blink-border-red {
+    animation: blink-border-red 1.5s ease-in-out infinite;
   }
 
   .text-shadow {

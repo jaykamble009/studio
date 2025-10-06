@@ -127,7 +127,7 @@ export default {
         'border-shine': 'border-shine 2s linear infinite',
         'glow-border': 'glow-border 1.5s ease-in-out infinite',
         'glow-text': 'glow-text 2s ease-in-out infinite',
-        'blink-border-red': 'blink-border-red 1.5s infinite',
+        'blink-border-red': 'blink-border-red 1.5s ease-in-out infinite',
       },
        textShadow: {
         sm: '0 1px 2px var(--tw-shadow-color)',
