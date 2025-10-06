@@ -1,4 +1,5 @@
 
+
 'use client';
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -93,7 +94,7 @@ export default function RefundPage() {
   }, [checkState]);
 
   const selectedEvent = events.find(e => e.id === selectedEventId);
-  const showRefundForm = user && !checkState?.cooldown;
+  const showRefundForm = user && !checkState?.cooldown && !checkState?.paymentReturned;
 
 
   return (
@@ -144,6 +145,20 @@ export default function RefundPage() {
                         Submit Another Request
                     </Button>
                 </div>
+              ) : checkState?.paymentReturned ? (
+                <div className="space-y-4 text-center pt-4">
+                    <Alert className="bg-green-500/20 border-green-500 text-white">
+                        <CheckCircle className="h-4 w-4" />
+                        <AlertTitle className="font-bold">Payment Returned Successfully</AlertTitle>
+                        <AlertDescription>
+                            {checkState.message}
+                            {checkState.paidAt && <p className="text-xs mt-1">Paid on: {new Date(checkState.paidAt).toLocaleString()}</p>}
+                        </AlertDescription>
+                    </Alert>
+                    <Button onClick={() => window.location.reload()} className="w-full">
+                        Check Another ID
+                    </Button>
+                 </div>
               ) : checkState?.cooldown && checkState.lastRequestTimestamp ? (
                  <div className="space-y-4 text-center pt-4">
                     <Alert className="bg-yellow-500/20 border-yellow-500 text-white">
@@ -334,3 +349,4 @@ export default function RefundPage() {
 }
 
     
+

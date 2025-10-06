@@ -1,4 +1,5 @@
 
+
 'use server';
 
 import { z } from 'zod';
@@ -23,7 +24,7 @@ import {
   updateAdmin,
   addAuditLog,
 } from './data';
-import type { User, AppEvent, EntryLog, Admin, RefundRequest } from './definitions';
+import type { User, AppEvent, EntryLog, Admin, RefundRequest, AuditLog } from './definitions';
 
 
 const loginSchema = z.object({
@@ -1098,6 +1099,16 @@ export async function checkRefundStatusAction(prevState: any, formData: FormData
 
     const allRefunds = await getRefunds();
     const userRequests = allRefunds.filter(r => r.userId === user.id);
+    
+    const paidRequest = userRequests.find(r => r.status === 'Paid');
+    if (paidRequest) {
+        return {
+            paymentReturned: true,
+            paidAt: paidRequest.paidAt,
+            message: "Payment returned successfully to your account."
+        }
+    }
+
 
     // This block handles the initial check on the refund page
     if (context === 'refund') {
@@ -1202,3 +1213,4 @@ export async function updateAdminCredentialsAction(prevState: any, formData: For
         return { success: false, message: `Failed to update credentials: ${message}` };
     }
 }
+
