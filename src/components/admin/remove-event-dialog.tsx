@@ -17,7 +17,7 @@ import { removeEventAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Trash } from 'lucide-react';
 
-export function RemoveEventDialog({ eventId, children, onEventRemoved }: { eventId: string, children: React.ReactNode, onEventRemoved: () => void }) {
+export function RemoveEventDialog({ eventId, children, disabled }: { eventId: string, children: React.ReactNode, disabled?: boolean }) {
   const [open, setOpen] = useState(false);
   const [state, formAction] = useActionState(removeEventAction, null);
   const { toast } = useToast();
@@ -29,7 +29,6 @@ export function RemoveEventDialog({ eventId, children, onEventRemoved }: { event
           title: "Success",
           description: state.message,
         });
-        onEventRemoved();
         setOpen(false);
       } else {
         toast({
@@ -39,11 +38,19 @@ export function RemoveEventDialog({ eventId, children, onEventRemoved }: { event
         });
       }
     }
-  }, [state, toast, onEventRemoved]);
+  }, [state, toast]);
+  
+  const handleTriggerClick = (e: React.MouseEvent) => {
+    if (disabled) {
+      e.preventDefault();
+      return;
+    }
+    setOpen(true);
+  }
 
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
-      <AlertDialogTrigger asChild>
+      <AlertDialogTrigger asChild onClick={handleTriggerClick}>
         {children}
       </AlertDialogTrigger>
       <AlertDialogContent>

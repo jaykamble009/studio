@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, Trash, ThumbsUp, ThumbsDown, Share2, Eye, CheckCircle, XCircle, ExternalLink } from 'lucide-react';
+import { MoreHorizontal, Trash, ThumbsUp, Share2, Eye, CheckCircle, XCircle, ExternalLink } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -81,7 +81,6 @@ function getUpiTransactionLink(transactionId?: string): string | null {
 
 function StatusActionButton({ userId, status, disabled, children }: { userId: string; status: 'Approved' | 'Rejected', disabled?: boolean, children: React.ReactNode }) {
     const { toast } = useToast();
-    const router = useRouter();
     const [state, formAction, isPending] = useActionState(updateUserStatusAction, null);
 
     useEffect(() => {
@@ -98,7 +97,7 @@ function StatusActionButton({ userId, status, disabled, children }: { userId: st
                 description: state.message,
             });
         }
-    }, [state, toast, router]);
+    }, [state, toast]);
 
     const isDisabled = disabled || isPending;
 
@@ -212,7 +211,7 @@ export function UsersTable({ users, events, admins, currentAdmin }: { users: Use
                 <TableCell className="text-right">
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" className="h-8 w-8 p-0">
+                      <Button variant="ghost" className="h-8 w-8 p-0" disabled={!canManageUser}>
                         <span className="sr-only">Open menu</span>
                         <MoreHorizontal className="h-4 w-4" />
                       </Button>
@@ -264,10 +263,10 @@ export function UsersTable({ users, events, admins, currentAdmin }: { users: Use
                             </SharePassDialog>
                         )}
                       <DropdownMenuSeparator />
-                      <RemoveUserButton userId={user.id} disabled={!canManageUser}>
+                      <RemoveUserButton userId={user.id} disabled={!isAdmin}>
                          <div className={cn(
                             'relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm text-destructive outline-none transition-colors hover:bg-accent hover:text-destructive-foreground',
-                             !canManageUser && "cursor-not-allowed text-muted-foreground hover:bg-transparent hover:text-muted-foreground"
+                             !isAdmin && "cursor-not-allowed text-muted-foreground hover:bg-transparent hover:text-muted-foreground"
                          )}>
                            <Trash className="mr-2 h-4 w-4" />
                            Remove

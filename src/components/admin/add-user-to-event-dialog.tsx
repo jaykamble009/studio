@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState, useActionState } from 'react';
@@ -18,7 +19,7 @@ import { Label } from "@/components/ui/label";
 import { addUserAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
-import { getEvents } from '@/lib/data';
+import { getEvents, getAdmins } from '@/lib/data';
 import {
   Select,
   SelectContent,
@@ -26,7 +27,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { AppEvent } from '@/lib/definitions';
+import { AppEvent, Admin } from '@/lib/definitions';
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -50,15 +51,28 @@ export function AddUserToEventDialog({ children, disabled }: { children: React.R
   const [state, formAction] = useActionState(addUserAction, null);
   const [events, setEvents] = useState<AppEvent[]>([]);
   const [selectedEventId, setSelectedEventId] = useState<string | undefined>();
+  const [currentAdmin, setCurrentAdmin] = useState<Admin | null>(null);
 
   useEffect(() => {
-    getEvents().then(eventsData => {
-        setEvents(eventsData);
-        if (eventsData.length > 0) {
-            setSelectedEventId(eventsData[0].id);
-        }
-    });
+    const adminId = localStorage.getItem('adminId');
+    if (adminId) {
+      getAdmins().then(admins => setCurrentAdmin(admins.find(a => a.id === adminId) || null));
+    }
   }, []);
+
+  useEffect(() => {
+    if (currentAdmin) {
+      getEvents().then(eventsData => {
+          const adminEvents = currentAdmin.role === 'Admin'
+              ? eventsData
+              : eventsData.filter(e => e.adminId === currentAdmin.id);
+          setEvents(adminEvents);
+          if (adminEvents.length > 0) {
+              setSelectedEventId(adminEvents[0].id);
+          }
+      });
+    }
+  }, [currentAdmin]);
 
   useEffect(() => {
     if (state?.message) {
@@ -83,6 +97,8 @@ export function AddUserToEventDialog({ children, disabled }: { children: React.R
     setOpen(isOpen);
   }
 
+  const selectedEvent = events.find(e => e.id === selectedEventId);
+
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>{children}</DialogTrigger>
@@ -94,7 +110,6 @@ export function AddUserToEventDialog({ children, disabled }: { children: React.R
           </DialogDescription>
         </DialogHeader>
         <form action={formAction} className="space-y-4">
-          {selectedEventId && <input type="hidden" name="eventId" value={selectedEventId} />}
           <div className="space-y-2">
             <Label htmlFor="eventId-dialog">Event</Label>
              <Select name="eventId" value={selectedEventId} onValueChange={setSelectedEventId} required>
@@ -107,34 +122,51 @@ export function AddUserToEventDialog({ children, disabled }: { children: React.R
                         {event.name}
                     </SelectItem>
                     ))}
+                    {events.length === 0 && <SelectItem value="no-events" disabled>No events available</SelectItem>}
                 </SelectContent>
             </Select>
+            {state?.errors?.eventId && <p className="text-xs text-destructive">{state.errors.eventId[0]}</p>}
           </div>
           <div className="space-y-2">
             <Label htmlFor="name-dialog">Full Name</Label>
             <Input id="name-dialog" name="name" required/>
-            {state?.errors?.name && <p className="text-xs text-destructive">{state.errors.name}</p>}
+            {state?.errors?.name && <p className="text-xs text-destructive">{state.errors.name[0]}</p>}
           </div>
           <div className="space-y-2">
             <Label htmlFor="standard-dialog">Grade/Class</Label>
             <Input id="standard-dialog" name="standard" required/>
-            {state?.errors?.standard && <p className="text-xs text-destructive">{state.errors.standard}</p>}
+            {state?.errors?.standard && <p className="text-xs text-destructive">{state.errors.standard[0]}</p>}
           </div>
           <div className="space-y-2">
             <Label htmlFor="department-dialog">Department</Label>
             <Input id="department-dialog" name="department" required/>
-             {state?.errors?.department && <p className="text-xs text-destructive">{state.errors.department}</p>}
+             {state?.errors?.department && <p className="text-xs text-destructive">{state.errors.department[0]}</p>}
           </div>
           <div className="space-y-2">
             <Label htmlFor="phoneNumber-dialog">Contact Number</Label>
-            <Input id="phoneNumber-dialog" name="phoneNumber" type="tel" required/>
-             {state?.errors?.phoneNumber && <p className="text-xs text-destructive">{state.errors.phoneNumber}</p>}
+            <Input id="phoneNumber-dialog" name="phoneNumber" type="tel" maxLength={10} required/>
+             {state?.errors?.phoneNumber && <p className="text-xs text-destructive">{state.errors.phoneNumber[0]}</p>}
           </div>
            <div className="space-y-2">
             <Label htmlFor="email-dialog">Email</Label>
             <Input id="email-dialog" name="email" type="email" required/>
-             {state?.errors?.email && <p className="text-xs text-destructive">{state.errors.email}</p>}
+             {state?.errors?.email && <p className="text-xs text-destructive">{state.errors.email[0]}</p>}
           </div>
+           {selectedEvent?.eventType === 'Paid' && (
+             <div className="space-y-2">
+                <Label htmlFor="paymentStatus">Payment Status</Label>
+                <Select name="paymentStatus" defaultValue="Pending">
+                    <SelectTrigger>
+                        <SelectValue placeholder="Select payment status" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="Paid">Paid</SelectItem>
+                        <SelectItem value="Pending">Pending</SelectItem>
+                    </SelectContent>
+                </Select>
+                 {state?.errors?.paymentStatus && <p className="text-xs text-destructive">{state.errors.paymentStatus[0]}</p>}
+              </div>
+          )}
           <DialogFooter>
             <DialogClose asChild>
               <Button type="button" variant="outline">Cancel</Button>

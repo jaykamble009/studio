@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useActionState, useEffect, useState } from 'react';
@@ -12,14 +13,6 @@ import { AlertCircle, Clock, ArrowLeft } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import { Admin, AppEvent, User } from '@/lib/definitions';
 import { getAdmins } from '@/lib/data';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { getEvents } from '@/lib/data';
 
 
 function SubmitButton() {

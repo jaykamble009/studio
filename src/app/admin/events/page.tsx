@@ -40,6 +40,10 @@ export default function EventsPage() {
 
   const isAdmin = currentAdmin?.role === 'Admin';
 
+  if (loading) {
+    return <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">Loading events...</div>
+  }
+
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 md:gap-2">

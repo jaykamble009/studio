@@ -1,9 +1,8 @@
 
 'use client';
 import { Analytics } from "@/components/admin/analytics";
-import { AddUserToEventDialog } from "@/components/admin/add-user-to-event-dialog";
 import { Button } from "@/components/ui/button";
-import { UserPlus, QrCode } from "lucide-react";
+import { QrCode } from "lucide-react";
 import { UsersTable } from "@/components/admin/users-table";
 import { getUsers, getEvents, getAdmins } from "@/lib/data";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -25,9 +24,11 @@ export default function AdminDashboardPage() {
         const admin = allAdmins.find(a => a.id === adminId);
         setCurrentAdmin(admin || null);
         setAdmins(allAdmins);
+        setLoading(false);
       });
+    } else {
+      setLoading(false);
     }
-    setLoading(false);
   }, []);
 
   useEffect(() => {
@@ -48,9 +49,6 @@ export default function AdminDashboardPage() {
     }
   }, [currentAdmin]);
 
-  const canAddUser = currentAdmin?.role === 'Admin' || (currentAdmin?.role === 'EventsManager' && events.length > 0);
-
-
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
       <div className="flex items-center justify-between space-y-2">
@@ -61,11 +59,6 @@ export default function AdminDashboardPage() {
                 <QrCode className="mr-2 h-4 w-4" /> Scan QR
              </Link>
           </Button>
-           <AddUserToEventDialog disabled={!canAddUser}>
-             <Button disabled={!canAddUser}>
-                <UserPlus className="mr-2 h-4 w-4" /> Add User
-             </Button>
-          </AddUserToEventDialog>
         </div>
       </div>
       <Analytics />

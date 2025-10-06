@@ -32,13 +32,6 @@ import { useRouter } from 'next/navigation';
 export function EventsTable({ events, currentAdmin }: { events: AppEvent[], currentAdmin?: Admin | null }) {
   const { toast } = useToast();
   const router = useRouter();
-
-  const handleEventRemoved = () => {
-    toast({
-      title: "Action Queued",
-      description: "Event removal is in progress. The list will update shortly."
-    });
-  };
   
   const isAdmin = currentAdmin?.role === 'Admin';
   
@@ -102,10 +95,10 @@ export function EventsTable({ events, currentAdmin }: { events: AppEvent[], curr
                             </button>
                          </EditEventDialog>
                         <DropdownMenuSeparator />
-                        <RemoveEventDialog eventId={event.id} onEventRemoved={handleEventRemoved}>
+                        <RemoveEventDialog eventId={event.id} disabled={!isAdmin}>
                            <div className={cn(
                                'relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm text-destructive outline-none transition-colors hover:bg-accent hover:text-destructive-foreground',
-                               !canManage && 'cursor-not-allowed text-muted-foreground hover:bg-transparent hover:text-muted-foreground'
+                               !isAdmin && 'cursor-not-allowed text-muted-foreground hover:bg-transparent hover:text-muted-foreground'
                            )}>
                              <Trash className="mr-2 h-4 w-4" />
                              Remove
@@ -200,10 +193,10 @@ export function EventsTable({ events, currentAdmin }: { events: AppEvent[], curr
                           </button>
                          </EditEventDialog>
                         <DropdownMenuSeparator />
-                        <RemoveEventDialog eventId={event.id} onEventRemoved={handleEventRemoved}>
+                        <RemoveEventDialog eventId={event.id} disabled={!isAdmin}>
                            <div className={cn(
                                'relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm text-destructive outline-none transition-colors hover:bg-accent hover:text-destructive-foreground',
-                               !canManage && 'cursor-not-allowed text-muted-foreground hover:bg-transparent hover:text-muted-foreground'
+                               !isAdmin && 'cursor-not-allowed text-muted-foreground hover:bg-transparent hover:text-muted-foreground'
                            )}>
                              <Trash className="mr-2 h-4 w-4" />
                              Remove
