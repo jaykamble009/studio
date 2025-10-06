@@ -91,4 +91,12 @@ export type RefundRequest = {
   agreedToTerms?: boolean;
 };
 
-
+export type AuditLog = {
+  id: string;
+  action: 'CREATE' | 'UPDATE' | 'DELETE' | 'STATUS_CHANGE';
+  entityType: 'EVENT' | 'USER' | 'ADMIN' | 'REFUND';
+  entityId: string;
+  adminId: string;
+  timestamp: string;
+  details: string;
+};

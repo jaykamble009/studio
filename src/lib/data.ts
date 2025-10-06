@@ -3,13 +3,15 @@
 
 import fs from 'fs/promises';
 import path from 'path';
-import type { AppEvent, User, EntryLog, Admin, RefundRequest } from '@/lib/definitions';
+import type { AppEvent, User, EntryLog, Admin, RefundRequest, AuditLog } from '@/lib/definitions';
 
-const eventsPath = path.join(process.cwd(), 'src/lib/data/events.json');
-const usersPath = path.join(process.cwd(), 'src/lib/data/users.json');
-const logsPath = path.join(process.cwd(), 'src/lib/data/logs.json');
-const adminsPath = path.join(process.cwd(), 'src/lib/data/admins.json');
-const refundsPath = path.join(process.cwd(), 'src/lib/data/refunds.json');
+const dataDir = path.join(process.cwd(), 'src/lib/data');
+const eventsPath = path.join(dataDir, 'events.json');
+const usersPath = path.join(dataDir, 'users.json');
+const logsPath = path.join(dataDir, 'logs.json');
+const adminsPath = path.join(dataDir, 'admins.json');
+const refundsPath = path.join(dataDir, 'refunds.json');
+const auditLogPath = path.join(dataDir, 'audit-log.json');
 
 
 type Cache<T> = {
@@ -24,6 +26,7 @@ const usersCache: Cache<User> = { data: null, timestamp: null };
 const logsCache: Cache<EntryLog> = { data: null, timestamp: null };
 const adminsCache: Cache<Admin> = { data: null, timestamp: null };
 const refundsCache: Cache<RefundRequest> = { data: null, timestamp: null };
+const auditLogCache: Cache<AuditLog> = { data: null, timestamp: null };
 
 
 async function readData<T>(filePath: string, cache: Cache<T>): Promise<T[]> {
@@ -40,6 +43,7 @@ async function readData<T>(filePath: string, cache: Cache<T>): Promise<T[]> {
     return parsedData;
   } catch (error: any) {
     if (error.code === 'ENOENT') {
+      await fs.mkdir(dataDir, { recursive: true });
       await writeData(filePath, []);
       return []; // File doesn't exist, create it and return empty array
     }
@@ -53,6 +57,7 @@ function invalidateCache() {
     logsCache.timestamp = null;
     adminsCache.timestamp = null;
     refundsCache.timestamp = null;
+    auditLogCache.timestamp = null;
 }
 
 async function writeData<T>(filePath: string, data: T[]): Promise<void> {
@@ -78,6 +83,10 @@ export async function getAdmins(): Promise<Admin[]> {
 
 export async function getRefunds(): Promise<RefundRequest[]> {
   return readData<RefundRequest>(refundsPath, refundsCache);
+}
+
+export async function getAuditLogs(): Promise<AuditLog[]> {
+  return readData<AuditLog>(auditLogPath, auditLogCache);
 }
 
 
@@ -109,6 +118,17 @@ export async function addRefundRequest(request: RefundRequest): Promise<void> {
     const requests = await getRefunds();
     requests.push(request);
     await writeData(refundsPath, requests);
+}
+
+export async function addAuditLog(log: Omit<AuditLog, 'id' | 'timestamp'>): Promise<void> {
+    const logs = await getAuditLogs();
+    const newLog: AuditLog = {
+      ...log,
+      id: `audit-${Date.now()}`,
+      timestamp: new Date().toISOString(),
+    };
+    logs.unshift(newLog);
+    await writeData(auditLogPath, logs);
 }
 
 

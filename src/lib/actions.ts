@@ -1,5 +1,4 @@
 
-
 'use server';
 
 import { z } from 'zod';
@@ -22,6 +21,7 @@ import {
   getRefunds,
   updateRefund,
   updateAdmin,
+  addAuditLog,
 } from './data';
 import type { User, AppEvent, EntryLog, Admin, RefundRequest } from './definitions';
 
@@ -343,6 +343,14 @@ export async function createEventAction(prevState: any, formData: FormData) {
   };
 
   await addEvent(newEvent);
+
+  await addAuditLog({
+    action: 'CREATE',
+    entityType: 'EVENT',
+    entityId: newEvent.id,
+    adminId: creatorId,
+    details: `Event "${newEvent.name}" was created.`,
+  });
 
   revalidatePath('/admin/events');
   revalidatePath('/admin/users');
@@ -1178,6 +1186,13 @@ export async function updateAdminCredentialsAction(prevState: any, formData: For
 
     try {
         await updateAdmin(mainAdmin.id, { id: newAdminId, password: newPassword });
+        await addAuditLog({
+            action: 'UPDATE',
+            entityType: 'ADMIN',
+            entityId: mainAdmin.id,
+            adminId: loggedInAdminId,
+            details: `Main admin credentials changed. New ID: ${newAdminId}.`,
+        });
         revalidatePath('/admin/settings');
         revalidatePath('/admin/admins');
 
