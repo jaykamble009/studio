@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useActionState } from 'react';
@@ -65,6 +66,7 @@ export function LoginForm() {
               <SelectContent>
                 <SelectItem value="Admin">Admin</SelectItem>
                 <SelectItem value="EventsManager">Events Manager</SelectItem>
+                <SelectItem value="EmergencyAdmin">Emergency Admin</SelectItem>
               </SelectContent>
             </Select>
             {state?.errors?.role && <p className="text-sm text-destructive">{state.errors.role}</p>}

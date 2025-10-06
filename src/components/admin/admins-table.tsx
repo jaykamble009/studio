@@ -1,3 +1,4 @@
+
 'use client';
 
 import type { Admin } from '@/lib/definitions';
@@ -25,6 +26,19 @@ import { cn } from '@/lib/utils';
 export function AdminsTable({ admins, currentAdmin }: { admins: Admin[], currentAdmin: Admin | null }) {
   const isAdmin = currentAdmin?.role === 'Admin';
 
+  const getRoleBadgeVariant = (role: Admin['role']) => {
+    switch (role) {
+      case 'Admin':
+        return 'destructive';
+      case 'EmergencyAdmin':
+        return 'destructive';
+      case 'EventsManager':
+        return 'secondary';
+      default:
+        return 'default';
+    }
+  }
+
   return (
     <div className="rounded-md border">
       <Table>
@@ -38,14 +52,14 @@ export function AdminsTable({ admins, currentAdmin }: { admins: Admin[], current
         </TableHeader>
         <TableBody>
           {admins.map((admin) => {
-             const canManage = isAdmin && admin.id !== currentAdmin?.id && admin.role !== 'Admin';
+             const canManage = isAdmin && admin.id !== currentAdmin?.id && admin.role !== 'Admin' && admin.role !== 'EmergencyAdmin';
 
             return (
               <TableRow key={admin.id}>
                 <TableCell className="font-medium">{admin.name}</TableCell>
                 <TableCell>{admin.id}</TableCell>
                 <TableCell>
-                  <Badge variant={admin.role === 'Admin' ? 'destructive' : 'secondary'}>
+                  <Badge variant={getRoleBadgeVariant(admin.role)}>
                     {admin.role}
                   </Badge>
                 </TableCell>

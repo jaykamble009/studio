@@ -49,6 +49,9 @@ export async function loginAction(prevState: any, formData: FormData) {
   const admin = admins.find(a => a.id === adminId && a.password === password && a.role === role);
 
   if (admin) {
+    if (admin.role === 'EmergencyAdmin') {
+      redirect('/emergency-login');
+    }
     return {
       success: true,
       adminId: admin.id,
@@ -838,7 +841,7 @@ const addAdminSchema = z.object({
   id: z.string().min(1, "Login ID is required"),
   name: z.string().min(1, "Name is required"),
   password: z.string().min(1, "Password is required"),
-  role: z.enum(["Admin", "EventsManager"]),
+  role: z.enum(["Admin", "EventsManager", "EmergencyAdmin"]),
   phoneNumber: z.string().optional(),
 });
 

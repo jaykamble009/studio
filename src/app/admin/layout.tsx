@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import {
@@ -26,6 +27,7 @@ import {
   CircleDollarSign,
   Settings,
   History,
+  ShieldAlert
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { useEffect, useState } from 'react';
@@ -83,6 +85,20 @@ export default function AdminLayout({
     localStorage.removeItem('adminId');
     router.replace('/login');
   };
+  
+  const getRoleBadgeVariant = (role: Admin['role']) => {
+    switch (role) {
+      case 'Admin':
+        return 'destructive';
+      case 'EmergencyAdmin':
+        return 'destructive';
+      case 'EventsManager':
+        return 'secondary';
+      default:
+        return 'default';
+    }
+  }
+
 
   return (
     <SidebarProvider>
@@ -163,6 +179,16 @@ export default function AdminLayout({
                     </SidebarMenuItem>
                 </>
             )}
+             {admin?.role === 'EmergencyAdmin' && (
+               <SidebarMenuItem>
+                <SidebarMenuButton asChild isActive={isPageActive(pathname, '/emergency-login')}>
+                    <Link href="/emergency-login">
+                    <ShieldAlert />
+                    Emergency Access
+                    </Link>
+                </SidebarMenuButton>
+                </SidebarMenuItem>
+            )}
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter>
@@ -173,7 +199,7 @@ export default function AdminLayout({
                 </Avatar>
                 <div className="flex flex-col">
                   <span className="text-sm font-medium">{admin?.id}</span>
-                  {admin && <Badge variant={admin.role === 'Admin' ? 'destructive' : 'secondary'} className="w-fit">{admin.role}</Badge>}
+                  {admin && <Badge variant={getRoleBadgeVariant(admin.role)} className="w-fit">{admin.role}</Badge>}
                 </div>
               </div>
               <div className="flex items-center gap-1">
