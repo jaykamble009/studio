@@ -697,7 +697,7 @@ export async function registerUserAction(prevState: any, formData: FormData) {
     if (existingUser) {
       return { 
         success: false, 
-        message: `Registration Failed. A user with this email or phone number is already registered for this event.` 
+        message: 'You can register for each event only once. If a new event is available, you can register for that event. You cannot register multiple times for the same event.'
       };
     }
   }
