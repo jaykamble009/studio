@@ -79,37 +79,63 @@ export default function AdminLayout({
         setAdmin(currentAdmin || null);
         if (!currentAdmin) {
           handleLogout();
-        } else {
-           // Check if another admin has triggered emergency lockdown
-           const lockdownActive = sessionStorage.getItem('emergencyLockdownActive') === 'true';
-           if (lockdownActive && currentAdmin.role !== 'EmergencyAdmin') {
-               setIsLockdown(true);
-               toast({
-                   variant: 'destructive',
-                   title: '🚨 Emergency Access Detected!',
-                   description: 'System is temporarily locked for security reasons.',
-               })
-           }
         }
       });
     } else {
       router.replace('/login');
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [router, pathname]);
 
+
+   useEffect(() => {
+    const checkLockdownStatus = () => {
+      const lockdownExpiresAt = localStorage.getItem('lockdownExpiresAt');
+      const now = new Date().getTime();
+      
+      let active = false;
+      if (lockdownExpiresAt && now < parseInt(lockdownExpiresAt, 10)) {
+        active = true;
+      } else if (lockdownExpiresAt) {
+        // Lockdown expired, so remove it
+        localStorage.removeItem('lockdownExpiresAt');
+      }
+
+      const isEmergencySession = sessionStorage.getItem('emergencyAdminId') === admin?.id;
+      
+      // An emergency session also triggers a visual lockdown for other admins
+      const emergencyLockdownForOthers = sessionStorage.getItem('emergencyLockdownActive') === 'true' && admin?.role !== 'EmergencyAdmin';
+
+      const lockdownActive = active || emergencyLockdownForOthers;
+
+      if (lockdownActive && !isLockdown) {
+          toast({
+              variant: 'destructive',
+              title: '🚨 Emergency Lockdown Active!',
+              description: 'System is temporarily locked for security reasons.',
+          });
+      }
+      setIsLockdown(lockdownActive);
+    };
+
+    checkLockdownStatus();
+    // Check status every 5 seconds to update UI if lockdown expires
+    const interval = setInterval(checkLockdownStatus, 5000);
+    return () => clearInterval(interval);
+
+  }, [admin, toast, isLockdown]);
+
   const handleLogout = () => {
-    // If the emergency admin is logging out, release the lockdown
+    // If the emergency admin is logging out, release the session-based lockdown
     if (admin?.role === 'EmergencyAdmin') {
       sessionStorage.removeItem('emergencyLockdownActive');
-       toast({
-          title: '✅ System Restored',
+      sessionStorage.removeItem('emergencyAdminId');
+      toast({
+          title: '✅ Emergency Session Ended',
           description: 'Normal operations have been resumed for all admins.',
           className: 'bg-green-500/20 border-green-500 text-white',
         });
     }
     localStorage.removeItem('adminId');
-    sessionStorage.removeItem('emergencyAdminId');
     router.replace('/login');
   };
   
@@ -263,13 +289,13 @@ export default function AdminLayout({
       </Sidebar>
       <SidebarInset>
          <MobileHeader />
-         {isLockdown && (
-            <div className="flex items-center justify-center gap-2 bg-destructive text-destructive-foreground p-2 animate-glow-border border-y-2 border-destructive">
-                <AlertTriangle className="h-5 w-5" />
-                <span className="font-bold text-sm">⚠️ EMERGENCY ACCESS ACTIVE — SYSTEM UNDER LOCKDOWN</span>
+         {isLockdown && admin?.role !== 'EmergencyAdmin' && (
+            <div className="flex items-center justify-center gap-2 bg-destructive text-destructive-foreground p-2 animate-blink-border-red border-y-2 border-destructive">
+                <AlertTriangle className="h-5 w-5 animate-pulse" />
+                <span className="font-bold text-sm tracking-wider">EMERGENCY – SECURITY LOCKDOWN ACTIVE</span>
             </div>
           )}
-          <fieldset disabled={isLockdown}>
+          <fieldset disabled={isLockdown && admin?.role !== 'EmergencyAdmin'}>
              {children}
           </fieldset>
       </SidebarInset>
