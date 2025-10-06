@@ -39,13 +39,12 @@ export function LoginForm() {
   
 
   useEffect(() => {
+    // This effect is no longer needed as redirect is handled by the action
+    // A successful action will automatically navigate to the new page.
     if (state?.success) {
-      if (state.adminId) {
-        localStorage.setItem('adminId', state.adminId);
-        router.replace('/admin');
-      }
+      localStorage.setItem('adminId', state.adminId);
     }
-  }, [state, router]);
+  }, [state]);
 
 
   return (
