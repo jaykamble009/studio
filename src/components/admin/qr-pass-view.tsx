@@ -75,6 +75,14 @@ export function QrPassView({ user, event, eventAdmin }: { user: User; event: App
                     Contact: {event.contactInfo || '9561274934'}
                 </a>
             </div>
+            <div className="pt-2">
+              <a href="https://instagram.com/jay_kamble_009" target="_blank" rel="noopener noreferrer" className="footer-pill !inline-flex !relative">
+                <div>
+                  <span>Created by Jay Kamble</span>
+                    <InstagramLogo className="h-6 w-6" />
+                </div>
+              </a>
+            </div>
         </CardContent>
         </Card>
       <Button onClick={handleDownload} className="w-full">
