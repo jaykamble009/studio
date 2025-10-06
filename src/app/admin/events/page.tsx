@@ -10,7 +10,6 @@ import { getEvents, getAdmins } from "@/lib/data";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { AppEvent, Admin } from "@/lib/definitions";
 import { useEffect, useState } from "react";
-import { EmergencyContactBanner } from "@/components/admin/emergency-contact-banner";
 
 export default function EventsPage() {
   const [events, setEvents] = useState<AppEvent[]>([]);
@@ -43,7 +42,6 @@ export default function EventsPage() {
 
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
-      <EmergencyContactBanner />
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 md:gap-2">
         <div>
             <h2 className="text-3xl font-bold tracking-tight font-headline">Events</h2>

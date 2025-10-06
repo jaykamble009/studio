@@ -10,7 +10,6 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import Link from "next/link";
 import { User, Admin, AppEvent } from "@/lib/definitions";
 import { useEffect, useState } from "react";
-import { EmergencyContactBanner } from "@/components/admin/emergency-contact-banner";
 
 export default function AdminDashboardPage() {
   const [pendingUsers, setPendingUsers] = useState<User[]>([]);
@@ -54,7 +53,6 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
-      <EmergencyContactBanner />
       <div className="flex items-center justify-between space-y-2">
         <h2 className="text-3xl font-bold tracking-tight font-headline">Dashboard</h2>
         <div className="flex items-center space-x-2">

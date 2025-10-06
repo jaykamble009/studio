@@ -49,9 +49,6 @@ import {
 import { MobileHeader } from '@/components/admin/mobile-header';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
-import { PartyPopper } from 'lucide-react';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-
 
 const isPageActive = (pathname: string, path: string) => {
   if (path === '/admin') {
@@ -68,7 +65,6 @@ export default function AdminLayout({
   const [admin, setAdmin] = useState<Admin | null>(null);
   const router = useRouter();
   const pathname = usePathname();
-  const [isLockdown, setIsLockdown] = useState(false);
   const [moduleStates, setModuleStates] = useState<Record<string, boolean>>({});
   const { toast } = useToast();
 
@@ -89,50 +85,21 @@ export default function AdminLayout({
 
 
    useEffect(() => {
-    const checkLockdownStatus = () => {
-      const lockdownExpiresAt = localStorage.getItem('lockdownExpiresAt');
-      const now = new Date().getTime();
-      
-      let manualLockdownActive = false;
-      if (lockdownExpiresAt && now < parseInt(lockdownExpiresAt, 10)) {
-        manualLockdownActive = true;
-      } else if (lockdownExpiresAt) {
-        localStorage.removeItem('lockdownExpiresAt');
-      }
-
-      // Main admin being logged in does not constitute a lockdown itself
-      const lockdownActive = manualLockdownActive;
-
-      // Show toast only to non-main admins when lockdown becomes active
-      if (lockdownActive && !isLockdown && admin?.role !== 'Admin') {
-          toast({
-              variant: 'destructive',
-              title: '⚠️ System is now in Emergency Lockdown Mode.',
-              description: 'All standard functions are disabled.',
-          });
-      }
-      setIsLockdown(lockdownActive);
-    };
-
     const checkModuleStatus = () => {
         const states = JSON.parse(localStorage.getItem('moduleStates') || '{}');
         setModuleStates(states);
     };
 
-    checkLockdownStatus();
     checkModuleStatus();
     const interval = setInterval(() => {
-        checkLockdownStatus();
         checkModuleStatus();
     }, 5000);
     return () => clearInterval(interval);
 
-  }, [admin, toast, isLockdown]);
+  }, [admin, toast]);
 
   const handleLogout = () => {
-    // No special logout for emergency admin anymore
     localStorage.removeItem('adminId');
-    localStorage.removeItem('lockdownExpiresAt');
     localStorage.removeItem('moduleStates');
     router.replace('/login');
   };
@@ -149,24 +116,14 @@ export default function AdminLayout({
   }
 
   const isModuleDisabled = (moduleName: string): boolean => {
-    // Admin role is never disabled by module toggles or lockdown
     if (admin?.role === 'Admin') return false;
 
-    // Check for a system-wide lockdown first
-    if (isLockdown) {
-      // During lockdown, a module is only usable if the Main Admin
-      // has explicitly enabled it via the settings panel. Otherwise, it defaults to disabled.
-      return moduleStates[moduleName] !== true;
-    }
-    
-    // If not in lockdown, the module is enabled by default
-    return false;
+    // A module is disabled for non-admins if its state is explicitly set to false.
+    // If a module state is not present, it defaults to enabled.
+    return moduleStates[moduleName] === false;
   };
 
-
-  // Determine if the entire fieldset should be disabled
-  // This is a broader check. The most specific check should be if a particular page is disabled.
-  const isFieldsetDisabled = isLockdown && admin?.role !== 'Admin';
+  const isFieldsetDisabled = admin?.role !== 'Admin' && Object.values(moduleStates).some(state => state === false);
 
 
   return (
@@ -290,21 +247,6 @@ export default function AdminLayout({
       </Sidebar>
       <SidebarInset>
          <MobileHeader />
-         {isLockdown && admin?.role !== 'Admin' && (
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <div className="flex items-center justify-center gap-2 bg-destructive text-destructive-foreground p-2 animate-blink-bg-red">
-                    <AlertTriangle className="h-5 w-5" />
-                    <span className="font-bold text-sm tracking-wider">SECURITY LOCKDOWN ACTIVE</span>
-                </div>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>An admin has initiated a system-wide security lockdown.</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-          )}
           <fieldset disabled={isFieldsetDisabled}>
              {children}
           </fieldset>
