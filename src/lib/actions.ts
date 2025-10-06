@@ -890,11 +890,18 @@ export async function removeAdminAction(prevState: any, formData: FormData) {
 const refundRequestSchema = z.object({
   passId: z.string().min(1, 'Pass ID is required.'),
   eventId: z.string().min(1, 'Please select an event.'),
-  reason: z.string().min(10, 'Please provide a reason for your refund request (at least 10 characters).'),
+  fullName: z.string().min(1),
+  emailOrPhone: z.string().min(1),
+  amountPaid: z.preprocess((val) => Number(val), z.number()),
+  paymentMethod: z.enum(['GPay', 'PhonePe', 'Paytm']),
+  upiIdOrAccount: z.string().min(3, { message: 'A valid UPI ID is required.'}),
+  transactionId: z.string().optional(),
+  reason: z.string().min(10, 'Please provide a reason (at least 10 characters).'),
   agreedToTerms: z.literal('on', {
     errorMap: () => ({ message: 'You must agree to the terms and conditions.' }),
   }),
 });
+
 
 function getRefundCharge(amount: number): { percentage: number; charge: number; finalAmount: number } {
   let percentage = 0;
@@ -919,17 +926,13 @@ export async function requestRefundAction(prevState: any, formData: FormData) {
     };
   }
 
-  const { passId, eventId, reason } = validatedFields.data;
+  const { passId, eventId, reason, fullName, emailOrPhone, amountPaid, paymentMethod, upiIdOrAccount, transactionId } = validatedFields.data;
 
   const users = await getUsers();
-  const user = users.find(u => u.uniqueId.toLowerCase() === passId.toLowerCase());
+  const user = users.find(u => u.uniqueId.toLowerCase() === passId.toLowerCase() && u.eventId === eventId);
   
   if (!user) {
-    return { success: false, message: "No user found with this Pass ID." };
-  }
-  
-  if (user.eventId !== eventId) {
-    return { success: false, message: "This Pass ID is not associated with the selected event." };
+    return { success: false, message: "No user found with this Pass ID for the selected event." };
   }
 
   if (!user.transactionId) {
@@ -955,17 +958,17 @@ export async function requestRefundAction(prevState: any, formData: FormData) {
     passId: user.uniqueId,
     userId: user.id,
     userName: user.name,
-    fullName: user.name,
-    emailOrPhone: user.emailOrPhone || user.email || user.phoneNumber || '',
-    paymentMethod: 'GPay', // This can be updated if more methods are added
+    fullName: fullName,
+    emailOrPhone: emailOrPhone,
+    paymentMethod: paymentMethod,
     transactionId: user.transactionId,
-    upiIdOrAccount: 'N/A', // Assuming not collected at registration
+    upiIdOrAccount: upiIdOrAccount,
     paymentDate: 'N/A', // Assuming not collected at registration
     amountPaid: event.eventFee,
     refundCharge: charge,
     finalRefundAmount: finalAmount,
     reason: reason,
-agreedToTerms: true,
+    agreedToTerms: true,
     status: 'Pending',
     requestedAt: new Date().toISOString(),
   };
@@ -976,7 +979,7 @@ agreedToTerms: true,
 
   return {
     success: true,
-    message: 'Your refund request has been successfully submitted. The event admin will review it shortly.',
+    message: 'Refund request submitted successfully. Refund will be processed to your specified UPI ID within 2 days.',
   };
 }
 

@@ -17,6 +17,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Separator } from '@/components/ui/separator';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 
 function SubmitButton({ disabled }: { disabled?: boolean }) {
   const { pending } = useFormStatus();
@@ -83,6 +84,7 @@ export default function RefundPage() {
     }
   }, [checkState]);
 
+  const selectedEvent = events.find(e => e.id === selectedEventId);
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-transparent p-4">
@@ -149,6 +151,11 @@ export default function RefundPage() {
                 <form action={requestFormAction} className="space-y-4 pt-4">
                     <input type="hidden" name="passId" value={user.uniqueId} />
                     <input type="hidden" name="eventId" value={selectedEventId} />
+                    <input type="hidden" name="fullName" value={user.name} />
+                    <input type="hidden" name="emailOrPhone" value={user.email || user.phoneNumber || ''} />
+                    <input type="hidden" name="transactionId" value={user.transactionId} />
+                    {selectedEvent && <input type="hidden" name="amountPaid" value={selectedEvent.eventFee} />}
+
                     
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                        <div className="space-y-2">
@@ -157,7 +164,7 @@ export default function RefundPage() {
                       </div>
                        <div className="space-y-2">
                           <Label>Registered Email / Mobile</Label>
-                          <Input value={user.emailOrPhone} disabled className="form-field" />
+                          <Input value={user.email || user.phoneNumber} disabled className="form-field" />
                       </div>
                     </div>
 
@@ -170,7 +177,7 @@ export default function RefundPage() {
                         <SelectContent>
                           {events.map(event => (
                             <SelectItem key={event.id} value={event.id}>
-                              {event.name}
+                              {event.name} (Paid: ₹{event.eventFee})
                             </SelectItem>
                           ))}
                           {events.length === 0 && <SelectItem value="no-events" disabled>No paid events found for this Pass ID</SelectItem>}
@@ -188,6 +195,22 @@ export default function RefundPage() {
                             </AlertDescription>
                         </Alert>
                     )}
+
+                    <div className="space-y-2">
+                        <Label>Payment Method</Label>
+                        <RadioGroup name="paymentMethod" className="grid grid-cols-2 sm:grid-cols-3 gap-2" required>
+                           <div className="flex items-center space-x-2"><RadioGroupItem value="GPay" id="gpay" /><Label htmlFor="gpay">GPay</Label></div>
+                           <div className="flex items-center space-x-2"><RadioGroupItem value="PhonePe" id="phonepe" /><Label htmlFor="phonepe">PhonePe</Label></div>
+                           <div className="flex items-center space-x-2"><RadioGroupItem value="Paytm" id="paytm" /><Label htmlFor="paytm">Paytm</Label></div>
+                        </RadioGroup>
+                        {requestState?.errors?.paymentMethod && <p className="text-xs text-destructive">{requestState.errors.paymentMethod[0]}</p>}
+                    </div>
+
+                     <div className="space-y-2">
+                        <Label htmlFor="upiIdOrAccount">UPI ID for Refund</Label>
+                        <Input id="upiIdOrAccount" name="upiIdOrAccount" required className="form-field" placeholder="your-upi-id@okhdfcbank" />
+                        {requestState?.errors?.upiIdOrAccount && <p className="text-xs text-destructive">{requestState.errors.upiIdOrAccount[0]}</p>}
+                    </div>
 
                     <div className="space-y-2">
                         <Label htmlFor="reason">Reason for Refund</Label>

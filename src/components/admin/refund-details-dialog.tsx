@@ -76,7 +76,6 @@ export function RefundDetailsDialog({ request, children }: { request: RefundRequ
           <DetailRow label="Payment Method" value={request.paymentMethod} />
           <DetailRow label="Transaction ID" value={request.transactionId} />
           <DetailRow label="Payer UPI/Account" value={request.upiIdOrAccount} />
-          <DetailRow label="Payment Date" value={request.paymentDate ? new Date(request.paymentDate).toLocaleDateString() : 'N/A'} />
           <DetailRow label="Amount Paid" value={request.amountPaid} isAmount />
           <DetailRow label="Refund Charge" value={request.refundCharge} isAmount />
           <DetailRow label="Final Refund" value={request.finalRefundAmount} isAmount />
