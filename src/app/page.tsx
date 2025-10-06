@@ -5,6 +5,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { QrCode, Ticket, LogIn, UserPlus, CircleDollarSign } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
+import dynamic from 'next/dynamic';
+
+const RegisterDialog = dynamic(() => import('@/components/user/register-dialog').then(mod => mod.RegisterDialog), { ssr: false });
+const GetPassDialog = dynamic(() => import('@/components/user/get-pass-dialog').then(mod => mod.GetPassDialog), { ssr: false });
+
 
 export default function Home() {
 
@@ -20,18 +25,18 @@ export default function Home() {
         </CardHeader>
         <CardContent>
             <div className="flex flex-col gap-4">
-                <Button className="w-full btn-accent shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-green-500/50" asChild>
-                    <Link href="/register">
-                        <UserPlus className="mr-2 h-4 w-4" />
-                        Register for Event
-                    </Link>
+              <RegisterDialog>
+                <Button className="w-full btn-accent shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-green-500/50">
+                    <UserPlus className="mr-2 h-4 w-4" />
+                    Register for Event
                 </Button>
-                <Button className="w-full btn-gradient shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-blue-500/50" asChild>
-                    <Link href="/get-pass">
-                        <Ticket className="mr-2 h-4 w-4"/>
-                        Get Your Pass
-                    </Link>
+              </RegisterDialog>
+               <GetPassDialog>
+                <Button className="w-full btn-gradient shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-blue-500/50">
+                    <Ticket className="mr-2 h-4 w-4"/>
+                    Get Your Pass
                 </Button>
+              </GetPassDialog>
             </div>
            <Separator className="my-4 bg-white/20" />
             <div className="flex flex-col gap-4">
