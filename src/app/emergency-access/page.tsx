@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Admin } from '@/lib/definitions';
 import { getAdmins } from '@/lib/data';
-import { ShieldAlert, Mail, Phone, PowerOff, List, AlertTriangle, FileText, Bell, Lock, Unlock, Settings, Users, Calendar, CircleDollarSign } from 'lucide-react';
+import { ShieldAlert, Mail, Phone, PowerOff, List, AlertTriangle, FileText, Bell, Lock, Unlock, Settings, Users, Calendar, CircleDollarSign, Ticket } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { LockdownCountdown } from '@/components/admin/lockdown-countdown';
 import { ModuleToggleCard } from '@/components/admin/module-toggle-card';
