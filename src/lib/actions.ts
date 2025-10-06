@@ -50,10 +50,11 @@ export async function loginAction(prevState: any, formData: FormData) {
 
   if (admin) {
     if (admin.role === 'EmergencyAdmin') {
+      const needsSetup = !admin.hasCompletedSetup;
       return {
         success: true,
-        redirect: '/emergency-login',
-        adminId: admin.id, // Pass the adminId to be stored in session storage
+        redirect: `/emergency-login${needsSetup ? '?setup=true' : ''}`,
+        adminId: admin.id,
       };
     }
     return {
@@ -1276,5 +1277,33 @@ export async function updateEventsManagerAction(prevState: any, formData: FormDa
     } catch (error) {
         const message = error instanceof Error ? error.message : "An unknown error occurred.";
         return { success: false, message: `Failed to update credentials: ${message}` };
+    }
+}
+
+const emergencyAdminSetupSchema = z.object({
+  adminId: z.string(),
+  pin: z.string().length(6),
+  securityQuestion: z.string().min(1),
+  securityAnswer: z.string().min(1),
+});
+
+export async function completeEmergencyAdminSetupAction(prevState: any, formData: FormData) {
+    const validatedFields = emergencyAdminSetupSchema.safeParse(Object.fromEntries(formData.entries()));
+
+    if (!validatedFields.success) {
+        return {
+            success: false,
+            message: 'Invalid setup data provided.',
+        };
+    }
+    
+    const { adminId, ...securityData } = validatedFields.data;
+
+    try {
+        await updateAdmin(adminId, { ...securityData, hasCompletedSetup: true });
+        revalidatePath('/admin');
+        return { success: true, message: 'Setup complete!' };
+    } catch (error) {
+        return { success: false, message: 'Failed to save security settings.' };
     }
 }

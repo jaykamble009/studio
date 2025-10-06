@@ -1,4 +1,5 @@
 
+
 export type AppEvent = {
   id: string;
   name: string;
@@ -64,6 +65,10 @@ export type Admin = {
   password?: string; // Should be hashed in a real app
   role: 'Admin' | 'EventsManager' | 'EmergencyAdmin';
   phoneNumber?: string;
+  hasCompletedSetup?: boolean;
+  securityPin?: string;
+  securityQuestion?: string;
+  securityAnswer?: string;
 };
 
 export type RefundRequest = {

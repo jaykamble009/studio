@@ -12,7 +12,8 @@
     "name": "Emergency Admin",
     "password": "438408513357",
     "role": "EmergencyAdmin",
-    "phoneNumber": "9999999999"
+    "phoneNumber": "9999999999",
+    "hasCompletedSetup": false
   },
   {
     "id": "EventsManager",
