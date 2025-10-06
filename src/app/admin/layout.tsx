@@ -51,6 +51,7 @@ import { MobileHeader } from '@/components/admin/mobile-header';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { PartyPopper } from 'lucide-react';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 
 const isPageActive = (pathname: string, path: string) => {
@@ -107,8 +108,8 @@ export default function AdminLayout({
       if (lockdownActive && !isLockdown) {
           toast({
               variant: 'destructive',
-              title: '🚨 Emergency Lockdown Active!',
-              description: 'System is temporarily locked for security reasons.',
+              title: '⚠️ System is now in Emergency Lockdown Mode.',
+              description: 'All standard functions are disabled.',
           });
       }
       setIsLockdown(lockdownActive);
@@ -313,10 +314,19 @@ export default function AdminLayout({
       <SidebarInset>
          <MobileHeader />
          {isLockdown && admin?.role !== 'EmergencyAdmin' && (
-            <div className="flex items-center justify-center gap-2 bg-destructive text-destructive-foreground p-2 animate-blink-bg-red">
-                <AlertTriangle className="h-5 w-5" />
-                <span className="font-bold text-sm tracking-wider">SECURITY LOCKDOWN ACTIVE</span>
-            </div>
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <div className="flex items-center justify-center gap-2 bg-destructive text-destructive-foreground p-2 animate-blink-bg-red">
+                    <AlertTriangle className="h-5 w-5" />
+                    <span className="font-bold text-sm tracking-wider">SECURITY LOCKDOWN ACTIVE</span>
+                </div>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>Activate or deactivate system-wide lockdown.</p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
           )}
           <fieldset disabled={isFieldsetDisabled}>
              {children}

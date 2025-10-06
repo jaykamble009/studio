@@ -133,11 +133,6 @@
     }
   }
 
-  @keyframes blink-border-red {
-    0%, 100% { border-color: hsl(var(--destructive)); box-shadow: 0 0 8px hsl(var(--destructive)); }
-    50% { border-color: transparent; box-shadow: none; }
-  }
-
   @keyframes blink-bg-red {
     0%, 100% { background-color: hsl(var(--destructive) / 0.8); }
     50% { background-color: hsl(var(--destructive) / 1); }
@@ -160,10 +155,6 @@
     animation: glow-text 2s ease-in-out infinite;
   }
   
-  .animate-blink-border-red {
-    animation: blink-border-red 1.5s ease-in-out infinite;
-  }
-
   .animate-blink-bg-red {
     animation: blink-bg-red 1.5s ease-in-out infinite;
   }
