@@ -85,7 +85,7 @@
     @apply border-border;
   }
   body {
-     @apply bg-gradient-to-br from-slate-900 to-black text-foreground;
+     @apply bg-background text-foreground;
   }
 }
 
@@ -147,7 +147,7 @@
       0%, 100% { text-shadow: 0 0 8px currentColor; }
       50% { text-shadow: 0 0 16px currentColor; }
   }
-
+  
   .animate-glow-border {
     animation: glow-border 1.5s ease-in-out infinite;
   }

@@ -28,6 +28,7 @@ import {
   Settings,
   History,
   AlertTriangle,
+  ShieldAlert,
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { useEffect, useState } from 'react';
@@ -49,6 +50,7 @@ import {
 import { MobileHeader } from '@/components/admin/mobile-header';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 const isPageActive = (pathname: string, path: string) => {
   if (path === '/admin') {
@@ -65,8 +67,8 @@ export default function AdminLayout({
   const [admin, setAdmin] = useState<Admin | null>(null);
   const router = useRouter();
   const pathname = usePathname();
-  const [moduleStates, setModuleStates] = useState<Record<string, boolean>>({});
   const { toast } = useToast();
+  const [isLockdown, setIsLockdown] = useState(false);
 
   useEffect(() => {
     const adminId = localStorage.getItem('adminId');
@@ -85,22 +87,28 @@ export default function AdminLayout({
 
 
    useEffect(() => {
-    const checkModuleStatus = () => {
-        const states = JSON.parse(localStorage.getItem('moduleStates') || '{}');
-        setModuleStates(states);
+    const checkLockdownStatus = () => {
+      const lockdownActive = localStorage.getItem('systemLockdownActive') === 'true';
+      if (lockdownActive !== isLockdown) {
+          setIsLockdown(lockdownActive);
+          if (admin && admin.role !== 'Admin') {
+            toast({
+              variant: lockdownActive ? 'destructive' : 'default',
+              title: lockdownActive ? 'System Lockdown Activated' : 'System Lockdown Deactivated',
+              description: lockdownActive ? 'All standard functions are temporarily disabled.' : 'System functions have been restored.',
+              duration: 5000,
+            });
+          }
+      }
     };
-
-    checkModuleStatus();
-    const interval = setInterval(() => {
-        checkModuleStatus();
-    }, 5000);
+    checkLockdownStatus();
+    const interval = setInterval(checkLockdownStatus, 2000); // Check every 2 seconds
     return () => clearInterval(interval);
 
-  }, [admin, toast]);
+  }, [admin, toast, isLockdown]);
 
   const handleLogout = () => {
     localStorage.removeItem('adminId');
-    localStorage.removeItem('moduleStates');
     router.replace('/login');
   };
   
@@ -115,15 +123,10 @@ export default function AdminLayout({
     }
   }
 
-  const isModuleDisabled = (moduleName: string): boolean => {
-    if (admin?.role === 'Admin') return false;
-
-    // A module is disabled for non-admins if its state is explicitly set to false.
-    // If a module state is not present, it defaults to enabled.
-    return moduleStates[moduleName] === false;
-  };
-
-  const isFieldsetDisabled = admin?.role !== 'Admin' && Object.values(moduleStates).some(state => state === false);
+  // Fieldset should be disabled if lockdown is on, UNLESS you are the main admin on the settings page.
+  const isFieldsetDisabled = isLockdown && (admin?.role !== 'Admin' || pathname !== '/admin/settings');
+  // Banner should be shown if lockdown is on, UNLESS you are the main admin on the settings page.
+  const showLockdownBanner = isLockdown && (admin?.role !== 'Admin' || pathname !== '/admin/settings');
 
 
   return (
@@ -138,7 +141,7 @@ export default function AdminLayout({
         <SidebarContent>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive={isPageActive(pathname, '/admin')}>
+              <SidebarMenuButton asChild isActive={isPageActive(pathname, '/admin')} aria-disabled={isLockdown}>
                 <Link href="/admin">
                   <LayoutDashboard />
                   Dashboard
@@ -146,23 +149,23 @@ export default function AdminLayout({
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive={isPageActive(pathname, '/admin/events')}>
-                <Link href="/admin/events" aria-disabled={isModuleDisabled('EventsAdmin')}>
+              <SidebarMenuButton asChild isActive={isPageActive(pathname, '/admin/events')} aria-disabled={isLockdown}>
+                <Link href="/admin/events">
                   <Calendar />
                   Events
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive={isPageActive(pathname, '/admin/users')}>
-                <Link href="/admin/users" aria-disabled={isModuleDisabled('UserRegistration')}>
+              <SidebarMenuButton asChild isActive={isPageActive(pathname, '/admin/users')} aria-disabled={isLockdown}>
+                <Link href="/admin/users">
                   <Users />
                   Users
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
              <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive={isPageActive(pathname, '/admin/logs')}>
+              <SidebarMenuButton asChild isActive={isPageActive(pathname, '/admin/logs')} aria-disabled={isLockdown}>
                 <Link href="/admin/logs">
                   <Clock />
                   Entry Logs
@@ -170,8 +173,8 @@ export default function AdminLayout({
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive={isPageActive(pathname, '/admin/refunds')}>
-                <Link href="/admin/refunds" aria-disabled={isModuleDisabled('RefundSystem')}>
+              <SidebarMenuButton asChild isActive={isPageActive(pathname, '/admin/refunds')} aria-disabled={isLockdown}>
+                <Link href="/admin/refunds">
                   <CircleDollarSign />
                   Refunds
                 </Link>
@@ -180,7 +183,7 @@ export default function AdminLayout({
              {admin?.role === 'Admin' && (
                 <>
                    <SidebarMenuItem>
-                    <SidebarMenuButton asChild isActive={isPageActive(pathname, '/admin/audit-log')}>
+                    <SidebarMenuButton asChild isActive={isPageActive(pathname, '/admin/audit-log')} aria-disabled={isLockdown}>
                         <Link href="/admin/audit-log">
                         <History />
                         Audit Log
@@ -188,7 +191,7 @@ export default function AdminLayout({
                     </SidebarMenuButton>
                     </SidebarMenuItem>
                   <SidebarMenuItem>
-                  <SidebarMenuButton asChild isActive={isPageActive(pathname, '/admin/admins')}>
+                  <SidebarMenuButton asChild isActive={isPageActive(pathname, '/admin/admins')} aria-disabled={isLockdown}>
                       <Link href="/admin/admins">
                       <Shield />
                       Admins
@@ -247,6 +250,21 @@ export default function AdminLayout({
       </Sidebar>
       <SidebarInset>
          <MobileHeader />
+          {showLockdownBanner && (
+             <TooltipProvider>
+              <div className="sticky top-0 z-40 bg-destructive text-destructive-foreground p-2 text-center text-sm font-bold animate-blink-bg-red flex items-center justify-center gap-2">
+                <Tooltip>
+                    <TooltipTrigger>
+                        <AlertTriangle className="h-5 w-5" />
+                    </TooltipTrigger>
+                    <TooltipContent>
+                        <p>Activate or deactivate system-wide lockdown.</p>
+                    </TooltipContent>
+                </Tooltip>
+                 SECURITY LOCKDOWN ACTIVE
+              </div>
+            </TooltipProvider>
+          )}
           <fieldset disabled={isFieldsetDisabled}>
              {children}
           </fieldset>

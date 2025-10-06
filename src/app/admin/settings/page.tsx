@@ -12,11 +12,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, AlertCircle, CheckCircle, ShieldAlert, Settings, Users, Calendar, CircleDollarSign, Ticket } from 'lucide-react';
+import { Loader2, AlertCircle, CheckCircle, ShieldAlert } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Separator } from '@/components/ui/separator';
-import { ModuleToggleCard } from '@/components/admin/module-toggle-card';
-
 
 function UpdateSubmitButton() {
   const { pending } = useFormStatus();
@@ -34,12 +32,12 @@ function UpdateSubmitButton() {
   );
 }
 
-
 export default function SettingsPage() {
   const router = useRouter();
   const { toast } = useToast();
   const [currentAdmin, setCurrentAdmin] = useState<Admin | null>(null);
   const [isAuthorized, setIsAuthorized] = useState(false);
+  const [isLockdown, setIsLockdown] = useState(false);
   
   const [updateState, updateFormAction] = useActionState(updateAdminCredentialsAction, null);
 
@@ -56,7 +54,6 @@ export default function SettingsPage() {
         setCurrentAdmin(admin);
         setIsAuthorized(true);
       } else {
-        // If a non-admin user tries to access settings, redirect them.
         router.push('/admin');
       }
     });
@@ -77,6 +74,26 @@ export default function SettingsPage() {
     }
   }, [updateState, toast]);
 
+  useEffect(() => {
+    const checkLockdown = () => {
+      const lockdownStatus = localStorage.getItem('systemLockdownActive') === 'true';
+      setIsLockdown(lockdownStatus);
+    };
+    checkLockdown();
+    const interval = setInterval(checkLockdown, 1000); // Check frequently
+    return () => clearInterval(interval);
+  }, []);
+
+  const handleLockdownToggle = () => {
+    const newStatus = !isLockdown;
+    localStorage.setItem('systemLockdownActive', String(newStatus));
+    setIsLockdown(newStatus);
+    toast({
+      variant: newStatus ? 'destructive' : 'default',
+      title: newStatus ? 'System Lockdown Activated' : 'System Lockdown Deactivated',
+      description: newStatus ? 'All standard functions are now disabled.' : 'All system functions have been restored.',
+    });
+  };
 
   if (!isAuthorized || !currentAdmin) {
     return null; // or a loading spinner
@@ -147,19 +164,35 @@ export default function SettingsPage() {
 
         <Separator />
         
-         <Card className="border-blue-500 md:col-span-3">
-            <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-blue-500">
-                <Settings /> Module Controls
-                </CardTitle>
-                <CardDescription>Manually enable or disable specific system modules for all other administrators.</CardDescription>
-            </CardHeader>
-            <CardContent className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <ModuleToggleCard moduleName="EventsAdmin" label="Events Admin" icon={<Calendar />} />
-                <ModuleToggleCard moduleName="UserRegistration" label="User Registration" icon={<Users />} />
-                <ModuleToggleCard moduleName="GetPass" label="Get Pass" icon={<Ticket />} />
-                <ModuleToggleCard moduleName="RefundSystem" label="Refund System" icon={<CircleDollarSign />} />
-            </CardContent>
+        <Card className="border-destructive md:col-span-3">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-destructive">
+              <ShieldAlert /> Emergency System
+            </CardTitle>
+            <CardDescription>Manually activate a system-wide security lockdown.</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+             <div className="flex flex-col sm:flex-row items-center justify-between rounded-lg border p-4 space-y-2 sm:space-y-0">
+                <div className="space-y-0.5">
+                    <h3 className="text-base font-bold">Security Lockdown</h3>
+                    <p className="text-sm text-muted-foreground">
+                        Current Status: <span className={isLockdown ? 'font-semibold text-destructive animate-glow-text' : 'font-semibold text-green-500'}>
+                            {isLockdown ? 'ACTIVE' : 'System Normal'}
+                        </span>
+                    </p>
+                </div>
+                 <Button onClick={handleLockdownToggle} variant={isLockdown ? 'outline' : 'destructive'} className={isLockdown ? '' : 'animate-glow'}>
+                    {isLockdown ? 'Deactivate Lockdown' : 'Activate System Lockdown'}
+                </Button>
+            </div>
+            <Alert>
+              <AlertCircle className="h-4 w-4" />
+              <AlertTitle>Warning</AlertTitle>
+              <AlertDescription>
+                Activating the lockdown will immediately disable all standard admin functions for all users until manually deactivated. This action should only be taken in a critical security event.
+              </AlertDescription>
+            </Alert>
+          </CardContent>
         </Card>
 
       </div>
