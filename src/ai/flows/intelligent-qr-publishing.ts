@@ -16,7 +16,7 @@ const IntelligentQrPublishingInputSchema = z.object({
   userId: z.string().describe('The ID of the user.'),
   eventId: z.string().describe('The ID of the event.'),
   secretKey: z.string().describe('A secret key for QR code generation.'),
-  email: z.string().email().optional().describe('The email address of the user.'),
+  email: z.string().optional().describe('The email address of the user.'),
   phoneNumber: z.string().optional().describe('The phone number of the user.'),
   whatsappNumber: z
     .string()
