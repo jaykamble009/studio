@@ -699,7 +699,7 @@ export async function registerUserAction(prevState: any, formData: FormData) {
     if (existingUser) {
       return { 
         success: false, 
-        message: 'You can register for each event only once. If a new event is available, you can register for that event. You cannot register multiple times for the same event.'
+        message: 'You have already registered for this event. You can register for each event only once.'
       };
     }
   }
@@ -935,27 +935,28 @@ export async function requestRefundAction(prevState: any, formData: FormData) {
   if (!user) {
     return { success: false, message: "No user found with this Pass ID for the selected event." };
   }
-
+  
   if (!user.transactionId) {
     return { success: false, message: "Only users with a recorded Transaction ID can request a refund." };
   }
   
   const existingRefunds = await getRefunds();
   const recentUserRequest = existingRefunds
-    .filter(r => r.userId === user.id)
+    .filter(r => r.userId === user.id && r.eventId === eventId)
     .sort((a, b) => new Date(b.requestedAt).getTime() - new Date(a.requestedAt).getTime())[0];
 
   if (recentUserRequest) {
       const fortyEightHours = 48 * 60 * 60 * 1000;
       const timeSinceLastRequest = new Date().getTime() - new Date(recentUserRequest.requestedAt).getTime();
+      
       if (timeSinceLastRequest < fortyEightHours) {
-          return { success: false, message: "You cannot request another refund within 48 hours of your previous request. Multiple refund attempts may lead to cancellation." };
+          return { 
+            success: false, 
+            message: "You have already submitted a refund request for this event. You can submit a new request in 48 hours from your previous request.",
+            cooldown: true,
+            lastRequestTimestamp: recentUserRequest.requestedAt,
+          };
       }
-  }
-
-
-  if (existingRefunds.some(r => r.userId === user.id && r.eventId === eventId && r.status !== 'Rejected')) {
-    return { success: false, message: "A refund request for this pass is already pending or has been approved." };
   }
 
   const event = (await getEvents()).find(e => e.id === eventId);

@@ -2,7 +2,7 @@
 'use client';
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { CircleDollarSign, Home, LogIn, PartyPopper, Search, ShieldCheck } from 'lucide-react';
+import { CircleDollarSign, Home, LogIn, PartyPopper, Search, ShieldCheck, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -18,6 +18,7 @@ import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Separator } from '@/components/ui/separator';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Countdown } from '@/components/user/countdown';
 
 function SubmitButton({ disabled }: { disabled?: boolean }) {
   const { pending } = useFormStatus();
@@ -134,6 +135,20 @@ export default function RefundPage() {
                         Submit Another Request
                     </Button>
                 </div>
+              ) : requestState?.cooldown && requestState.lastRequestTimestamp ? (
+                 <div className="space-y-4 text-center pt-4">
+                    <Alert className="bg-yellow-500/20 border-yellow-500 text-white">
+                        <AlertTriangle className="h-4 w-4" />
+                        <AlertTitle className="font-bold">Cooldown Period Active</AlertTitle>
+                        <AlertDescription>
+                            {requestState.message}
+                            <Countdown lastRequestTimestamp={requestState.lastRequestTimestamp} />
+                        </AlertDescription>
+                    </Alert>
+                    <Button onClick={() => window.location.reload()} className="w-full">
+                        Try with Another ID
+                    </Button>
+                 </div>
               ) : !user ? (
                  <form action={checkFormAction} className="space-y-4 pt-4">
                     <input type="hidden" name="context" value="refund" />
