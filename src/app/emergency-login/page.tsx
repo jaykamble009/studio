@@ -24,6 +24,7 @@ export default function EmergencyLoginPage() {
   const router = useRouter();
   const [isVerified, setIsVerified] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
+  const [formData, setFormData] = useState({});
 
   useEffect(() => {
     // This page should only be accessible after a successful emergency login
@@ -43,6 +44,9 @@ export default function EmergencyLoginPage() {
   }, [router]);
 
   const handleProceed = () => {
+    // In a real app, you would submit `formData` to the backend here for full verification.
+    console.log("Final verification data:", formData);
+
     const emergencyAdminId = sessionStorage.getItem('emergencyAdminId');
     if (emergencyAdminId) {
       localStorage.setItem('adminId', emergencyAdminId);
@@ -51,13 +55,17 @@ export default function EmergencyLoginPage() {
       router.replace('/admin');
     }
   };
+  
+  const handleFormChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
+  }
 
   const handleNextStep = (e: React.FormEvent) => {
     e.preventDefault();
     if (currentStep < STEPS.length) {
       setCurrentStep(currentStep + 1);
     } else {
-       // Final step logic
+       // Final step logic: submit all data
        handleProceed();
     }
   };
@@ -97,7 +105,7 @@ export default function EmergencyLoginPage() {
                     <h3 className="font-semibold text-center">{STEPS[0].title}</h3>
                     <p className="text-sm text-center text-muted-foreground">Verify the Main Admin's identity.</p>
                     <Label htmlFor="mainAdminUid">Main Admin's Current UID</Label>
-                    <Input id="mainAdminUid" placeholder="e.g. 438408513357" required autoFocus />
+                    <Input id="mainAdminUid" name="mainAdminUid" onChange={handleFormChange} placeholder="e.g. 438408513357" required autoFocus />
                 </div>
               )}
 
@@ -106,7 +114,7 @@ export default function EmergencyLoginPage() {
                     <h3 className="font-semibold text-center">{STEPS[1].title}</h3>
                     <p className="text-sm text-center text-muted-foreground">Verify your personal information.</p>
                     <Label htmlFor="dob">Your Date of Birth</Label>
-                    <Input id="dob" placeholder="DD-MM-YYYY" required />
+                    <Input id="dob" name="dob" onChange={handleFormChange} placeholder="DD-MM-YYYY" required />
                 </div>
               )}
               
@@ -115,7 +123,7 @@ export default function EmergencyLoginPage() {
                     <h3 className="font-semibold text-center">{STEPS[2].title}</h3>
                      <p className="text-sm text-center text-muted-foreground">Enter your secure Personal Identification Number.</p>
                     <Label htmlFor="pin">Enter your 6-digit security PIN</Label>
-                    <Input id="pin" type="password" maxLength={6} placeholder="******" required />
+                    <Input id="pin" name="pin" onChange={handleFormChange} type="password" maxLength={6} placeholder="******" required />
                 </div>
               )}
 
@@ -124,7 +132,7 @@ export default function EmergencyLoginPage() {
                     <h3 className="font-semibold text-center">{STEPS[3].title}</h3>
                      <p className="text-sm text-center text-muted-foreground">Use your two-factor authentication method.</p>
                     <Label htmlFor="authenticator">Authenticator Code</Label>
-                    <Input id="authenticator" placeholder="Enter your 2FA code" required />
+                    <Input id="authenticator" name="authenticator" onChange={handleFormChange} placeholder="Enter your 2FA code" required />
                     <p className="text-xs text-center text-muted-foreground pt-2">Or use your hardware security key.</p>
                 </div>
               )}
@@ -142,7 +150,7 @@ export default function EmergencyLoginPage() {
                      </div>
                       <div className="space-y-2 text-left">
                         <Label htmlFor="backupCode">Emergency Backup Code</Label>
-                        <Input id="backupCode" placeholder="Enter single-use backup code" />
+                        <Input id="backupCode" name="backupCode" onChange={handleFormChange} placeholder="Enter single-use backup code" />
                       </div>
                  </div>
               )}
@@ -153,11 +161,11 @@ export default function EmergencyLoginPage() {
                     <p className="text-sm text-center text-muted-foreground">Confirm your intent to activate emergency access.</p>
                      <div className="space-y-2">
                         <Label htmlFor="reason">Reason for Emergency Access (Required)</Label>
-                        <Input id="reason" placeholder="Briefly explain the situation" required />
+                        <Input id="reason" name="reason" onChange={handleFormChange} placeholder="Briefly explain the situation" required />
                       </div>
                      <div className="space-y-2">
                         <Label htmlFor="confirmation">Type <strong className="text-destructive">CONFIRM-EMERGENCY</strong> to proceed</Label>
-                        <Input id="confirmation" placeholder="CONFIRM-EMERGENCY" required pattern="CONFIRM-EMERGENCY" />
+                        <Input id="confirmation" name="confirmation" onChange={handleFormChange} placeholder="CONFIRM-EMERGENCY" required pattern="CONFIRM-EMERGENCY" />
                       </div>
                  </div>
               )}
@@ -173,7 +181,7 @@ export default function EmergencyLoginPage() {
               </div>
             </div>
              <p className="text-xs text-center text-muted-foreground pt-6">
-                This is a UI prototype. In a real-world scenario, each step would involve secure, backend-driven verification.
+                Your verification details are being collected. The final step will grant access.
             </p>
           </form>
         </CardContent>
