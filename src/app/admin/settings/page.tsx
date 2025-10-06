@@ -15,7 +15,6 @@ import { useToast } from '@/hooks/use-toast';
 import { Loader2, AlertCircle, CheckCircle, ShieldAlert, Mail, Phone, Lock, Unlock, Settings, Users, Calendar, CircleDollarSign, Ticket, Bell, List } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Separator } from '@/components/ui/separator';
-import { Textarea } from '@/components/ui/textarea';
 import { EmergencyContactBanner } from '@/components/admin/emergency-contact-banner';
 import { LockdownCountdown } from '@/components/admin/lockdown-countdown';
 import { ModuleToggleCard } from '@/components/admin/module-toggle-card';
