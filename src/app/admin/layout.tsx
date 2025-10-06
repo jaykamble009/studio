@@ -94,18 +94,19 @@ export default function AdminLayout({
       const lockdownExpiresAt = localStorage.getItem('lockdownExpiresAt');
       const now = new Date().getTime();
       
-      let active = false;
+      let manualLockdownActive = false;
       if (lockdownExpiresAt && now < parseInt(lockdownExpiresAt, 10)) {
-        active = true;
+        manualLockdownActive = true;
       } else if (lockdownExpiresAt) {
         localStorage.removeItem('lockdownExpiresAt');
       }
 
-      const emergencyLockdownForOthers = sessionStorage.getItem('emergencyLockdownActive') === 'true' && admin?.role !== 'EmergencyAdmin';
+      const emergencySessionActive = sessionStorage.getItem('emergencyLockdownActive') === 'true';
 
-      const lockdownActive = active || emergencyLockdownForOthers;
+      const lockdownActive = manualLockdownActive || emergencySessionActive;
 
-      if (lockdownActive && !isLockdown) {
+      // Show toast only to non-emergency admins when lockdown becomes active
+      if (lockdownActive && !isLockdown && admin?.role !== 'EmergencyAdmin') {
           toast({
               variant: 'destructive',
               title: '⚠️ System is now in Emergency Lockdown Mode.',
@@ -159,7 +160,7 @@ export default function AdminLayout({
   }
 
   const isModuleDisabled = (moduleName: string): boolean => {
-    // EmergencyAdmin is never disabled
+    // EmergencyAdmin is never disabled by module toggles
     if (admin?.role === 'EmergencyAdmin') return false;
 
     // Check for a system-wide lockdown first
