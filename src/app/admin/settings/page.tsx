@@ -59,6 +59,7 @@ export default function SettingsPage() {
         setCurrentAdmin(admin);
         setIsAuthorized(true);
       } else {
+        // If a non-admin user tries to access settings, redirect them.
         router.push('/admin');
       }
     });
@@ -125,7 +126,7 @@ export default function SettingsPage() {
 
 
   if (!isAuthorized || !currentAdmin) {
-    return null;
+    return null; // or a loading spinner
   }
 
   return (

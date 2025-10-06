@@ -5,7 +5,11 @@
     "name": "Main Admin",
     "password": "Admin@123",
     "role": "Admin",
-    "phoneNumber": "9876543210"
+    "phoneNumber": "9876543210",
+    "hasCompletedSetup": false,
+    "securityPin": "",
+    "securityQuestion": "",
+    "securityAnswer": ""
   },
   {
     "id": "EventsManager",

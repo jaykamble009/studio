@@ -2,7 +2,7 @@
 
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useEffect, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { loginAction } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
@@ -10,7 +10,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { QrCode, Loader2, AlertCircle } from 'lucide-react';
-import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
@@ -35,14 +34,11 @@ function SubmitButton() {
 export function LoginForm() {
   const [state, formAction, isPending] = useActionState(loginAction, null);
   const router = useRouter();
-  const [selectedRole, setSelectedRole] = useState<string>('');
-  
 
   useEffect(() => {
-    // This effect is no longer needed as redirect is handled by the action
-    // A successful action will automatically navigate to the new page.
-    if (state?.success) {
+    if (state?.success && state.adminId) {
       localStorage.setItem('adminId', state.adminId);
+      // Redirect is handled by the server action
     }
   }, [state]);
 
@@ -60,7 +56,7 @@ export function LoginForm() {
         <form action={formAction} className="space-y-4">
            <div className="space-y-2">
             <Label htmlFor="role">Select Role</Label>
-            <Select name="role" onValueChange={setSelectedRole} value={selectedRole} required>
+            <Select name="role" required>
               <SelectTrigger id="role" className={cn(state?.errors?.role && "border-destructive")}>
                 <SelectValue placeholder="Select a role to login" />
               </SelectTrigger>

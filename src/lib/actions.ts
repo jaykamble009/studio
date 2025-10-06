@@ -33,13 +33,25 @@ const loginSchema = z.object({
   password: z.string().min(1, 'Password is required'),
 });
 
-export async function loginAction(prevState: any, formData: FormData) {
+type LoginState = {
+  errors?: {
+    role?: string[];
+    adminId?: string[];
+    password?: string[];
+  };
+  message?: string;
+  success?: boolean;
+  adminId?: string;
+} | null;
+
+
+export async function loginAction(prevState: LoginState, formData: FormData): Promise<LoginState> {
   const validatedFields = loginSchema.safeParse(Object.fromEntries(formData.entries()));
 
   if (!validatedFields.success) {
     return {
       errors: validatedFields.error.flatten().fieldErrors,
-      message: 'Invalid credentials. Please try again.',
+      message: 'Invalid submission.',
     };
   }
 
@@ -49,7 +61,12 @@ export async function loginAction(prevState: any, formData: FormData) {
   const admin = admins.find(a => a.id === adminId && a.password === password && a.role === role);
 
   if (admin) {
-    // This function must be called outside of a try/catch block.
+    if (admin.role === 'Admin' && !admin.hasCompletedSetup) {
+      // First time Main Admin login, redirect to setup.
+      redirect('/admin/settings'); 
+    }
+     // Successful login, set adminId and trigger redirect in the component.
+    revalidatePath('/admin');
     redirect('/admin');
   } else {
     return {
@@ -1266,54 +1283,5 @@ export async function updateEventsManagerAction(prevState: any, formData: FormDa
     } catch (error) {
         const message = error instanceof Error ? error.message : "An unknown error occurred.";
         return { success: false, message: `Failed to update credentials: ${message}` };
-    }
-}
-
-
-const completeEmergencyAdminSetupSchema = z.object({
-    adminId: z.string(),
-    pin: z.string().length(6, "PIN must be 6 digits."),
-    securityQuestion: z.string().min(5, "Security question is too short."),
-    securityAnswer: z.string().min(3, "Security answer is too short."),
-});
-
-export async function completeEmergencyAdminSetupAction(prevState: any, formData: FormData) {
-    const validatedFields = completeEmergencyAdminSetupSchema.safeParse(Object.fromEntries(formData.entries()));
-
-    if (!validatedFields.success) {
-        return { success: false, message: validatedFields.error.flatten().fieldErrors.pin?.[0] || 'Invalid data provided.' };
-    }
-    
-    const { adminId, pin, securityQuestion, securityAnswer } = validatedFields.data;
-    
-    const allAdmins = await getAdmins();
-    const admin = allAdmins.find(a => a.id === adminId && a.role === 'Admin');
-
-    if (!admin) {
-        return { success: false, message: "Admin account not found or you are not authorized." };
-    }
-
-    try {
-        await updateAdmin(adminId, {
-            hasCompletedSetup: true,
-            securityPin: pin,
-            securityQuestion: securityQuestion,
-            securityAnswer: securityAnswer,
-        });
-
-        await addAuditLog({
-            action: 'UPDATE',
-            entityType: 'ADMIN',
-            entityId: adminId,
-            adminId: adminId, 
-            details: `Main Admin completed the initial security setup.`,
-        });
-
-        revalidatePath('/admin/settings');
-        return { success: true, message: "Security setup completed successfully!" };
-
-    } catch (error) {
-        const message = error instanceof Error ? error.message : "An unknown error occurred.";
-        return { success: false, message: `Failed to complete setup: ${message}` };
     }
 }
