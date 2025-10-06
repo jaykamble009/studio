@@ -39,9 +39,14 @@ export function LoginForm() {
   
 
   useEffect(() => {
-    if (state?.success && state.adminId) {
-      localStorage.setItem('adminId', state.adminId);
-      router.replace('/admin');
+    if (state?.success) {
+      if (state.redirect) {
+        sessionStorage.setItem('emergencyAdminId', state.adminId);
+        router.replace(state.redirect);
+      } else if (state.adminId) {
+        localStorage.setItem('adminId', state.adminId);
+        router.replace('/admin');
+      }
     }
   }, [state, router]);
 

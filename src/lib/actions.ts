@@ -50,7 +50,11 @@ export async function loginAction(prevState: any, formData: FormData) {
 
   if (admin) {
     if (admin.role === 'EmergencyAdmin') {
-      redirect('/emergency-login');
+      return {
+        success: true,
+        redirect: '/emergency-login',
+        adminId: admin.id, // Pass the adminId to be stored in session storage
+      };
     }
     return {
       success: true,

@@ -47,6 +47,7 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { MobileHeader } from '@/components/admin/mobile-header';
+import { cn } from '@/lib/utils';
 
 
 const isPageActive = (pathname: string, path: string) => {
@@ -108,6 +109,11 @@ export default function AdminLayout({
               <Ticket className="w-8 h-8 text-primary" />
               <h1 className="text-xl font-headline font-semibold">EventPass</h1>
             </div>
+             {admin?.role === 'EmergencyAdmin' && (
+                <div className="w-full p-1 rounded-full bg-destructive/20 text-center animate-pulse">
+                    <span className="text-xs font-bold text-destructive-foreground">EMERGENCY ACCESS</span>
+                </div>
+            )}
         </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>
@@ -181,7 +187,7 @@ export default function AdminLayout({
             )}
              {admin?.role === 'EmergencyAdmin' && (
                <SidebarMenuItem>
-                <SidebarMenuButton asChild isActive={isPageActive(pathname, '/emergency-login')}>
+                <SidebarMenuButton asChild isActive={isPageActive(pathname, '/emergency-login')} className={cn("bg-destructive/20 text-destructive-foreground hover:bg-destructive/30")}>
                     <Link href="/emergency-login">
                     <ShieldAlert />
                     Emergency Access
