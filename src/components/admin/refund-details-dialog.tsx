@@ -16,16 +16,26 @@ import { RefundRequest } from '@/lib/definitions';
 import { Label } from '../ui/label';
 import { Textarea } from '../ui/textarea';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
-import { CheckCircle, XCircle, Clock, DollarSign } from 'lucide-react';
+import { CheckCircle, XCircle, Clock, DollarSign, Loader2 } from 'lucide-react';
 import { updateRefundStatusAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from '../ui/separator';
 import { useFormStatus } from 'react-dom';
 
-function ActionButton({ status, children, variant, disabled }: { status: RefundRequest['status'], children: React.ReactNode, variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link" | null | undefined, disabled?: boolean }) {
+function ActionButton({ status, children, variant, disabled, formAction }: { status: RefundRequest['status'], children: React.ReactNode, variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link" | null | undefined, disabled?: boolean, formAction?: (payload: FormData) => void }) {
     const { pending } = useFormStatus();
+
+    const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+      if (formAction) {
+        e.preventDefault();
+        const formData = new FormData(e.currentTarget.form!);
+        formData.set('status', status);
+        formAction(formData);
+      }
+    };
+
     return (
-        <Button type="submit" name="status" value={status} variant={variant} disabled={pending || disabled}>
+        <Button type={formAction ? 'button' : 'submit'} name="status" value={status} variant={variant} disabled={pending || disabled} onClick={formAction ? handleClick : undefined}>
             {pending ? 'Processing...' : children}
         </Button>
     )
@@ -33,8 +43,8 @@ function ActionButton({ status, children, variant, disabled }: { status: RefundR
 
 export function RefundDetailsDialog({ request, children }: { request: RefundRequest, children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
-  const [rejectionReason, setRejectionReason] = useState('');
-  const [showRejectionInput, setShowRejectionInput] = useState(false);
+  const [rejectionReason, setRejectionReason] = useState(request.rejectionReason || '');
+  const [currentStatus, setCurrentStatus] = useState(request.status);
   const { toast } = useToast();
 
   const [state, formAction] = useActionState(updateRefundStatusAction, null);
@@ -46,13 +56,16 @@ export function RefundDetailsDialog({ request, children }: { request: RefundRequ
         description: state.message,
       });
       setOpen(false);
-      setShowRejectionInput(false);
+      // No need to reset showRejectionInput, it is handled by component state
     } else if (state?.message) {
       toast({
         variant: 'destructive',
         title: 'Error',
         description: state.message,
       });
+    }
+     if (state?.updatedStatus) {
+      setCurrentStatus(state.updatedStatus);
     }
   }, [state, toast]);
 
@@ -63,15 +76,11 @@ export function RefundDetailsDialog({ request, children }: { request: RefundRequ
     </div>
   );
   
-  const handleRejectClick = () => {
-    // Immediately set status to Under Review
-    const formData = new FormData();
-    formData.append('refundId', request.id);
-    formData.append('status', 'Under Review');
-    formAction(formData);
-    setShowRejectionInput(true);
+  const handleUnderReview = () => {
+    setCurrentStatus('Under Review');
   }
 
+  const isFormDisabled = currentStatus === 'Paid' || currentStatus === 'Rejected';
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -85,72 +94,70 @@ export function RefundDetailsDialog({ request, children }: { request: RefundRequ
             Review the user's refund request and take action.
           </DialogDescription>
         </DialogHeader>
-        <div className="space-y-4 py-4 max-h-[60vh] overflow-y-auto pr-2">
-          <h4 className="text-sm font-semibold text-muted-foreground">User & Event Info</h4>
-          <DetailRow label="User Name" value={request.fullName} />
-          <DetailRow label="Email/Mobile" value={request.emailOrPhone} />
-          <DetailRow label="Event Name" value={request.eventName} />
-          <DetailRow label="Pass ID" value={request.passId} />
-          <Separator />
-          <h4 className="text-sm font-semibold text-muted-foreground">Payment & Refund Details</h4>
-          <DetailRow label="Payment Method" value={request.paymentMethod} />
-          <DetailRow label="Transaction ID" value={request.transactionId} />
-          <DetailRow label="Payer UPI/Account" value={request.upiIdOrAccount} />
-          <DetailRow label="Amount Paid" value={request.amountPaid} isAmount />
-          <DetailRow label="Refund Charge" value={request.refundCharge} isAmount />
-          <DetailRow label="Final Refund" value={request.finalRefundAmount} isAmount />
-           <Separator />
-           <div className="grid grid-cols-3 items-start gap-4">
-            <Label className="text-right text-muted-foreground mt-2">Reason</Label>
-            <p className="col-span-2 border p-2 rounded-md bg-muted text-sm">{request.reason}</p>
-          </div>
-           {request.status !== 'Pending' && (
-             <DetailRow label="Current Status" value={request.status} />
-           )}
-            {request.status === 'Rejected' && request.rejectionReason && (
-              <div className="grid grid-cols-3 items-start gap-4">
-                <Label className="text-right text-destructive mt-2">Rejection Reason</Label>
-                <p className="col-span-2 border border-destructive/50 p-2 rounded-md bg-destructive/10 text-sm text-destructive-foreground">{request.rejectionReason}</p>
-              </div>
-            )}
-             {showRejectionInput && request.status !== 'Rejected' && (
-                 <div className="space-y-2 pt-4 border-t">
-                    <Label htmlFor="rejectionReason" className='text-destructive'>Reason for Rejection (Required)</Label>
-                    <Textarea 
-                        id="rejectionReason" 
-                        name="rejectionReason"
-                        value={rejectionReason}
-                        onChange={(e) => setRejectionReason(e.target.value)}
-                        placeholder="e.g., Request timed out, invalid transaction ID."
-                    />
-                 </div>
-            )}
-        </div>
-        <DialogFooter>
-         <form action={formAction} className="flex-1 flex justify-end gap-2">
+        <form action={formAction}>
             <input type="hidden" name="refundId" value={request.id} />
+            <div className="space-y-4 py-4 max-h-[60vh] overflow-y-auto pr-2">
+              <h4 className="text-sm font-semibold text-muted-foreground">User & Event Info</h4>
+              <DetailRow label="User Name" value={request.fullName} />
+              <DetailRow label="Email/Mobile" value={request.emailOrPhone} />
+              <DetailRow label="Event Name" value={request.eventName} />
+              <DetailRow label="Pass ID" value={request.passId} />
+              <Separator />
+              <h4 className="text-sm font-semibold text-muted-foreground">Payment & Refund Details</h4>
+              <DetailRow label="Payment Method" value={request.paymentMethod} />
+              <DetailRow label="Transaction ID" value={request.transactionId} />
+              <DetailRow label="Payer UPI/Account" value={request.upiIdOrAccount} />
+              <DetailRow label="Amount Paid" value={request.amountPaid} isAmount />
+              <DetailRow label="Refund Charge" value={request.refundCharge} isAmount />
+              <DetailRow label="Final Refund" value={request.finalRefundAmount} isAmount />
+               <Separator />
+               <div className="grid grid-cols-3 items-start gap-4">
+                <Label className="text-right text-muted-foreground mt-2">Reason</Label>
+                <p className="col-span-2 border p-2 rounded-md bg-muted text-sm">{request.reason}</p>
+              </div>
+                <DetailRow label="Current Status" value={currentStatus} />
+                {currentStatus === 'Rejected' && request.rejectionReason && (
+                  <div className="grid grid-cols-3 items-start gap-4">
+                    <Label className="text-right text-destructive mt-2">Rejection Reason</Label>
+                    <p className="col-span-2 border border-destructive/50 p-2 rounded-md bg-destructive/10 text-sm text-destructive-foreground">{request.rejectionReason}</p>
+                  </div>
+                )}
+                {currentStatus === 'Under Review' && (
+                     <div className="space-y-2 pt-4 border-t">
+                        <Label htmlFor="rejectionReason" className='text-destructive'>Reason for Rejection (Required)</Label>
+                        <Textarea 
+                            id="rejectionReason" 
+                            name="rejectionReason"
+                            value={rejectionReason}
+                            onChange={(e) => setRejectionReason(e.target.value)}
+                            placeholder="e.g., Request timed out, invalid transaction ID."
+                        />
+                     </div>
+                )}
+            </div>
+            <DialogFooter>
              <DialogClose asChild><Button type="button" variant="outline">Cancel</Button></DialogClose>
 
-            {request.status === 'Pending' && (
-                <>
-                    <Button type="button" variant="outline" onClick={handleRejectClick}>Reject</Button>
-                    <ActionButton status="Approved"><CheckCircle className="mr-2 h-4 w-4" />Approve</ActionButton>
-                </>
-            )}
-
-            {request.status === 'Under Review' && showRejectionInput && (
-                 <ActionButton status="Rejected" variant="destructive" disabled={!rejectionReason}>
-                    <XCircle className="mr-2 h-4 w-4" />Confirm Rejection
-                </ActionButton>
-            )}
-            
-            {request.status === 'Approved' && (
-                 <ActionButton status="Paid" variant="default">
-                    <DollarSign className="mr-2 h-4 w-4" />Mark as Paid
-                 </ActionButton>
-            )}
-         </form>
-        </DialogFooter>
+                {currentStatus === 'Pending' && (
+                    <>
+                        <Button type="button" variant="outline" onClick={handleUnderReview}>Reject</Button>
+                        <ActionButton status="Approved"><CheckCircle className="mr-2 h-4 w-4" />Approve</ActionButton>
+                    </>
+                )}
+                
+                {currentStatus === 'Under Review' && (
+                    <ActionButton status="Rejected" variant="destructive" disabled={!rejectionReason}>
+                        <XCircle className="mr-2 h-4 w-4" />Confirm Rejection
+                    </ActionButton>
+                )}
+                
+                {currentStatus === 'Approved' && (
+                     <ActionButton status="Paid" variant="default">
+                        <DollarSign className="mr-2 h-4 w-4" />Mark as Paid
+                     </ActionButton>
+                )}
+            </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );

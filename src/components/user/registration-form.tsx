@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useActionState, useEffect, useState } from 'react';
@@ -56,7 +57,7 @@ export function RegistrationForm() {
      getEvents().then(eventsData => {
         const availableEvents = eventsData.filter(event => event.registrationStatus === 'Open');
         setEvents(availableEvents);
-        if (availableEvents.length > 0 && !selectedEventId) {
+        if (availableEvents.length > 0) {
             setSelectedEventId(availableEvents[0].id);
         }
         setIsLoadingEvents(false);
@@ -210,9 +211,7 @@ export function RegistrationForm() {
                     </SelectContent>
                 </Select>
                 </div>
-            ) : (
-                selectedEventId && <input type="hidden" name="eventId" value={selectedEventId} />
-            )}
+            ) : null}
             
             {selectedEvent && (
                 <div className="text-center text-white/90 bg-white/10 rounded-lg p-3 space-y-2">

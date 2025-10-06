@@ -3,7 +3,6 @@
 'use server';
 
 import { z } from 'zod';
-import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { 
   getUsers, 
@@ -61,10 +60,6 @@ export async function loginAction(prevState: LoginState, formData: FormData): Pr
   const admin = admins.find(a => a.id === adminId && a.password === password && a.role === role);
 
   if (admin) {
-    if (admin.role === 'Admin' && !admin.hasCompletedSetup) {
-      redirect('/admin/settings'); 
-    }
-     // Successful login, set adminId and trigger redirect in the component.
     revalidatePath('/admin');
     return { success: true, adminId: admin.id, message: 'Login successful!' };
   } else {
@@ -313,7 +308,7 @@ export async function createEventAction(prevState: any, formData: FormData) {
     return { success: false, message: 'Unauthorized action: Creator not found.' };
   }
   
-  let finalAdminId = creator.role === 'Admin' ? creatorId : creatorId;
+  let finalAdminId = creatorId;
 
   // Only a SuperAdmin can create a new EventsManager
   if (creator.role === 'Admin' && newAdminId && newAdminName && newAdminPassword) {
@@ -1046,7 +1041,13 @@ export async function updateRefundStatusAction(prevState: any, formData: FormDat
         }
 
         const updateData: Partial<RefundRequest> = { status };
-        if (status === 'Rejected' && rejectionReason) {
+        if (status === 'Rejected') {
+            if (!rejectionReason) {
+              return {
+                  success: false,
+                  message: 'A reason is required to reject a refund request.'
+              };
+            }
             updateData.rejectionReason = rejectionReason;
         }
         if (status === 'Approved') {

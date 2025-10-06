@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import type { User, AppEvent, Admin } from '@/lib/definitions';
@@ -152,11 +153,8 @@ function PaymentStatusActionButton({ userId, status, disabled, children }: { use
 
 export function UsersTable({ users, events, admins, currentAdmin }: { users: User[], events: AppEvent[], admins: Admin[], currentAdmin: Admin | null }) {
   
-  const getUserEventAndAdmin = (user: User) => {
-    const event = events.find(e => e.id === user.eventId);
-    if (!event) return { event: null, admin: null };
-    const admin = admins.find(a => a.id === event.adminId);
-    return { event, admin };
+  const getUserEvent = (user: User) => {
+    return events.find(e => e.id === user.eventId);
   };
 
   const isAdmin = currentAdmin?.role === 'Admin';
@@ -183,8 +181,8 @@ export function UsersTable({ users, events, admins, currentAdmin }: { users: Use
             </TableRow>
           )}
           {users.map((user) => {
-            const { event } = getUserEventAndAdmin(user);
-            const canManageUser = isAdmin || currentAdmin?.id === event?.adminId;
+            const event = getUserEvent(user);
+            const canManageUser = isAdmin || (currentAdmin?.role === 'EventsManager' && currentAdmin?.id === event?.adminId);
             const transactionLink = getUpiTransactionLink(user.transactionId);
 
             return (

@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useActionState, useEffect, useState } from 'react';
@@ -11,6 +12,15 @@ import { AlertCircle, Clock, ArrowLeft } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import { Admin, AppEvent, User } from '@/lib/definitions';
 import { getAdmins } from '@/lib/data';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { getEvents } from '@/lib/data';
+
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -41,7 +51,7 @@ export function GetPassForm() {
             setEventAdmin(admin || null);
         }
     }
-    if (state?.user && state?.event && state.user.status === 'Approved') {
+    if (state?.user && state?.event && state.user.status === 'Approved' && (state.event.eventType === 'Free' || state.user.paymentStatus === 'Paid')) {
       setShowPass(true);
       fetchAdmin();
     } else {
@@ -74,7 +84,7 @@ export function GetPassForm() {
         {state?.errors?.identifier && <p className="text-sm text-destructive">{state.errors.identifier}</p>}
       </div>
       
-      {!isPending && state?.message && state.user?.status === 'Pending' && (
+      {!isPending && state?.message && (state.user?.status === 'Pending' || state.user?.paymentStatus === 'Pending') && (
          <Alert className="bg-yellow-500/10 border-yellow-500/50 text-white">
           <Clock className="h-4 w-4" />
           <AlertTitle>Pending Approval</AlertTitle>
@@ -82,7 +92,7 @@ export function GetPassForm() {
         </Alert>
       )}
 
-      {!isPending && state?.message && (state.user?.status === 'Rejected' || !state.user) && (
+      {!isPending && state?.message && (state.user?.status === 'Rejected' || !state.user || state.user?.paymentStatus === 'Unpaid' || state.user?.paymentStatus === 'Refunded' ) && (
         <Alert variant="destructive" className="bg-red-500/10 border-red-500/50 text-white">
           <AlertCircle className="h-4 w-4" />
           <AlertTitle>Error</AlertTitle>
