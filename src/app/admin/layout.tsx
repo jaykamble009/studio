@@ -313,9 +313,9 @@ export default function AdminLayout({
       <SidebarInset>
          <MobileHeader />
          {isLockdown && admin?.role !== 'EmergencyAdmin' && (
-            <div className="flex items-center justify-center gap-2 bg-destructive text-destructive-foreground p-2 animate-blink-border-red border-y-2 border-destructive">
-                <AlertTriangle className="h-5 w-5 animate-pulse" />
-                <span className="font-bold text-sm tracking-wider">EMERGENCY – SECURITY LOCKDOWN ACTIVE</span>
+            <div className="flex items-center justify-center gap-2 bg-destructive text-destructive-foreground p-2 animate-blink-bg-red">
+                <AlertTriangle className="h-5 w-5" />
+                <span className="font-bold text-sm tracking-wider">SECURITY LOCKDOWN ACTIVE</span>
             </div>
           )}
           <fieldset disabled={isFieldsetDisabled}>
