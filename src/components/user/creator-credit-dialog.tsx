@@ -2,7 +2,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { InstagramLogo } from '../icons/instagram-logo';
 import { Paintbrush } from 'lucide-react';
 
@@ -21,6 +21,9 @@ export function CreatorCreditDialog({ open, onOpenChange, onDialogClose }: { ope
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md glass-card text-white border-fuchsia-500/50 shadow-fuchsia-500/20 p-8">
+         <DialogHeader>
+            <DialogTitle className="sr-only">Creator Credit</DialogTitle>
+         </DialogHeader>
         <div className="flex flex-col items-center justify-center text-center space-y-4">
            <div className="footer-pill">
             <div className="!px-6 !py-2">
