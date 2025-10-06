@@ -16,10 +16,20 @@ import { RefundRequest } from '@/lib/definitions';
 import { Label } from '../ui/label';
 import { Textarea } from '../ui/textarea';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
-import { CheckCircle, XCircle } from 'lucide-react';
+import { CheckCircle, XCircle, Clock, DollarSign } from 'lucide-react';
 import { updateRefundStatusAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from '../ui/separator';
+import { useFormStatus } from 'react-dom';
+
+function ActionButton({ status, children, variant, disabled }: { status: RefundRequest['status'], children: React.ReactNode, variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link" | null | undefined, disabled?: boolean }) {
+    const { pending } = useFormStatus();
+    return (
+        <Button type="submit" name="status" value={status} variant={variant} disabled={pending || disabled}>
+            {pending ? 'Processing...' : children}
+        </Button>
+    )
+}
 
 export function RefundDetailsDialog({ request, children }: { request: RefundRequest, children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
@@ -27,24 +37,24 @@ export function RefundDetailsDialog({ request, children }: { request: RefundRequ
   const [showRejectionInput, setShowRejectionInput] = useState(false);
   const { toast } = useToast();
 
-  const [approveState, approveAction, isApprovePending] = useActionState(updateRefundStatusAction, null);
-  const [rejectState, rejectAction, isRejectPending] = useActionState(updateRefundStatusAction, null);
+  const [state, formAction] = useActionState(updateRefundStatusAction, null);
 
   useEffect(() => {
-    if (approveState?.success || rejectState?.success) {
+    if (state?.success) {
       toast({
         title: 'Success',
-        description: approveState?.message || rejectState?.message,
+        description: state.message,
       });
       setOpen(false);
-    } else if (approveState?.message || rejectState?.message) {
+      setShowRejectionInput(false);
+    } else if (state?.message) {
       toast({
         variant: 'destructive',
         title: 'Error',
-        description: approveState?.message || rejectState?.message,
+        description: state.message,
       });
     }
-  }, [approveState, rejectState, toast]);
+  }, [state, toast]);
 
   const DetailRow = ({ label, value, isAmount }: { label: string, value?: string | number | null, isAmount?: boolean }) => (
     <div className="grid grid-cols-3 items-center gap-4">
@@ -52,6 +62,16 @@ export function RefundDetailsDialog({ request, children }: { request: RefundRequ
       <p className="col-span-2 font-medium break-words">{isAmount ? `₹${value}` : value || 'N/A'}</p>
     </div>
   );
+  
+  const handleRejectClick = () => {
+    // Immediately set status to Under Review
+    const formData = new FormData();
+    formData.append('refundId', request.id);
+    formData.append('status', 'Under Review');
+    formAction(formData);
+    setShowRejectionInput(true);
+  }
+
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -93,12 +113,12 @@ export function RefundDetailsDialog({ request, children }: { request: RefundRequ
                 <p className="col-span-2 border border-destructive/50 p-2 rounded-md bg-destructive/10 text-sm text-destructive-foreground">{request.rejectionReason}</p>
               </div>
             )}
-
-            {showRejectionInput && (
+             {showRejectionInput && request.status !== 'Rejected' && (
                  <div className="space-y-2 pt-4 border-t">
-                    <Label htmlFor="rejectionReason" className='text-destructive'>Reason for Rejection (Optional)</Label>
+                    <Label htmlFor="rejectionReason" className='text-destructive'>Reason for Rejection (Required)</Label>
                     <Textarea 
                         id="rejectionReason" 
+                        name="rejectionReason"
                         value={rejectionReason}
                         onChange={(e) => setRejectionReason(e.target.value)}
                         placeholder="e.g., Request timed out, invalid transaction ID."
@@ -107,40 +127,29 @@ export function RefundDetailsDialog({ request, children }: { request: RefundRequ
             )}
         </div>
         <DialogFooter>
-          {request.status === 'Pending' ? (
-            <>
-              {!showRejectionInput ? (
+         <form action={formAction} className="flex-1 flex justify-end gap-2">
+            <input type="hidden" name="refundId" value={request.id} />
+             <DialogClose asChild><Button type="button" variant="outline">Cancel</Button></DialogClose>
+
+            {request.status === 'Pending' && (
                 <>
-                   <Button variant="outline" onClick={() => setShowRejectionInput(true)}>Reject</Button>
-                   <form action={approveAction}>
-                        <input type="hidden" name="refundId" value={request.id} />
-                        <input type="hidden" name="status" value="Approved" />
-                        <Button type="submit" disabled={isApprovePending}>
-                            <CheckCircle className="mr-2 h-4 w-4" />
-                            {isApprovePending ? 'Approving...' : 'Approve Refund'}
-                        </Button>
-                   </form>
+                    <Button type="button" variant="outline" onClick={handleRejectClick}>Reject</Button>
+                    <ActionButton status="Approved"><CheckCircle className="mr-2 h-4 w-4" />Approve</ActionButton>
                 </>
-              ) : (
-                <>
-                    <Button variant="outline" onClick={() => setShowRejectionInput(false)}>Cancel</Button>
-                    <form action={rejectAction}>
-                        <input type="hidden" name="refundId" value={request.id} />
-                        <input type="hidden" name="status" value="Rejected" />
-                        <input type="hidden" name="rejectionReason" value={rejectionReason} />
-                        <Button variant="destructive" type="submit" disabled={isRejectPending}>
-                            <XCircle className="mr-2 h-4 w-4" />
-                            {isRejectPending ? 'Rejecting...' : 'Confirm Rejection'}
-                        </Button>
-                    </form>
-                </>
-              )}
-            </>
-          ) : (
-             <DialogClose asChild>
-                <Button>Close</Button>
-            </DialogClose>
-          )}
+            )}
+
+            {request.status === 'Under Review' && showRejectionInput && (
+                 <ActionButton status="Rejected" variant="destructive" disabled={!rejectionReason}>
+                    <XCircle className="mr-2 h-4 w-4" />Confirm Rejection
+                </ActionButton>
+            )}
+            
+            {request.status === 'Approved' && (
+                 <ActionButton status="Paid" variant="default">
+                    <DollarSign className="mr-2 h-4 w-4" />Mark as Paid
+                 </ActionButton>
+            )}
+         </form>
         </DialogFooter>
       </DialogContent>
     </Dialog>

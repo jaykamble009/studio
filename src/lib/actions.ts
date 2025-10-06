@@ -1000,7 +1000,7 @@ export async function requestRefundAction(prevState: any, formData: FormData) {
 
 const updateRefundStatusSchema = z.object({
   refundId: z.string(),
-  status: z.enum(['Approved', 'Rejected']),
+  status: z.enum(['Approved', 'Rejected', 'Paid', 'Under Review']),
   rejectionReason: z.string().optional(),
 });
 
@@ -1027,10 +1027,16 @@ export async function updateRefundStatusAction(prevState: any, formData: FormDat
         if (status === 'Rejected' && rejectionReason) {
             updateData.rejectionReason = rejectionReason;
         }
+        if (status === 'Approved') {
+            updateData.approvedAt = new Date().toISOString();
+        }
+         if (status === 'Paid') {
+            updateData.paidAt = new Date().toISOString();
+        }
 
         await updateRefund(refundId, updateData);
 
-        if (status === 'Approved') {
+        if (status === 'Approved' || status === 'Paid') {
             await updateUser(refundRequest.userId, {
                 status: 'Rejected', // Invalidate the pass
                 paymentStatus: 'Refunded'
@@ -1043,7 +1049,7 @@ export async function updateRefundStatusAction(prevState: any, formData: FormDat
 
         return {
             success: true,
-            message: `Refund request has been successfully ${status.toLowerCase()}.`
+            message: `Refund request has been successfully updated to ${status}.`
         };
 
     } catch (error) {

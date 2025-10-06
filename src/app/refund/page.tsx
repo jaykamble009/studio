@@ -2,7 +2,7 @@
 'use client';
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { CircleDollarSign, Home, LogIn, PartyPopper, Search, ShieldCheck, AlertTriangle } from 'lucide-react';
+import { CircleDollarSign, Home, LogIn, PartyPopper, Search, ShieldCheck, AlertTriangle, Clock, CheckCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -41,10 +41,17 @@ function CheckStatusButton() {
 
 function getStatusVariant(status: RefundRequest['status']) {
     switch (status) {
-      case 'Pending': return 'secondary';
-      case 'Approved': return 'default';
-      case 'Rejected': return 'destructive';
-      default: return 'outline';
+      case 'Pending':
+      case 'Under Review':
+        return 'secondary'; // Yellow-ish
+      case 'Approved':
+        return 'default'; // Blue
+      case 'Paid':
+        return 'success'; // Custom Green
+      case 'Rejected':
+        return 'destructive'; // Red
+      default:
+        return 'outline';
     }
 }
 
@@ -298,16 +305,21 @@ export default function RefundPage() {
                   <div className="space-y-2 pt-4">
                     <h3 className="font-semibold">Your Refund Requests:</h3>
                     {checkState.requests.map(req => (
-                      <div key={req.id} className="border rounded-md p-3 text-sm bg-background/20">
+                      <div key={req.id} className="border rounded-md p-3 text-sm bg-background/20 space-y-2">
                           <div className="flex justify-between items-start">
                               <div>
                                   <p className="font-semibold">{req.eventName}</p>
-                                  <p className="text-xs text-white/70">Requested on: {new Date(req.requestedAt).toLocaleDateString()}</p>
+                                   <p className="text-xs text-white/70">Submitted: {new Date(req.requestedAt).toLocaleString()}</p>
                               </div>
                               <Badge variant={getStatusVariant(req.status)}>{req.status}</Badge>
                           </div>
-                           {req.finalRefundAmount && <p className="text-sm mt-1">Amount: ₹{req.finalRefundAmount} (after charges)</p>}
-                          {req.rejectionReason && <p className="text-xs mt-2 text-destructive border-l-2 border-destructive pl-2">Reason: {req.rejectionReason}</p>}
+                          <Separator className="bg-white/20" />
+                          <div className="space-y-1 text-xs">
+                             <p><span className="font-semibold">Refund Amount:</span> ₹{req.finalRefundAmount} (after ₹{req.refundCharge} charge)</p>
+                             {req.approvedAt && <p className="text-green-400"><span className="font-semibold">Approved:</span> {new Date(req.approvedAt).toLocaleString()}</p>}
+                             {req.paidAt && <p className="text-blue-400"><span className="font-semibold">Paid:</span> {new Date(req.paidAt).toLocaleString()}</p>}
+                             {req.rejectionReason && <p className="text-destructive"><span className="font-semibold">Reason:</span> {req.rejectionReason}</p>}
+                          </div>
                       </div>
                     ))}
                   </div>

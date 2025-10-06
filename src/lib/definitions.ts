@@ -81,11 +81,14 @@ export type RefundRequest = {
   paymentDate: string;
   amountPaid: number;
   reason: string;
-  status: 'Pending' | 'Approved' | 'Rejected';
+  status: 'Pending' | 'Approved' | 'Rejected' | 'Paid' | 'Under Review';
   requestedAt: string;
+  approvedAt?: string;
+  paidAt?: string;
   rejectionReason?: string;
   refundCharge?: number;
   finalRefundAmount?: number;
   agreedToTerms?: boolean;
 };
+
 

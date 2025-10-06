@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -38,12 +39,19 @@ export default function RefundsPage() {
     });
   }, [currentAdmin]); // Re-fetch when admin changes, or add a polling interval if needed
 
-  const getStatusVariant = (status: RefundRequest['status']) => {
+ const getStatusVariant = (status: RefundRequest['status']) => {
     switch (status) {
-      case 'Pending': return 'secondary';
-      case 'Approved': return 'default';
-      case 'Rejected': return 'destructive';
-      default: return 'outline';
+      case 'Pending':
+      case 'Under Review':
+        return 'secondary';
+      case 'Approved':
+        return 'default';
+      case 'Paid':
+        return 'success';
+      case 'Rejected':
+        return 'destructive';
+      default:
+        return 'outline';
     }
   }
 
