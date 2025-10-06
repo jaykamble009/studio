@@ -79,5 +79,18 @@
     "status": "Pending",
     "paymentStatus": "Unpaid",
     "entered": false
+  },
+  {
+    "id": "usr-1759725593936",
+    "name": "Kamble Ganesh ",
+    "uniqueId": "E92561",
+    "phoneNumber": "7090975484",
+    "standard": "Sy",
+    "department": "It",
+    "email": "ganhdeshmukh1234@gmail.com",
+    "eventId": "evt-1759724377370",
+    "status": "Approved",
+    "paymentStatus": "Unpaid",
+    "entered": false
   }
 ]
