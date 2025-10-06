@@ -253,7 +253,7 @@ export default function AdminLayout({
          {isLockdown && (
             <div className="flex items-center justify-center gap-2 bg-destructive text-destructive-foreground p-2 animate-glow-border border-y-2 border-destructive">
                 <AlertTriangle className="h-5 w-5" />
-                <span className="font-bold text-sm">EMERGENCY ACCESS ACTIVE — SYSTEM UNDER LOCKDOWN</span>
+                <span className="font-bold text-sm">⚠️ EMERGENCY ACCESS ACTIVE — SYSTEM UNDER LOCKDOWN</span>
             </div>
           )}
           <fieldset disabled={isLockdown}>
