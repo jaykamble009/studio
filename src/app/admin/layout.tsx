@@ -158,19 +158,21 @@ export default function AdminLayout({
     }
   }
 
-  const isModuleDisabled = (moduleName: string) => {
-    // If emergency admin is logged in, they have full control unless they explicitly disable it for themselves.
-    if (admin?.role === 'EmergencyAdmin') {
-      return moduleStates[moduleName] === false; // Explicitly disabled
-    }
-    // For other admins, if lockdown is on, check the module state.
+  const isModuleDisabled = (moduleName: string): boolean => {
+    // EmergencyAdmin is never disabled
+    if (admin?.role === 'EmergencyAdmin') return false;
+
+    // Check for a system-wide lockdown first
     if (isLockdown) {
-      // If module state is not defined, default to disabled during lockdown.
+      // During lockdown, a module is only usable if the Emergency Admin
+      // has explicitly enabled it. Otherwise, it defaults to disabled.
       return moduleStates[moduleName] !== true;
     }
-    // No lockdown, module is enabled.
+    
+    // If not in lockdown, the module is enabled by default
     return false;
   };
+
 
   // Determine if the entire fieldset should be disabled
   // This is a broader check. The most specific check should be if a particular page is disabled.
