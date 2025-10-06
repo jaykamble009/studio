@@ -888,22 +888,25 @@ export async function removeAdminAction(prevState: any, formData: FormData) {
 }
 
 const refundRequestSchema = z.object({
-  fullName: z.string().min(1, 'Full name is required.'),
-  emailOrPhone: z.string().min(1, 'Email or mobile number is required.'),
+  passId: z.string().min(1, 'Pass ID is required.'),
   eventId: z.string().min(1, 'Please select an event.'),
-  paymentMethod: z.enum(['GPay', 'PhonePe', 'Paytm'], {
-    errorMap: () => ({ message: 'Please select a payment method.' }),
-  }),
-  transactionId: z.string().min(1, 'Transaction ID is required.'),
-  upiIdOrAccount: z.string().min(1, 'UPI ID or Account No. is required.'),
-  paymentDate: z.string().min(1, 'Payment date is required.'),
-  amountPaid: z.preprocess(
-    (val) => Number(String(val)),
-    z.number().min(1, 'Amount paid must be greater than 0.')
-  ),
   reason: z.string().min(10, 'Please provide a reason for your refund request (at least 10 characters).'),
+  agreedToTerms: z.literal('on', {
+    errorMap: () => ({ message: 'You must agree to the terms and conditions.' }),
+  }),
 });
 
+function getRefundCharge(amount: number): { percentage: number; charge: number; finalAmount: number } {
+  let percentage = 0;
+  if (amount >= 100 && amount <= 200) percentage = 10;
+  else if (amount >= 201 && amount <= 500) percentage = 7;
+  else if (amount >= 501 && amount <= 1000) percentage = 5;
+  else if (amount > 1000) percentage = 2;
+
+  const charge = Math.round((amount * percentage) / 100);
+  const finalAmount = amount - charge;
+  return { percentage, charge, finalAmount };
+}
 
 export async function requestRefundAction(prevState: any, formData: FormData) {
   const validatedFields = refundRequestSchema.safeParse(Object.fromEntries(formData.entries()));
@@ -916,17 +919,21 @@ export async function requestRefundAction(prevState: any, formData: FormData) {
     };
   }
 
-  const { eventId, transactionId, ...rest } = validatedFields.data;
+  const { passId, eventId, reason } = validatedFields.data;
 
   const users = await getUsers();
-  const user = users.find(u => u.emailOrPhone?.toLowerCase() === rest.emailOrPhone.toLowerCase() && u.eventId === eventId);
+  const user = users.find(u => u.uniqueId.toLowerCase() === passId.toLowerCase());
   
   if (!user) {
-    return { success: false, message: "No user found with this Email/Mobile for the selected event." };
+    return { success: false, message: "No user found with this Pass ID." };
+  }
+  
+  if (user.eventId !== eventId) {
+    return { success: false, message: "This Pass ID is not associated with the selected event." };
   }
 
-  if (user.transactionId?.toLowerCase() !== transactionId.toLowerCase()) {
-    return { success: false, message: "The Transaction ID does not match our records for this user." };
+  if (!user.transactionId) {
+    return { success: false, message: "Only users with a recorded Transaction ID can request a refund." };
   }
   
   const existingRefunds = await getRefunds();
@@ -935,9 +942,11 @@ export async function requestRefundAction(prevState: any, formData: FormData) {
   }
 
   const event = (await getEvents()).find(e => e.id === eventId);
-  if (!event) {
-    return { success: false, message: "The selected event could not be found." };
+  if (!event || !event.eventFee) {
+    return { success: false, message: "The selected event could not be found or has no fee." };
   }
+
+  const { charge, finalAmount } = getRefundCharge(event.eventFee);
 
   const newRefundRequest: RefundRequest = {
     id: `ref-${Date.now()}`,
@@ -945,11 +954,20 @@ export async function requestRefundAction(prevState: any, formData: FormData) {
     eventName: event.name,
     passId: user.uniqueId,
     userId: user.id,
-    userName: user.name, // Keep original user name for reference
-    transactionId: transactionId,
+    userName: user.name,
+    fullName: user.name,
+    emailOrPhone: user.emailOrPhone || user.email || user.phoneNumber || '',
+    paymentMethod: 'GPay', // This can be updated if more methods are added
+    transactionId: user.transactionId,
+    upiIdOrAccount: 'N/A', // Assuming not collected at registration
+    paymentDate: 'N/A', // Assuming not collected at registration
+    amountPaid: event.eventFee,
+    refundCharge: charge,
+    finalRefundAmount: finalAmount,
+    reason: reason,
+agreedToTerms: true,
     status: 'Pending',
     requestedAt: new Date().toISOString(),
-    ...rest
   };
 
   await addRefundRequest(newRefundRequest);
@@ -1025,6 +1043,7 @@ export async function updateRefundStatusAction(prevState: any, formData: FormDat
 
 const checkRefundStatusSchema = z.object({
   passId: z.string().min(1, 'Unique Pass ID is required.'),
+  context: z.enum(['status', 'refund']).optional(),
 });
 
 export async function checkRefundStatusAction(prevState: any, formData: FormData) {
@@ -1037,7 +1056,23 @@ export async function checkRefundStatusAction(prevState: any, formData: FormData
         };
     }
 
-    const { passId } = validatedFields.data;
+    const { passId, context } = validatedFields.data;
+
+    if (context === 'refund') {
+        const users = await getUsers();
+        const user = users.find(u => u.uniqueId.toLowerCase() === passId.toLowerCase());
+
+        if (!user) {
+            return { message: 'No registration found for this Pass ID.' };
+        }
+        const userEvents = (await getEvents()).filter(e => e.id === user.eventId && e.eventType === 'Paid');
+
+        if (userEvents.length === 0) {
+            return { message: 'This Pass ID is not associated with any paid events eligible for a refund.' };
+        }
+        return { user, events: userEvents };
+    }
+
 
     const allRefunds = await getRefunds();
     const userRequests = allRefunds.filter(r => r.passId.toLowerCase() === passId.toLowerCase());

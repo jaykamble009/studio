@@ -84,4 +84,7 @@ export type RefundRequest = {
   status: 'Pending' | 'Approved' | 'Rejected';
   requestedAt: string;
   rejectionReason?: string;
+  refundCharge?: number;
+  finalRefundAmount?: number;
+  agreedToTerms?: boolean;
 };

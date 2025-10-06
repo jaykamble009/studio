@@ -2,31 +2,26 @@
 'use client';
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { CircleDollarSign, Home, LogIn, PartyPopper, Search } from 'lucide-react';
+import { CircleDollarSign, Home, LogIn, PartyPopper, Search, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { useState, useEffect, useActionState } from 'react';
+import { useState, useEffect, useActionState, useMemo } from 'react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useFormStatus } from 'react-dom';
 import { requestRefundAction, checkRefundStatusAction } from '@/lib/actions';
-import { getEvents } from '@/lib/data';
-import { AppEvent, RefundRequest } from '@/lib/definitions';
+import { AppEvent, RefundRequest, User } from '@/lib/definitions';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { CalendarIcon } from 'lucide-react';
-import { format } from 'date-fns';
-import { Calendar } from '@/components/ui/calendar';
-import { cn } from '@/lib/utils';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Separator } from '@/components/ui/separator';
 
-function SubmitButton() {
+function SubmitButton({ disabled }: { disabled?: boolean }) {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" className="w-full btn-gradient" disabled={pending}>
+    <Button type="submit" className="w-full btn-gradient" disabled={pending || disabled}>
       {pending ? 'Submitting...' : 'Submit Request'}
     </Button>
   );
@@ -51,23 +46,43 @@ function getStatusVariant(status: RefundRequest['status']) {
     }
 }
 
+function getRefundCharge(amount: number): { percentage: number; charge: number; finalAmount: number } {
+  let percentage = 0;
+  if (amount >= 100 && amount <= 200) percentage = 10;
+  else if (amount >= 201 && amount <= 500) percentage = 7;
+  else if (amount >= 501 && amount <= 1000) percentage = 5;
+  else if (amount > 1000) percentage = 2;
+
+  const charge = (amount * percentage) / 100;
+  const finalAmount = amount - charge;
+  return { percentage, charge, finalAmount };
+}
+
 export default function RefundPage() {
   const [requestState, requestFormAction, isRequestPending] = useActionState(requestRefundAction, null);
   const [checkState, checkFormAction, isCheckPending] = useActionState(checkRefundStatusAction, null);
 
+  const [user, setUser] = useState<User | null>(null);
   const [events, setEvents] = useState<AppEvent[]>([]);
-  const [selectedEvent, setSelectedEvent] = useState<string | undefined>();
-  const [paymentDate, setPaymentDate] = useState<Date | undefined>();
+  const [selectedEventId, setSelectedEventId] = useState<string | undefined>();
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
   
+  const refundDetails = useMemo(() => {
+    const event = events.find(e => e.id === selectedEventId);
+    if (!event || !event.eventFee) return null;
+    return getRefundCharge(event.eventFee);
+  }, [selectedEventId, events]);
+
   useEffect(() => {
-    getEvents().then(data => {
-      const paidEvents = data.filter(e => e.eventType === 'Paid');
-      setEvents(paidEvents);
-      if (paidEvents.length > 0) {
-        setSelectedEvent(paidEvents[0].id);
+    if (checkState?.user && checkState.events) {
+      setUser(checkState.user);
+      setEvents(checkState.events);
+      if (checkState.events.length > 0) {
+        setSelectedEventId(checkState.events[0].id);
       }
-    });
-  }, []);
+    }
+  }, [checkState]);
+
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-transparent p-4">
@@ -117,24 +132,38 @@ export default function RefundPage() {
                         Submit Another Request
                     </Button>
                 </div>
+              ) : !user ? (
+                 <form action={checkFormAction} className="space-y-4 pt-4">
+                    <input type="hidden" name="context" value="refund" />
+                    <div className="space-y-2">
+                        <Label htmlFor="checkPassIdMain">Your Unique Pass ID</Label>
+                        <Input id="checkPassIdMain" name="passId" required className="form-field" placeholder="e.g., F12345" />
+                        {checkState?.errors?.passId && <p className="text-xs text-destructive">{checkState.errors.passId[0]}</p>}
+                    </div>
+                     {checkState?.message && !checkState.user && (
+                        <Alert variant="destructive">{checkState.message}</Alert>
+                     )}
+                    <CheckStatusButton />
+                </form>
               ) : (
                 <form action={requestFormAction} className="space-y-4 pt-4">
+                    <input type="hidden" name="passId" value={user.uniqueId} />
+                    <input type="hidden" name="eventId" value={selectedEventId} />
+                    
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                          <Label htmlFor="fullName">Full Name</Label>
-                          <Input id="fullName" name="fullName" required className="form-field" placeholder="Enter your full name" />
-                          {requestState?.errors?.fullName && <p className="text-xs text-destructive">{requestState.errors.fullName[0]}</p>}
+                       <div className="space-y-2">
+                          <Label>Full Name</Label>
+                          <Input value={user.name} disabled className="form-field" />
                       </div>
                        <div className="space-y-2">
-                          <Label htmlFor="emailOrPhone">Registered Email / Mobile</Label>
-                          <Input id="emailOrPhone" name="emailOrPhone" required className="form-field" placeholder="your@email.com or 10-digit mobile" />
-                          {requestState?.errors?.emailOrPhone && <p className="text-xs text-destructive">{requestState.errors.emailOrPhone[0]}</p>}
+                          <Label>Registered Email / Mobile</Label>
+                          <Input value={user.emailOrPhone} disabled className="form-field" />
                       </div>
                     </div>
 
                     <div className="space-y-2">
                       <Label htmlFor="eventId">Event Name</Label>
-                      <Select name="eventId" value={selectedEvent} onValueChange={setSelectedEvent} required>
+                      <Select name="eventId" value={selectedEventId} onValueChange={setSelectedEventId} required>
                         <SelectTrigger className="form-field">
                           <SelectValue placeholder="Select a paid event" />
                         </SelectTrigger>
@@ -144,68 +173,56 @@ export default function RefundPage() {
                               {event.name}
                             </SelectItem>
                           ))}
-                          {events.length === 0 && <SelectItem value="no-events" disabled>No paid events available</SelectItem>}
+                          {events.length === 0 && <SelectItem value="no-events" disabled>No paid events found for this Pass ID</SelectItem>}
                         </SelectContent>
                       </Select>
                       {requestState?.errors?.eventId && <p className="text-xs text-destructive">{requestState.errors.eventId[0]}</p>}
                     </div>
 
-                    <div className="space-y-2">
-                      <Label>Payment Method</Label>
-                      <RadioGroup name="paymentMethod" className="flex items-center gap-4 text-sm" required>
-                          <div className="flex items-center space-x-2"><RadioGroupItem value="GPay" id="gpay" className="text-blue-400 border-blue-400/50" /><Label htmlFor="gpay">GPay</Label></div>
-                          <div className="flex items-center space-x-2"><RadioGroupItem value="PhonePe" id="phonepe" className="text-purple-400 border-purple-400/50" /><Label htmlFor="phonepe">PhonePe</Label></div>
-                          <div className="flex items-center space-x-2"><RadioGroupItem value="Paytm" id="paytm" className="text-sky-400 border-sky-400/50" /><Label htmlFor="paytm">Paytm</Label></div>
-                      </RadioGroup>
-                      {requestState?.errors?.paymentMethod && <p className="text-xs text-destructive">{requestState.errors.paymentMethod[0]}</p>}
-                    </div>
+                    {refundDetails && (
+                        <Alert className="text-white bg-blue-900/30 border-blue-500/50">
+                            <ShieldCheck className="h-4 w-4" />
+                            <AlertTitle>Refund Calculation</AlertTitle>
+                            <AlertDescription>
+                                A processing fee of **{refundDetails.percentage}%** (₹{refundDetails.charge}) will be deducted. You will receive **₹{refundDetails.finalAmount}**.
+                            </AlertDescription>
+                        </Alert>
+                    )}
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                          <Label htmlFor="transactionId">Transaction ID / Reference No</Label>
-                          <Input id="transactionId" name="transactionId" required className="form-field" placeholder="12-digit payment ID" />
-                          {requestState?.errors?.transactionId && <p className="text-xs text-destructive">{requestState.errors.transactionId[0]}</p>}
-                      </div>
-                      <div className="space-y-2">
-                          <Label htmlFor="upiIdOrAccount">Your UPI ID or Account No</Label>
-                          <Input id="upiIdOrAccount" name="upiIdOrAccount" required className="form-field" placeholder="yourname@upi or account no." />
-                          {requestState?.errors?.upiIdOrAccount && <p className="text-xs text-destructive">{requestState.errors.upiIdOrAccount[0]}</p>}
-                      </div>
-                    </div>
-                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div className="space-y-2">
-                            <Label>Payment Date</Label>
-                            <input type="hidden" name="paymentDate" value={paymentDate ? format(paymentDate, "yyyy-MM-dd") : ''} />
-                            <Popover>
-                                <PopoverTrigger asChild>
-                                <Button variant={"outline"} className={cn("w-full justify-start text-left font-normal form-field", !paymentDate && "text-white/60")}>
-                                    <CalendarIcon className="mr-2 h-4 w-4" />
-                                    {paymentDate ? format(paymentDate, "PPP") : <span>Pick a date</span>}
-                                </Button>
-                                </PopoverTrigger>
-                                <PopoverContent className="w-auto p-0"><Calendar mode="single" selected={paymentDate} onSelect={setPaymentDate} initialFocus /></PopoverContent>
-                            </Popover>
-                             {requestState?.errors?.paymentDate && <p className="text-xs text-destructive">{requestState.errors.paymentDate[0]}</p>}
-                        </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="amountPaid">Amount Paid (₹)</Label>
-                            <Input id="amountPaid" name="amountPaid" type="number" required className="form-field" placeholder="e.g. 100" />
-                            {requestState?.errors?.amountPaid && <p className="text-xs text-destructive">{requestState.errors.amountPaid[0]}</p>}
-                        </div>
-                    </div>
-                    
                     <div className="space-y-2">
                         <Label htmlFor="reason">Reason for Refund</Label>
                         <Textarea id="reason" name="reason" required className="form-field" placeholder="Please provide a brief reason for your request." />
                         {requestState?.errors?.reason && <p className="text-xs text-destructive">{requestState.errors.reason[0]}</p>}
                     </div>
 
-                    <div className="text-xs text-white/60 bg-black/20 p-3 rounded-lg">
-                      <p>⚠️ **Note:**</p>
+                    <div className="flex items-center space-x-2">
+                      <Checkbox id="terms" checked={agreedToTerms} onCheckedChange={(checked) => setAgreedToTerms(Boolean(checked))} name="agreedToTerms"/>
+                      <label
+                        htmlFor="terms"
+                        className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                      >
+                        I agree to the terms and conditions
+                      </label>
+                    </div>
+                     {requestState?.errors?.agreedToTerms && <p className="text-xs text-destructive">{requestState.errors.agreedToTerms[0]}</p>}
+                    
+                     <Separator className="bg-white/20"/>
+
+                    <div className="text-xs text-white/60 bg-black/20 p-3 rounded-lg space-y-1">
+                      <p className="font-bold">Summary & T&C:</p>
                       <ul className="list-disc list-inside pl-2">
-                        <li>Refund will be sent to the same UPI ID or bank account from which payment was made.</li>
-                        <li>Please ensure the details entered are correct.</li>
-                        <li>Once verified by admin, refund will be processed within 24 to 48 working hours.</li>
+                        {selectedEventId && events.find(e => e.id === selectedEventId) && (
+                           <li>Event: **{events.find(e => e.id === selectedEventId)?.name}**</li>
+                        )}
+                        {refundDetails && (
+                            <>
+                             <li>Paid Amount: **₹{events.find(e => e.id === selectedEventId)?.eventFee}**</li>
+                             <li>Refund Charge ({refundDetails.percentage}%): **- ₹{refundDetails.charge}**</li>
+                             <li>Final Refundable Amount: **₹{refundDetails.finalAmount}**</li>
+                            </>
+                        )}
+                        <li>Refund will be processed to the original payment method.</li>
+                        <li>Processing may take 24-48 working hours after approval.</li>
                       </ul>
                     </div>
 
@@ -213,12 +230,13 @@ export default function RefundPage() {
                         <Alert variant="destructive">{requestState.message}</Alert>
                     )}
 
-                    <SubmitButton />
+                    <SubmitButton disabled={!agreedToTerms} />
                 </form>
               )}
             </TabsContent>
             <TabsContent value="check-status">
               <form action={checkFormAction} className="space-y-4 pt-4">
+                 <input type="hidden" name="context" value="status" />
                 <div className="space-y-2">
                     <Label htmlFor="checkPassId">Unique Pass ID</Label>
                     <Input id="checkPassId" name="passId" required className="form-field" placeholder="e.g., F12345" />
@@ -248,6 +266,7 @@ export default function RefundPage() {
                               </div>
                               <Badge variant={getStatusVariant(req.status)}>{req.status}</Badge>
                           </div>
+                           {req.finalRefundAmount && <p className="text-sm mt-1">Amount: ₹{req.finalRefundAmount} (after charges)</p>}
                           {req.rejectionReason && <p className="text-xs mt-2 text-destructive border-l-2 border-destructive pl-2">Reason: {req.rejectionReason}</p>}
                       </div>
                     ))}

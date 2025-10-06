@@ -46,10 +46,10 @@ export function RefundDetailsDialog({ request, children }: { request: RefundRequ
     }
   }, [approveState, rejectState, toast]);
 
-  const DetailRow = ({ label, value }: { label: string, value?: string | number | null }) => (
+  const DetailRow = ({ label, value, isAmount }: { label: string, value?: string | number | null, isAmount?: boolean }) => (
     <div className="grid grid-cols-3 items-center gap-4">
       <Label className="text-right text-muted-foreground">{label}</Label>
-      <p className="col-span-2 font-medium break-words">{value || 'N/A'}</p>
+      <p className="col-span-2 font-medium break-words">{isAmount ? `₹${value}` : value || 'N/A'}</p>
     </div>
   );
 
@@ -72,12 +72,14 @@ export function RefundDetailsDialog({ request, children }: { request: RefundRequ
           <DetailRow label="Event Name" value={request.eventName} />
           <DetailRow label="Pass ID" value={request.passId} />
           <Separator />
-          <h4 className="text-sm font-semibold text-muted-foreground">Payment Details</h4>
+          <h4 className="text-sm font-semibold text-muted-foreground">Payment & Refund Details</h4>
           <DetailRow label="Payment Method" value={request.paymentMethod} />
           <DetailRow label="Transaction ID" value={request.transactionId} />
           <DetailRow label="Payer UPI/Account" value={request.upiIdOrAccount} />
           <DetailRow label="Payment Date" value={request.paymentDate ? new Date(request.paymentDate).toLocaleDateString() : 'N/A'} />
-          <DetailRow label="Amount Paid" value={`₹${request.amountPaid}`} />
+          <DetailRow label="Amount Paid" value={request.amountPaid} isAmount />
+          <DetailRow label="Refund Charge" value={request.refundCharge} isAmount />
+          <DetailRow label="Final Refund" value={request.finalRefundAmount} isAmount />
            <Separator />
            <div className="grid grid-cols-3 items-start gap-4">
             <Label className="text-right text-muted-foreground mt-2">Reason</Label>
@@ -86,6 +88,12 @@ export function RefundDetailsDialog({ request, children }: { request: RefundRequ
            {request.status !== 'Pending' && (
              <DetailRow label="Current Status" value={request.status} />
            )}
+            {request.status === 'Rejected' && request.rejectionReason && (
+              <div className="grid grid-cols-3 items-start gap-4">
+                <Label className="text-right text-destructive mt-2">Rejection Reason</Label>
+                <p className="col-span-2 border border-destructive/50 p-2 rounded-md bg-destructive/10 text-sm text-destructive-foreground">{request.rejectionReason}</p>
+              </div>
+            )}
 
             {showRejectionInput && (
                  <div className="space-y-2 pt-4 border-t">
@@ -110,7 +118,7 @@ export function RefundDetailsDialog({ request, children }: { request: RefundRequ
                         <input type="hidden" name="status" value="Approved" />
                         <Button type="submit" disabled={isApprovePending}>
                             <CheckCircle className="mr-2 h-4 w-4" />
-                            {isApprovePending ? 'Approving...' : 'Approve'}
+                            {isApprovePending ? 'Approving...' : 'Approve Refund'}
                         </Button>
                    </form>
                 </>
