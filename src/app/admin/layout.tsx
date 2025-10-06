@@ -213,8 +213,8 @@ export default function AdminLayout({
             )}
              {admin?.role === 'EmergencyAdmin' && (
                <SidebarMenuItem>
-                <SidebarMenuButton asChild isActive={isPageActive(pathname, '/emergency-login')} className={cn("bg-destructive/20 text-destructive-foreground hover:bg-destructive/30 animate-pulse")}>
-                    <Link href="/emergency-login">
+                <SidebarMenuButton asChild isActive={isPageActive(pathname, '/emergency-access')} className={cn("bg-destructive/20 text-destructive-foreground hover:bg-destructive/30 animate-pulse")}>
+                    <Link href="/emergency-access">
                     <ShieldAlert />
                     Emergency Access
                     </Link>

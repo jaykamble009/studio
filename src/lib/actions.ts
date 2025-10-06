@@ -53,7 +53,7 @@ export async function loginAction(prevState: any, formData: FormData) {
       const needsSetup = !admin.hasCompletedSetup;
       return {
         success: true,
-        redirect: `/emergency-login${needsSetup ? '?setup=true' : ''}`,
+        redirect: needsSetup ? '/emergency-login?setup=true' : '/emergency-access',
         adminId: admin.id,
       };
     }
@@ -1302,6 +1302,7 @@ export async function completeEmergencyAdminSetupAction(prevState: any, formData
     try {
         await updateAdmin(adminId, { ...securityData, hasCompletedSetup: true });
         revalidatePath('/admin');
+        revalidatePath('/emergency-access');
         return { success: true, message: 'Setup complete!' };
     } catch (error) {
         return { success: false, message: 'Failed to save security settings.' };

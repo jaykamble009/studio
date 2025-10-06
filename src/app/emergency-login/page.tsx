@@ -34,8 +34,8 @@ export default function EmergencyLoginPage() {
       pin: '',
       securityQuestion: '',
       securityAnswer: '',
-      email: 'emergency@system.com', // Mock data
-      phone: '999-999-9999', // Mock data
+      email: 'jk365242@gmail.com', // Updated contact info
+      phone: '9561274934', // Updated contact info
   });
   const [error, setError] = useState('');
   const [adminId, setAdminId] = useState('');
@@ -51,17 +51,15 @@ export default function EmergencyLoginPage() {
            setIsVerified(true);
            setAdminId(admin.id);
            if (!isSetupFlow) {
-               // This is a regular emergency login, not first-time setup
                localStorage.setItem('adminId', emergencyAdminId);
                sessionStorage.setItem('emergencyLockdownActive', 'true');
                sessionStorage.removeItem('emergencyAdminId');
-               router.replace('/admin');
+               router.replace('/emergency-access');
            } else if(admin.hasCompletedSetup) {
-                // If they already completed setup but landed here, just redirect.
                localStorage.setItem('adminId', emergencyAdminId);
                sessionStorage.setItem('emergencyLockdownActive', 'true');
                sessionStorage.removeItem('emergencyAdminId');
-               router.replace('/admin');
+               router.replace('/emergency-access');
            }
          } else {
             router.replace('/login');
@@ -77,7 +75,7 @@ export default function EmergencyLoginPage() {
       localStorage.setItem('adminId', adminId);
       sessionStorage.setItem('emergencyLockdownActive', 'true');
       sessionStorage.removeItem('emergencyAdminId');
-      router.replace('/admin');
+      router.replace('/emergency-access');
     } else if (actionState?.message) {
       setError(actionState.message);
     }
@@ -88,34 +86,43 @@ export default function EmergencyLoginPage() {
     setError('');
     setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
   }
+  
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (currentStep < STEPS.length) {
+      handleNextStep();
+    } else {
+      formAction(new FormData(e.currentTarget));
+    }
+  }
 
   const handleNextStep = () => {
     setError('');
+    let validStep = true;
     switch (currentStep) {
         case 1:
             if (formData.confirmationText !== 'CONFIRM-EMERGENCY') {
                 setError('Invalid confirmation text. Please type "CONFIRM-EMERGENCY".');
-                return;
+                validStep = false;
             }
             break;
         case 2:
             if (!/^\d{6}$/.test(formData.pin)) {
                 setError('PIN must be exactly 6 digits.');
-                return;
+                validStep = false;
             }
             break;
         case 3:
             if (formData.securityQuestion.length < 5 || formData.securityAnswer.length < 3) {
                 setError('Security question and answer must be filled out.');
-                return;
+                validStep = false;
             }
             break;
         case 4:
-            // Mock verification, no real check needed for this example
             break;
     }
     
-    if (currentStep < STEPS.length) {
+    if (validStep && currentStep < STEPS.length) {
         setCurrentStep(currentStep + 1);
     }
   };
@@ -128,7 +135,7 @@ export default function EmergencyLoginPage() {
   }
   
   if (!isVerified || !isSetupFlow) {
-    return null; // Or a loading spinner
+    return null; 
   }
   
   const progress = (currentStep / STEPS.length) * 100;
@@ -148,7 +155,7 @@ export default function EmergencyLoginPage() {
         <CardContent>
           <Progress value={progress} className="w-full h-2 mb-6" />
           
-          <form action={formAction} onSubmit={(e) => { if (currentStep < STEPS.length) e.preventDefault(); }}>
+          <form onSubmit={handleSubmit}>
              <input type="hidden" name="adminId" value={adminId} />
              <input type="hidden" name="pin" value={formData.pin} />
              <input type="hidden" name="securityQuestion" value={formData.securityQuestion} />
