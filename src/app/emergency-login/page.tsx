@@ -32,6 +32,7 @@ export default function EmergencyLoginPage() {
     const emergencyAdminId = sessionStorage.getItem('emergencyAdminId');
     if (emergencyAdminId) {
       localStorage.setItem('adminId', emergencyAdminId);
+      sessionStorage.setItem('emergencyLockdownActive', 'true'); // Trigger lockdown
       sessionStorage.removeItem('emergencyAdminId'); // Clean up session storage
       router.replace('/admin');
     }

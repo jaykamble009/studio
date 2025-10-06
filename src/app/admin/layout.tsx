@@ -82,16 +82,13 @@ export default function AdminLayout({
            if (lockdownActive && currentAdmin.role !== 'EmergencyAdmin') {
                setIsLockdown(true);
            }
-            // If the current user is the emergency admin, they trigger the lockdown
-           if(currentAdmin.role === 'EmergencyAdmin') {
-              sessionStorage.setItem('emergencyLockdownActive', 'true');
-           }
         }
       });
     } else {
       router.replace('/login');
     }
-  }, [router]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [router, pathname]);
 
   const handleLogout = () => {
     // If the emergency admin is logging out, release the lockdown
@@ -99,6 +96,7 @@ export default function AdminLayout({
       sessionStorage.removeItem('emergencyLockdownActive');
     }
     localStorage.removeItem('adminId');
+    sessionStorage.removeItem('emergencyAdminId');
     router.replace('/login');
   };
   
