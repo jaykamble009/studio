@@ -27,7 +27,8 @@ import {
   CircleDollarSign,
   Settings,
   History,
-  ShieldAlert
+  ShieldAlert,
+  AlertTriangle,
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { useEffect, useState } from 'react';
@@ -65,6 +66,7 @@ export default function AdminLayout({
   const [admin, setAdmin] = useState<Admin | null>(null);
   const router = useRouter();
   const pathname = usePathname();
+  const [isLockdown, setIsLockdown] = useState(false);
 
   useEffect(() => {
     const adminId = localStorage.getItem('adminId');
@@ -73,8 +75,17 @@ export default function AdminLayout({
         const currentAdmin = admins.find(a => a.id === adminId);
         setAdmin(currentAdmin || null);
         if (!currentAdmin) {
-          // If admin not found (e.g., deleted), log out
           handleLogout();
+        } else {
+           // Check if another admin has triggered emergency lockdown
+           const lockdownActive = sessionStorage.getItem('emergencyLockdownActive') === 'true';
+           if (lockdownActive && currentAdmin.role !== 'EmergencyAdmin') {
+               setIsLockdown(true);
+           }
+            // If the current user is the emergency admin, they trigger the lockdown
+           if(currentAdmin.role === 'EmergencyAdmin') {
+              sessionStorage.setItem('emergencyLockdownActive', 'true');
+           }
         }
       });
     } else {
@@ -83,6 +94,10 @@ export default function AdminLayout({
   }, [router]);
 
   const handleLogout = () => {
+    // If the emergency admin is logging out, release the lockdown
+    if (admin?.role === 'EmergencyAdmin') {
+      sessionStorage.removeItem('emergencyLockdownActive');
+    }
     localStorage.removeItem('adminId');
     router.replace('/login');
   };
@@ -237,7 +252,15 @@ export default function AdminLayout({
       </Sidebar>
       <SidebarInset>
          <MobileHeader />
-        {children}
+         {isLockdown && (
+            <div className="flex items-center justify-center gap-2 bg-destructive text-destructive-foreground p-2 animate-blink-border-red border-y-2 border-destructive">
+                <AlertTriangle className="h-5 w-5" />
+                <span className="font-bold text-sm">EMERGENCY ACCESS ACTIVE — SYSTEM UNDER LOCKDOWN</span>
+            </div>
+          )}
+          <fieldset disabled={isLockdown}>
+             {children}
+          </fieldset>
       </SidebarInset>
     </SidebarProvider>
   );
