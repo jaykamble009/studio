@@ -38,9 +38,9 @@ export function LoginForm() {
   useEffect(() => {
     if (state?.success && state.adminId) {
       localStorage.setItem('adminId', state.adminId);
-      // Redirect is handled by the server action
+      router.push('/admin');
     }
-  }, [state]);
+  }, [state, router]);
 
 
   return (

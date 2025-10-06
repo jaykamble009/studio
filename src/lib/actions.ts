@@ -67,7 +67,7 @@ export async function loginAction(prevState: LoginState, formData: FormData): Pr
     }
      // Successful login, set adminId and trigger redirect in the component.
     revalidatePath('/admin');
-    redirect('/admin');
+    return { success: true, adminId: admin.id, message: 'Login successful!' };
   } else {
     return {
       message: 'Invalid credentials. Please check your Role, ID, and Password.',
