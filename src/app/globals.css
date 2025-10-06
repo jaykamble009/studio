@@ -117,7 +117,7 @@
 
   .footer-pill:hover::before {
       content: '';
-      @apply absolute -inset-0.5 rounded-full bg-gradient-to-r from-pink-500 to-yellow-500 blur-sm;
+      @apply absolute -inset-0.5 rounded-full bg-gradient-to-r from-pink-500 to-yellow-500 blur-sm opacity-75;
       animation: border-shine 2s linear infinite;
       background-size: 200% 200%;
   }
@@ -158,10 +158,10 @@
 
   @keyframes border-shine {
     from {
-      background-position: 0 0;
+      background-position: 200% 0;
     }
     to {
-      background-position: 200% 0;
+      background-position: 0 0;
     }
   }
   
