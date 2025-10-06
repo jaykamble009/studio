@@ -4,7 +4,7 @@ import { GetPassForm } from '@/components/user/get-pass-form';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Ticket, Home, LogIn } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { InstagramLogo } from '@/components/icons/instagram-logo';
+import { CreatorFooter } from '@/components/user/creator-footer';
 
 export default function GetPassPage() {
   return (
@@ -37,6 +37,7 @@ export default function GetPassPage() {
           <GetPassForm />
         </CardContent>
       </Card>
+      <CreatorFooter />
     </div>
   );
 }
