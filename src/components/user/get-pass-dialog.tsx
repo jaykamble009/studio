@@ -7,31 +7,18 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
+  DialogTrigger,
 } from '@/components/ui/dialog';
 import { GetPassForm } from './get-pass-form';
 import { Ticket } from 'lucide-react';
-import { CreatorCreditDialog } from './creator-credit-dialog';
 
 export function GetPassDialog({ children }: { children: React.ReactNode }) {
-  const [showCredit, setShowCredit] = useState(false);
-  const [showForm, setShowForm] = useState(false);
-
-  const handleTriggerClick = () => {
-    setShowCredit(true);
-  };
-
-  const handleCreditFinished = () => {
-    setShowCredit(false);
-    setShowForm(true);
-  };
+  const [open, setOpen] = useState(false);
 
   return (
     <>
-      <div onClick={handleTriggerClick}>{children}</div>
-
-      {showCredit && <CreatorCreditDialog onFinished={handleCreditFinished} />}
-
-      <Dialog open={showForm} onOpenChange={setShowForm}>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger asChild>{children}</DialogTrigger>
         <DialogContent className="sm:max-w-md glass-card text-white border-white/20">
           <DialogHeader className="text-center items-center">
              <Ticket className="w-10 h-10 text-blue-400 mb-2" />

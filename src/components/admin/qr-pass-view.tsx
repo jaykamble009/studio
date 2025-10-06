@@ -75,19 +75,6 @@ export function QrPassView({ user, event, eventAdmin }: { user: User; event: App
                     Contact: {event.contactInfo || '9561274934'}
                 </a>
             </div>
-              <div
-                className={cn(
-                  "relative inline-flex items-center justify-center rounded-lg from-pink-500 to-yellow-500 p-0.5 text-xs font-semibold text-muted-foreground",
-                  "bg-[length:400%_400%] bg-gradient-to-r animate-[background-shine_3s_linear_infinite]"
-                )}
-              >
-                <div className="flex items-center gap-2 rounded-md bg-card px-2 py-1">
-                    <span>Created by Jay Kamble</span>
-                    <a href="https://www.instagram.com/jay_kamble_009" target="_blank" rel="noopener noreferrer">
-                    <InstagramLogo className="h-4 w-4" />
-                    </a>
-                </div>
-             </div>
         </CardContent>
         </Card>
       <Button onClick={handleDownload} className="w-full">

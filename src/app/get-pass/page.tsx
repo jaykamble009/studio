@@ -37,14 +37,6 @@ export default function GetPassPage() {
           <GetPassForm />
         </CardContent>
       </Card>
-       <div className="footer-pill mt-6">
-          <div>
-            <span>Created by Jay Kamble</span>
-            <a href="https://www.instagram.com/jay_kamble_009" target="_blank" rel="noopener noreferrer">
-              <InstagramLogo className="h-5 w-5" />
-            </a>
-          </div>
-      </div>
     </div>
   );
 }
