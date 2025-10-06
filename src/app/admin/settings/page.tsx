@@ -194,8 +194,8 @@ export default function SettingsPage() {
                      {emergencyState?.errors?.password && <p className="text-sm text-destructive">{emergencyState.errors.password[0]}</p>}
                 </div>
                 <div className="space-y-2">
-                    <Label htmlFor="reason">Reason for Trigger (Optional)</Label>
-                    <Textarea id="reason" name="reason" placeholder="e.g., Main admin locked out, critical system failure." />
+                    <Label htmlFor="reason">Reason for Trigger (Required)</Label>
+                    <Textarea id="reason" name="reason" placeholder="e.g., Main admin locked out, critical system failure." required />
                 </div>
                 {emergencyState?.message && !emergencyState?.success && (
                   <Alert variant="destructive">

@@ -1,3 +1,4 @@
+
 'use client';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -94,6 +95,7 @@ export default function EmergencyLoginPage() {
               {currentStep === 1 && (
                 <div className="space-y-2 animate-in fade-in-0 duration-500">
                     <h3 className="font-semibold text-center">{STEPS[0].title}</h3>
+                    <p className="text-sm text-center text-muted-foreground">Verify the Main Admin's identity.</p>
                     <Label htmlFor="mainAdminUid">Main Admin's Current UID</Label>
                     <Input id="mainAdminUid" placeholder="e.g. 438408513357" required autoFocus />
                 </div>
@@ -102,6 +104,7 @@ export default function EmergencyLoginPage() {
               {currentStep === 2 && (
                 <div className="space-y-2 animate-in fade-in-0 duration-500">
                     <h3 className="font-semibold text-center">{STEPS[1].title}</h3>
+                    <p className="text-sm text-center text-muted-foreground">Verify your personal information.</p>
                     <Label htmlFor="dob">Your Date of Birth</Label>
                     <Input id="dob" placeholder="DD-MM-YYYY" required />
                 </div>
@@ -110,6 +113,7 @@ export default function EmergencyLoginPage() {
               {currentStep === 3 && (
                 <div className="space-y-2 animate-in fade-in-0 duration-500">
                     <h3 className="font-semibold text-center">{STEPS[2].title}</h3>
+                     <p className="text-sm text-center text-muted-foreground">Enter your secure Personal Identification Number.</p>
                     <Label htmlFor="pin">Enter your 6-digit security PIN</Label>
                     <Input id="pin" type="password" maxLength={6} placeholder="******" required />
                 </div>
@@ -118,6 +122,7 @@ export default function EmergencyLoginPage() {
               {currentStep === 4 && (
                 <div className="space-y-2 animate-in fade-in-0 duration-500">
                     <h3 className="font-semibold text-center">{STEPS[3].title}</h3>
+                     <p className="text-sm text-center text-muted-foreground">Use your two-factor authentication method.</p>
                     <Label htmlFor="authenticator">Authenticator Code</Label>
                     <Input id="authenticator" placeholder="Enter your 2FA code" required />
                     <p className="text-xs text-center text-muted-foreground pt-2">Or use your hardware security key.</p>
@@ -127,6 +132,7 @@ export default function EmergencyLoginPage() {
                {currentStep === 5 && (
                  <div className="space-y-4 text-center animate-in fade-in-0 duration-500">
                     <h3 className="font-semibold text-center">{STEPS[4].title}</h3>
+                    <p className="text-sm text-center text-muted-foreground">Provide final verification through biometrics or a backup code.</p>
                      <Button type="button" variant="outline" className="w-full h-16">
                         <Fingerprint className="mr-2 h-6 w-6" /> Scan Biometrics
                      </Button>
@@ -144,6 +150,7 @@ export default function EmergencyLoginPage() {
                {currentStep === 6 && (
                  <div className="space-y-4 animate-in fade-in-0 duration-500">
                     <h3 className="font-semibold text-center">{STEPS[5].title}</h3>
+                    <p className="text-sm text-center text-muted-foreground">Confirm your intent to activate emergency access.</p>
                      <div className="space-y-2">
                         <Label htmlFor="reason">Reason for Emergency Access (Required)</Label>
                         <Input id="reason" placeholder="Briefly explain the situation" required />
