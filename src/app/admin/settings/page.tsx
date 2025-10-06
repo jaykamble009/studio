@@ -88,7 +88,7 @@ export default function SettingsPage() {
         <CardHeader>
           <CardTitle>Change Admin ID and Password</CardTitle>
           <CardDescription>
-            For security, you must enter your current Admin ID. Only the main admin can update these credentials.
+            For security, you must enter the main admin's current ID to verify. Only the main admin can update these credentials.
           </CardDescription>
         </CardHeader>
         <CardContent>
