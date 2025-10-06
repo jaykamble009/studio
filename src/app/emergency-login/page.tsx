@@ -5,8 +5,8 @@ import { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ShieldAlert, ArrowLeft, KeyRound, HelpCircle, Mail, Phone, CheckCircle } from 'lucide-react';
-import { getAdmins, updateAdmin } from '@/lib/data';
+import { ShieldAlert, ArrowLeft, KeyRound, HelpCircle, Mail, Phone, CheckCircle, AlertCircle } from 'lucide-react';
+import { getAdmins } from '@/lib/data';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
@@ -52,6 +52,12 @@ export default function EmergencyLoginPage() {
            setAdminId(admin.id);
            if (!isSetupFlow) {
                // This is a regular emergency login, not first-time setup
+               localStorage.setItem('adminId', emergencyAdminId);
+               sessionStorage.setItem('emergencyLockdownActive', 'true');
+               sessionStorage.removeItem('emergencyAdminId');
+               router.replace('/admin');
+           } else if(admin.hasCompletedSetup) {
+                // If they already completed setup but landed here, just redirect.
                localStorage.setItem('adminId', emergencyAdminId);
                sessionStorage.setItem('emergencyLockdownActive', 'true');
                sessionStorage.removeItem('emergencyAdminId');
