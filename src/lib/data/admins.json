@@ -1,4 +1,3 @@
-
 [
   {
     "id": "Admin",
@@ -10,8 +9,15 @@
   {
     "id": "EventsManager",
     "name": "Default Manager",
-    "password": "Event@123",
+    "password": "EventsManager",
     "role": "EventsManager",
     "phoneNumber": "9561274934"
+  },
+  {
+    "id": "jay@009",
+    "name": "Jay Kamble ",
+    "password": "jay@009",
+    "role": "EventsManager",
+    "phoneNumber": "9595747467"
   }
 ]

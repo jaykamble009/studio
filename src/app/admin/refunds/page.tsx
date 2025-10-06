@@ -3,8 +3,8 @@
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { getRefunds, getAdmins } from '@/lib/data';
-import { RefundRequest, Admin } from '@/lib/definitions';
+import { getRefunds, getAdmins, getEvents } from '@/lib/data';
+import { RefundRequest, Admin, AppEvent } from '@/lib/definitions';
 import { useEffect, useState } from 'react';
 import {
   Table,
@@ -29,15 +29,27 @@ export default function RefundsPage() {
   }, []);
 
   useEffect(() => {
-    // Fetch refunds every time the component mounts or the admin changes, to get the latest data.
-    // In a real-time app, this would be handled by a subscription.
-    getRefunds().then(allRefunds => {
-      // In a real app with more complex roles, you would filter refunds
-      // based on whether the currentAdmin is the super admin or the event admin.
-      // For now, we show all refunds to any logged-in admin.
-      setRefunds(allRefunds.reverse());
+    if (!currentAdmin) return;
+
+    Promise.all([getRefunds(), getEvents()]).then(([allRefunds, allEvents]) => {
+      let filteredRefunds: RefundRequest[];
+
+      if (currentAdmin.role === 'Admin') {
+        // Main Admin sees all refunds
+        filteredRefunds = allRefunds;
+      } else {
+        // EventsManager sees only refunds for their events
+        const managedEventIds = allEvents
+          .filter(event => event.adminId === currentAdmin.id)
+          .map(event => event.id);
+        
+        filteredRefunds = allRefunds.filter(refund => managedEventIds.includes(refund.eventId));
+      }
+      
+      setRefunds(filteredRefunds.reverse());
     });
-  }, [currentAdmin]); // Re-fetch when admin changes, or add a polling interval if needed
+
+  }, [currentAdmin]);
 
  const getStatusVariant = (status: RefundRequest['status']) => {
     switch (status) {
@@ -60,13 +72,17 @@ export default function RefundsPage() {
       <div className="flex items-center justify-between space-y-2">
         <div>
           <h2 className="text-3xl font-bold tracking-tight font-headline">Refund Requests</h2>
-          <p className="text-muted-foreground">Manage and process user refund requests.</p>
+          <p className="text-muted-foreground">Manage and process user refund requests for your events.</p>
         </div>
       </div>
       <Card>
         <CardHeader>
           <CardTitle>All Refund Requests</CardTitle>
-          <CardDescription>A list of all refund requests for events you manage.</CardDescription>
+          <CardDescription>
+            {currentAdmin?.role === 'Admin' 
+              ? 'A list of all refund requests across all events.' 
+              : 'A list of all refund requests for the events you manage.'}
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="rounded-md border">
@@ -85,7 +101,7 @@ export default function RefundsPage() {
                 {refunds.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={6} className="h-24 text-center">
-                      No refund requests found.
+                      No refund requests found for your managed events.
                     </TableCell>
                   </TableRow>
                 ) : (

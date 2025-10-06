@@ -1,2 +1,29 @@
-
-[]
+[
+  {
+    "action": "UPDATE",
+    "entityType": "ADMIN",
+    "entityId": "jay@009",
+    "adminId": "Admin",
+    "details": "Events Manager Jay Kamble  (jay@009) credentials updated. New ID: jay@009.",
+    "id": "audit-1759724545458",
+    "timestamp": "2025-10-06T04:22:25.458Z"
+  },
+  {
+    "action": "CREATE",
+    "entityType": "EVENT",
+    "entityId": "evt-1759724377370",
+    "adminId": "Admin",
+    "details": "Event \"Engegment \" was created.",
+    "id": "audit-1759724377384",
+    "timestamp": "2025-10-06T04:19:37.384Z"
+  },
+  {
+    "action": "UPDATE",
+    "entityType": "ADMIN",
+    "entityId": "EventsManager",
+    "adminId": "Admin",
+    "details": "Events Manager Default Manager (EventsManager) credentials updated. New ID: EventsManager.",
+    "id": "audit-1759723938786",
+    "timestamp": "2025-10-06T04:12:18.786Z"
+  }
+]
