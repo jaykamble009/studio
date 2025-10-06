@@ -69,6 +69,7 @@ export default function AdminLayout({
   const router = useRouter();
   const pathname = usePathname();
   const [isLockdown, setIsLockdown] = useState(false);
+  const [moduleStates, setModuleStates] = useState<Record<string, boolean>>({});
   const { toast } = useToast();
 
   useEffect(() => {
@@ -96,13 +97,9 @@ export default function AdminLayout({
       if (lockdownExpiresAt && now < parseInt(lockdownExpiresAt, 10)) {
         active = true;
       } else if (lockdownExpiresAt) {
-        // Lockdown expired, so remove it
         localStorage.removeItem('lockdownExpiresAt');
       }
 
-      const isEmergencySession = sessionStorage.getItem('emergencyAdminId') === admin?.id;
-      
-      // An emergency session also triggers a visual lockdown for other admins
       const emergencyLockdownForOthers = sessionStorage.getItem('emergencyLockdownActive') === 'true' && admin?.role !== 'EmergencyAdmin';
 
       const lockdownActive = active || emergencyLockdownForOthers;
@@ -117,18 +114,26 @@ export default function AdminLayout({
       setIsLockdown(lockdownActive);
     };
 
+    const checkModuleStatus = () => {
+        const states = JSON.parse(localStorage.getItem('moduleStates') || '{}');
+        setModuleStates(states);
+    };
+
     checkLockdownStatus();
-    // Check status every 5 seconds to update UI if lockdown expires
-    const interval = setInterval(checkLockdownStatus, 5000);
+    checkModuleStatus();
+    const interval = setInterval(() => {
+        checkLockdownStatus();
+        checkModuleStatus();
+    }, 5000);
     return () => clearInterval(interval);
 
   }, [admin, toast, isLockdown]);
 
   const handleLogout = () => {
-    // If the emergency admin is logging out, release the session-based lockdown
     if (admin?.role === 'EmergencyAdmin') {
       sessionStorage.removeItem('emergencyLockdownActive');
       sessionStorage.removeItem('emergencyAdminId');
+      localStorage.removeItem('moduleStates'); // Clean up module states on logout
       toast({
           title: '✅ Emergency Session Ended',
           description: 'Normal operations have been resumed for all admins.',
@@ -151,6 +156,24 @@ export default function AdminLayout({
         return 'default';
     }
   }
+
+  const isModuleDisabled = (moduleName: string) => {
+    // If emergency admin is logged in, they have full control unless they explicitly disable it for themselves.
+    if (admin?.role === 'EmergencyAdmin') {
+      return moduleStates[moduleName] === false; // Explicitly disabled
+    }
+    // For other admins, if lockdown is on, check the module state.
+    if (isLockdown) {
+      // If module state is not defined, default to disabled during lockdown.
+      return moduleStates[moduleName] !== true;
+    }
+    // No lockdown, module is enabled.
+    return false;
+  };
+
+  // Determine if the entire fieldset should be disabled
+  // This is a broader check. The most specific check should be if a particular page is disabled.
+  const isFieldsetDisabled = isLockdown && admin?.role !== 'EmergencyAdmin';
 
 
   return (
@@ -179,7 +202,7 @@ export default function AdminLayout({
             </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton asChild isActive={isPageActive(pathname, '/admin/events')}>
-                <Link href="/admin/events">
+                <Link href="/admin/events" aria-disabled={isModuleDisabled('EventsAdmin')}>
                   <Calendar />
                   Events
                 </Link>
@@ -187,7 +210,7 @@ export default function AdminLayout({
             </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton asChild isActive={isPageActive(pathname, '/admin/users')}>
-                <Link href="/admin/users">
+                <Link href="/admin/users" aria-disabled={isModuleDisabled('UserRegistration')}>
                   <Users />
                   Users
                 </Link>
@@ -203,7 +226,7 @@ export default function AdminLayout({
             </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton asChild isActive={isPageActive(pathname, '/admin/refunds')}>
-                <Link href="/admin/refunds">
+                <Link href="/admin/refunds" aria-disabled={isModuleDisabled('RefundSystem')}>
                   <CircleDollarSign />
                   Refunds
                 </Link>
@@ -295,7 +318,7 @@ export default function AdminLayout({
                 <span className="font-bold text-sm tracking-wider">EMERGENCY – SECURITY LOCKDOWN ACTIVE</span>
             </div>
           )}
-          <fieldset disabled={isLockdown && admin?.role !== 'EmergencyAdmin'}>
+          <fieldset disabled={isFieldsetDisabled}>
              {children}
           </fieldset>
       </SidebarInset>

@@ -9,6 +9,7 @@ import { getEvents, getAdmins } from "@/lib/data";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { AppEvent, Admin } from "@/lib/definitions";
 import { useEffect, useState } from "react";
+import { EmergencyContactBanner } from "@/components/admin/emergency-contact-banner";
 
 export default function EventsPage() {
   const [events, setEvents] = useState<AppEvent[]>([]);
@@ -38,18 +39,20 @@ export default function EventsPage() {
   }, []);
 
   const isAdmin = currentAdmin?.role === 'Admin';
+  const isEmergencyAdmin = currentAdmin?.role === 'EmergencyAdmin';
 
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
+      <EmergencyContactBanner />
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 md:gap-2">
         <div>
             <h2 className="text-3xl font-bold tracking-tight font-headline">Events</h2>
             <p className="text-muted-foreground">Create, view, and manage all your events.</p>
         </div>
         <div className="flex items-center space-x-2 w-full md:w-auto">
-          {currentAdmin && isAdmin && (
-            <CreateEventDialog currentAdmin={currentAdmin} disabled={!isAdmin}>
-              <Button disabled={!isAdmin} className="w-full md:w-auto">
+          {currentAdmin && (isAdmin || isEmergencyAdmin) && (
+            <CreateEventDialog currentAdmin={currentAdmin} disabled={!isAdmin && !isEmergencyAdmin}>
+              <Button disabled={!isAdmin && !isEmergencyAdmin} className="w-full md:w-auto">
                 <PlusCircle className="mr-2 h-4 w-4" /> Create Event
               </Button>
             </CreateEventDialog>

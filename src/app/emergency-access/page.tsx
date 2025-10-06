@@ -7,9 +7,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Admin } from '@/lib/definitions';
 import { getAdmins } from '@/lib/data';
-import { ShieldAlert, Mail, Phone, PowerOff, List, AlertTriangle, FileText, Bell, Lock, Unlock } from 'lucide-react';
+import { ShieldAlert, Mail, Phone, PowerOff, List, AlertTriangle, FileText, Bell, Lock, Unlock, Settings, Users, Calendar, CircleDollarSign } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { LockdownCountdown } from '@/components/admin/lockdown-countdown';
+import { ModuleToggleCard } from '@/components/admin/module-toggle-card';
 
 export default function EmergencyAccessPage() {
   const router = useRouter();
@@ -46,13 +47,12 @@ export default function EmergencyAccessPage() {
         if (storedTimestamp && new Date().getTime() < parseInt(storedTimestamp, 10)) {
             setLockdownExpiresAt(parseInt(storedTimestamp, 10));
         } else if (storedTimestamp) {
-            // Cleanup expired timestamp
             localStorage.removeItem('lockdownExpiresAt');
             setLockdownExpiresAt(null);
         }
     };
     checkLockdown();
-    const interval = setInterval(checkLockdown, 1000); // Check every second for countdown
+    const interval = setInterval(checkLockdown, 1000);
     return () => clearInterval(interval);
   }, []);
   
@@ -90,13 +90,6 @@ export default function EmergencyAccessPage() {
     </Button>
   );
   
-  const DisabledModule = ({ name }: { name: string }) => (
-    <li className="flex items-center gap-2 p-2 bg-muted/50 rounded-md">
-      <PowerOff className="h-5 w-5 text-destructive" />
-      <span className="font-medium">{name}</span>
-    </li>
-  );
-
   return (
     <div className="flex-1 space-y-6 p-4 md:p-8 pt-6 bg-destructive/5">
       <div className="flex items-center justify-between space-y-2">
@@ -106,13 +99,12 @@ export default function EmergencyAccessPage() {
             Emergency Access Panel
           </h2>
           <p className="text-muted-foreground">
-            System is in lockdown mode. All standard admin functions are disabled.
+            Emergency controls are active. Standard admin functions are disabled by default.
           </p>
         </div>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {/* Lockdown Card */}
         <Card className="border-destructive animate-glow-border">
             <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-destructive">
@@ -137,7 +129,6 @@ export default function EmergencyAccessPage() {
             </CardContent>
         </Card>
 
-        {/* Contact Card */}
         <Card className="border-orange-500">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-orange-500">
@@ -157,7 +148,6 @@ export default function EmergencyAccessPage() {
           </CardContent>
         </Card>
         
-        {/* Quick Actions Card */}
         <Card className="border-yellow-500">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-yellow-500">
@@ -167,28 +157,22 @@ export default function EmergencyAccessPage() {
           </CardHeader>
           <CardContent className="space-y-2">
               <QuickActionButton icon={<Bell className="text-yellow-500" />} label="Send Mass Alert" />
-              <QuickActionButton icon={<List className="text-yellow-500" />} label="Enable/Disable Modules" />
-              <QuickActionButton icon={<FileText className="text-yellow-500" />} label="View Critical Logs" />
+              <QuickActionButton icon={<List className="text-yellow-500" />} label="View Critical Logs" />
           </CardContent>
         </Card>
 
-         {/* Disabled Modules Card */}
-        <Card className="border-red-500 md:col-span-2 lg:col-span-3">
+        <Card className="border-blue-500 md:col-span-3">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-red-500">
-              <PowerOff /> Disabled Modules
+            <CardTitle className="flex items-center gap-2 text-blue-500">
+              <Settings /> Module Controls
             </CardTitle>
-            <CardDescription>The following systems are currently offline for non-emergency admins.</CardDescription>
+            <CardDescription>Manually enable or disable specific system modules for all administrators during an emergency.</CardDescription>
           </CardHeader>
-          <CardContent>
-            <ul className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                <DisabledModule name="Main Admin Controls" />
-                <DisabledModule name="Events Admin Panel" />
-                <DisabledModule name="User Registration" />
-                <DisabledModule name="Get Pass Functionality" />
-                <DisabledModule name="Refund System" />
-                <DisabledModule name="Standard Settings" />
-            </ul>
+          <CardContent className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <ModuleToggleCard moduleName="EventsAdmin" label="Events Admin" icon={<Calendar />} />
+              <ModuleToggleCard moduleName="UserRegistration" label="User Registration" icon={<Users />} />
+              <ModuleToggleCard moduleName="GetPass" label="Get Pass" icon={<Ticket />} />
+              <ModuleToggleCard moduleName="RefundSystem" label="Refund System" icon={<CircleDollarSign />} />
           </CardContent>
         </Card>
       </div>

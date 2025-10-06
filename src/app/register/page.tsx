@@ -4,10 +4,12 @@ import { RegistrationForm } from '@/components/user/registration-form';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { QrCode, Home } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { EmergencyContactBanner } from '@/components/admin/emergency-contact-banner';
 
 export default function RegisterPage() {
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-transparent p-4">
+      <EmergencyContactBanner />
        <div className="absolute top-4 left-4">
         <Button variant="outline" asChild>
            <Link href="/">

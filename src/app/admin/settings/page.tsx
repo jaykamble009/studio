@@ -32,21 +32,6 @@ function UpdateSubmitButton() {
   );
 }
 
-function EmergencyTriggerButton() {
-  const { pending } = useFormStatus();
-  return (
-    <Button type="submit" variant="destructive" disabled={pending}>
-      {pending ? (
-        <>
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          Verifying...
-        </>
-      ) : (
-        'Trigger Emergency Access'
-      )}
-    </Button>
-  );
-}
 
 export default function SettingsPage() {
   const router = useRouter();
@@ -55,7 +40,6 @@ export default function SettingsPage() {
   const [isAuthorized, setIsAuthorized] = useState(false);
   
   const [updateState, updateFormAction] = useActionState(updateAdminCredentialsAction, null);
-  const [emergencyState, emergencyFormAction] = useActionState(loginAction, null);
 
   useEffect(() => {
     const adminId = localStorage.getItem('adminId');
@@ -90,18 +74,6 @@ export default function SettingsPage() {
     }
   }, [updateState, toast]);
 
-  useEffect(() => {
-    if (emergencyState?.success && emergencyState.redirect) {
-      sessionStorage.setItem('emergencyAdminId', emergencyState.adminId);
-      router.push(emergencyState.redirect);
-    } else if (emergencyState?.message) {
-      toast({
-        variant: 'destructive',
-        title: 'Emergency Access Failed',
-        description: emergencyState.message,
-      });
-    }
-  }, [emergencyState, router, toast]);
 
   if (!isAuthorized || !currentAdmin) {
     return null;
@@ -166,45 +138,6 @@ export default function SettingsPage() {
               )}
 
               <UpdateSubmitButton />
-            </form>
-          </CardContent>
-        </Card>
-
-        <Card className="border-destructive">
-          <CardHeader>
-            <div className="flex items-center gap-2">
-              <ShieldAlert className="h-6 w-6 text-destructive" />
-              <CardTitle className="text-destructive">Emergency Access Trigger</CardTitle>
-            </div>
-            <CardDescription>
-              Initiate an emergency session. This will log out the Main Admin and begin the emergency verification flow. This action will be audited.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form action={emergencyFormAction} className="space-y-6 max-w-md">
-                <input type="hidden" name="role" value="EmergencyAdmin" />
-                 <div className="space-y-2">
-                    <Label htmlFor="emergencyAdminId">Emergency Admin ID</Label>
-                    <Input id="emergencyAdminId" name="adminId" required placeholder="Enter Emergency Admin ID" />
-                     {emergencyState?.errors?.adminId && <p className="text-sm text-destructive">{emergencyState.errors.adminId[0]}</p>}
-                </div>
-                 <div className="space-y-2">
-                    <Label htmlFor="emergencyPassword">Emergency Password/Token</Label>
-                    <Input id="emergencyPassword" name="password" type="password" required />
-                     {emergencyState?.errors?.password && <p className="text-sm text-destructive">{emergencyState.errors.password[0]}</p>}
-                </div>
-                <div className="space-y-2">
-                    <Label htmlFor="reason">Reason for Trigger (Required)</Label>
-                    <Textarea id="reason" name="reason" placeholder="e.g., Main admin locked out, critical system failure." required />
-                </div>
-                {emergencyState?.message && !emergencyState?.success && (
-                  <Alert variant="destructive">
-                    <AlertCircle className="h-4 w-4" />
-                    <AlertTitle>Verification Failed</AlertTitle>
-                    <AlertDescription>{emergencyState.message}</AlertDescription>
-                  </Alert>
-                )}
-                <EmergencyTriggerButton />
             </form>
           </CardContent>
         </Card>
