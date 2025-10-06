@@ -10,6 +10,7 @@ import { Download, MapPin, Calendar, Clock, Phone } from 'lucide-react';
 import * as htmlToImage from 'html-to-image';
 import { cn } from '@/lib/utils';
 import { format, parseISO } from 'date-fns';
+import { CreatorBadge } from '../user/creator-badge';
 
 // Helper to format time in HH:MM AM/PM
 const formatTime = (timeString?: string) => {
@@ -74,6 +75,9 @@ export function QrPassView({ user, event, eventAdmin }: { user: User; event: App
                     <Phone className="h-4 w-4" />
                     Contact: {event.contactInfo || '9561274934'}
                 </a>
+                 <div className="mt-4">
+                    <CreatorBadge />
+                </div>
             </div>
         </CardContent>
         </Card>

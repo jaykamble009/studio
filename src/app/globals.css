@@ -174,4 +174,33 @@
   .text-shadow-none {
     text-shadow: none;
   }
-}
+    .creator-badge {
+      @apply relative inline-flex items-center justify-center gap-2 rounded-full border border-transparent bg-background/50 px-4 py-2 text-sm font-medium text-foreground/80 shadow-lg backdrop-blur-sm transition-all duration-300 hover:scale-105 hover:shadow-primary/30;
+    }
+
+    .creator-badge::before {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: 9999px; /* match parent's rounded-full */
+      padding: 1px; /* border thickness */
+      background: linear-gradient(to right, #60a5fa, #ec4899, #8b5cf6);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      animation: border-glow 2s ease-in-out infinite;
+    }
+  }
+
+  @keyframes border-glow {
+    0% {
+      filter: drop-shadow(0 0 2px #60a5fa);
+    }
+    50% {
+      filter: drop-shadow(0 0 5px #ec4899);
+    }
+    100% {
+      filter: drop-shadow(0 0 2px #8b5cf6);
+    }
+  }
