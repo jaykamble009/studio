@@ -24,6 +24,9 @@ import {
   addAuditLog,
 } from './data';
 import type { User, AppEvent, EntryLog, Admin, RefundRequest, AuditLog } from './definitions';
+import { redirect } from 'next/navigation';
+import fs from 'fs/promises';
+import path from 'path';
 
 
 const loginSchema = z.object({
@@ -658,6 +661,7 @@ const registrationSchema = z.object({
   eventId: z.string().min(1, "Please select an event."),
   transactionId: z.string().optional(),
   paymentStep: z.string().optional(),
+  screenshot: z.instanceof(File).optional(),
 });
 
 const paymentStepSchema = registrationSchema.extend({
@@ -692,7 +696,7 @@ export async function registerUserAction(prevState: any, formData: FormData) {
     };
   }
   
-  const { name, phoneNumber, standard, email, department, eventId, transactionId, paymentStep } = validatedFields.data;
+  const { name, phoneNumber, standard, email, department, eventId, transactionId, paymentStep, screenshot } = validatedFields.data;
 
   let events = await getEvents();
   const availableEvents = events.filter(e => e.registrationStatus === 'Open');
@@ -752,6 +756,17 @@ export async function registerUserAction(prevState: any, formData: FormData) {
       }
   }
 
+  let screenshotPath: string | undefined;
+  if (screenshot && screenshot.size > 0) {
+    const uploadsDir = path.join(process.cwd(), 'public', 'uploads');
+    await fs.mkdir(uploadsDir, { recursive: true });
+    const buffer = Buffer.from(await screenshot.arrayBuffer());
+    const filename = `${uniqueId}-${Date.now()}-${screenshot.name}`;
+    screenshotPath = path.join(uploadsDir, filename);
+    await fs.writeFile(screenshotPath, buffer);
+    screenshotPath = `/uploads/${filename}`; // Store web-accessible path
+  }
+
 
   const newUser: User = {
     id: `usr-${Date.now()}`,
@@ -766,6 +781,7 @@ export async function registerUserAction(prevState: any, formData: FormData) {
     paymentStatus: activeEvent.eventType === 'Paid' ? 'Pending' : 'Unpaid',
     transactionId: transactionId,
     entered: false,
+    screenshotPath,
   };
 
   await addUser(newUser);
@@ -1003,6 +1019,7 @@ export async function requestRefundAction(prevState: any, formData: FormData) {
     agreedToTerms: true,
     status: 'Pending',
     requestedAt: new Date().toISOString(),
+    screenshotPath: user.screenshotPath,
   };
 
   await addRefundRequest(newRefundRequest);
@@ -1055,6 +1072,16 @@ export async function updateRefundStatusAction(prevState: any, formData: FormDat
         }
          if (status === 'Paid') {
             updateData.paidAt = new Date().toISOString();
+            if (refundRequest.screenshotPath) {
+                const filePath = path.join(process.cwd(), 'public', refundRequest.screenshotPath);
+                try {
+                    await fs.unlink(filePath);
+                    updateData.screenshotPath = undefined; // Remove path from record
+                } catch (error) {
+                    console.error(`Failed to delete screenshot: ${filePath}`, error);
+                    // Don't block the refund process, just log the error
+                }
+            }
         }
 
         await updateRefund(refundId, updateData);

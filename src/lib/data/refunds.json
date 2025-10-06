@@ -1,3 +1,4 @@
+
 [
   {
     "id": "ref-1759659014751",
@@ -10,7 +11,8 @@
     "reason": "admin aur user dono ke liye full workflow k",
     "status": "Paid",
     "requestedAt": "2025-10-05T10:10:14.752Z",
-    "paidAt": "2025-10-06T02:55:01.521Z"
+    "paidAt": "2025-10-06T02:55:01.521Z",
+    "screenshotPath": null
   },
   {
     "id": "ref-1759732794213",
@@ -31,6 +33,7 @@
     "reason": "money proble jwhjhwih ssljwsjh",
     "agreedToTerms": true,
     "status": "Under Review",
-    "requestedAt": "2025-10-06T06:39:54.213Z"
+    "requestedAt": "2025-10-06T06:39:54.213Z",
+    "screenshotPath": "/uploads/T39400-1620000000000-screenshot.png"
   }
 ]

@@ -112,7 +112,7 @@ export function RegistrationForm() {
 
   if (state?.paymentRequired && state.event) {
      return (
-        <form key={`${selectedEventId}-payment`} action={formAction} className="space-y-4">
+        <form key={`${selectedEventId}-payment`} action={formAction} className="space-y-4" encType="multipart/form-data">
              {/* Pass original form data through hidden inputs */}
             <input type="hidden" name="name" value={state.user?.name} />
             <input type="hidden" name="phoneNumber" value={state.user?.phoneNumber} />
@@ -167,7 +167,7 @@ export function RegistrationForm() {
                 </div>
                  <div className="space-y-2 text-left">
                     <Label htmlFor="screenshot">Upload Payment Screenshot (Optional)</Label>
-                    <Input id="screenshot" name="screenshot" type="file" className="form-field file:text-white/80"/>
+                    <Input id="screenshot" name="screenshot" type="file" className="form-field file:text-white/80" accept="image/*"/>
                      <p className="text-xs text-white/60">This can help with faster verification.</p>
                 </div>
                 

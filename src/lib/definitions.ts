@@ -42,6 +42,7 @@ export type User = {
   entryTime?: string;
   exitTime?: string;
   transactionId?: string;
+  screenshotPath?: string;
 };
 
 export type EntryLog = {
@@ -94,6 +95,7 @@ export type RefundRequest = {
   refundCharge?: number;
   finalRefundAmount?: number;
   agreedToTerms?: boolean;
+  screenshotPath?: string;
 };
 
 export type AuditLog = {

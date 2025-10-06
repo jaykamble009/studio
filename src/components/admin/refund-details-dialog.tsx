@@ -1,6 +1,7 @@
 
 'use client';
 import { useActionState, useEffect, useState } from 'react';
+import Link from 'next/link';
 import {
   Dialog,
   DialogContent,
@@ -16,7 +17,7 @@ import { RefundRequest } from '@/lib/definitions';
 import { Label } from '../ui/label';
 import { Textarea } from '../ui/textarea';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
-import { CheckCircle, XCircle, Clock, DollarSign, Loader2 } from 'lucide-react';
+import { CheckCircle, XCircle, Clock, DollarSign, Loader2, FileImage } from 'lucide-react';
 import { updateRefundStatusAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from '../ui/separator';
@@ -110,6 +111,19 @@ export function RefundDetailsDialog({ request, children }: { request: RefundRequ
               <DetailRow label="Amount Paid" value={request.amountPaid} isAmount />
               <DetailRow label="Refund Charge" value={request.refundCharge} isAmount />
               <DetailRow label="Final Refund" value={request.finalRefundAmount} isAmount />
+              {request.screenshotPath && (
+                <div className="grid grid-cols-3 items-center gap-4">
+                  <Label className="text-right text-muted-foreground">Screenshot</Label>
+                  <div className="col-span-2">
+                    <Button variant="outline" size="sm" asChild>
+                      <a href={request.screenshotPath} target="_blank" rel="noopener noreferrer">
+                        <FileImage className="mr-2 h-4 w-4" />
+                        View Screenshot
+                      </a>
+                    </Button>
+                  </div>
+                </div>
+              )}
                <Separator />
                <div className="grid grid-cols-3 items-start gap-4">
                 <Label className="text-right text-muted-foreground mt-2">Reason</Label>
