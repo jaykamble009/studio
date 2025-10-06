@@ -34,7 +34,7 @@ export default function RefundsPage() {
     Promise.all([getRefunds(), getEvents()]).then(([allRefunds, allEvents]) => {
       let filteredRefunds: RefundRequest[];
 
-      if (currentAdmin.role === 'Admin') {
+      if (currentAdmin.role === 'Admin' || currentAdmin.role === 'EmergencyAdmin') {
         // Main Admin sees all refunds
         filteredRefunds = allRefunds;
       } else {
@@ -79,7 +79,7 @@ export default function RefundsPage() {
         <CardHeader>
           <CardTitle>All Refund Requests</CardTitle>
           <CardDescription>
-            {currentAdmin?.role === 'Admin' 
+            {currentAdmin?.role === 'Admin' || currentAdmin?.role === 'EmergencyAdmin'
               ? 'A list of all refund requests across all events.' 
               : 'A list of all refund requests for the events you manage.'}
           </CardDescription>

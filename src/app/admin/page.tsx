@@ -33,7 +33,7 @@ export default function AdminDashboardPage() {
     if (currentAdmin) {
       Promise.all([getUsers(), getEvents()]).then(([allUsers, allEvents]) => {
         let relevantEvents;
-        if (currentAdmin.role === 'Admin') {
+        if (currentAdmin.role === 'Admin' || currentAdmin.role === 'EmergencyAdmin') {
           relevantEvents = allEvents;
         } else {
           relevantEvents = allEvents.filter(e => e.adminId === currentAdmin.id);

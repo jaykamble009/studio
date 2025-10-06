@@ -22,8 +22,10 @@ export default function EventsPage() {
         const admin = allAdmins.find(a => a.id === adminId);
         setCurrentAdmin(admin || null);
         
+        const isAdminOrEmergency = admin?.role === 'Admin' || admin?.role === 'EmergencyAdmin';
+
         // Admin sees all events, EventsManager sees only their own.
-        const filteredEvents = admin?.role === 'Admin' 
+        const filteredEvents = isAdminOrEmergency
             ? allEvents 
             : allEvents.filter(event => event.adminId === admin?.id);
 
