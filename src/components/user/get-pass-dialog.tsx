@@ -1,6 +1,5 @@
 
 'use client';
-import { useState } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -12,12 +11,11 @@ import {
 import { GetPassForm } from './get-pass-form';
 import { Ticket } from 'lucide-react';
 
-export function GetPassDialog({ children }: { children: React.ReactNode }) {
-  const [open, setOpen] = useState(false);
+export function GetPassDialog({ children, open, onOpenChange }: { children: React.ReactNode, open: boolean, onOpenChange: (open: boolean) => void }) {
 
   return (
     <>
-      <Dialog open={open} onOpenChange={setOpen}>
+      <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogTrigger asChild>{children}</DialogTrigger>
         <DialogContent className="sm:max-w-md glass-card text-white border-white/20">
           <DialogHeader className="text-center items-center">
