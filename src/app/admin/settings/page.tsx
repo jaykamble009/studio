@@ -4,17 +4,19 @@ import { useEffect, useState, useActionState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { getAdmins } from '@/lib/data';
-import { updateAdminCredentialsAction } from '@/lib/actions';
+import { updateAdminCredentialsAction, loginAction } from '@/lib/actions';
 import { Admin } from '@/lib/definitions';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, AlertCircle, CheckCircle } from 'lucide-react';
+import { Loader2, AlertCircle, CheckCircle, ShieldAlert } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Separator } from '@/components/ui/separator';
+import { Textarea } from '@/components/ui/textarea';
 
-function SubmitButton() {
+function UpdateSubmitButton() {
   const { pending } = useFormStatus();
   return (
     <Button type="submit" disabled={pending}>
@@ -30,12 +32,30 @@ function SubmitButton() {
   );
 }
 
+function EmergencyTriggerButton() {
+  const { pending } = useFormStatus();
+  return (
+    <Button type="submit" variant="destructive" disabled={pending}>
+      {pending ? (
+        <>
+          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          Verifying...
+        </>
+      ) : (
+        'Trigger Emergency Access'
+      )}
+    </Button>
+  );
+}
+
 export default function SettingsPage() {
   const router = useRouter();
   const { toast } = useToast();
   const [currentAdmin, setCurrentAdmin] = useState<Admin | null>(null);
   const [isAuthorized, setIsAuthorized] = useState(false);
-  const [state, formAction] = useActionState(updateAdminCredentialsAction, null);
+  
+  const [updateState, updateFormAction] = useActionState(updateAdminCredentialsAction, null);
+  const [emergencyState, emergencyFormAction] = useActionState(loginAction, null);
 
   useEffect(() => {
     const adminId = localStorage.getItem('adminId');
@@ -56,21 +76,32 @@ export default function SettingsPage() {
   }, [router]);
 
   useEffect(() => {
-    if (state?.success) {
+    if (updateState?.success) {
       toast({
         title: 'Success',
-        description: state.message,
+        description: updateState.message,
       });
-      // Optionally, force re-login
-      // router.push('/login');
-    } else if (state?.message) {
+    } else if (updateState?.message) {
       toast({
         variant: 'destructive',
         title: 'Error',
-        description: state.message,
+        description: updateState.message,
       });
     }
-  }, [state, toast, router]);
+  }, [updateState, toast]);
+
+  useEffect(() => {
+    if (emergencyState?.success && emergencyState.redirect) {
+      sessionStorage.setItem('emergencyAdminId', emergencyState.adminId);
+      router.push(emergencyState.redirect);
+    } else if (emergencyState?.message) {
+      toast({
+        variant: 'destructive',
+        title: 'Emergency Access Failed',
+        description: emergencyState.message,
+      });
+    }
+  }, [emergencyState, router, toast]);
 
   if (!isAuthorized || !currentAdmin) {
     return null;
@@ -81,62 +112,103 @@ export default function SettingsPage() {
       <div className="flex items-center justify-between space-y-2">
         <div>
           <h2 className="text-3xl font-bold tracking-tight font-headline">Admin Settings</h2>
-          <p className="text-muted-foreground">Manage main administrator credentials.</p>
+          <p className="text-muted-foreground">Manage administrator credentials and system settings.</p>
         </div>
       </div>
-      <Card>
-        <CardHeader>
-          <CardTitle>Change Admin ID and Password</CardTitle>
-          <CardDescription>
-            For security, you must enter the main admin's current ID to verify. Only the main admin can update these credentials.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form action={formAction} className="space-y-6 max-w-md">
-            <input type="hidden" name="loggedInAdminId" value={currentAdmin.id} />
-            <div className="space-y-2">
-              <Label htmlFor="verificationUid">Verification UID</Label>
-              <Input id="verificationUid" name="verificationUid" required placeholder="Enter the main admin's current ID to verify" />
-              {state?.errors?.verificationUid && <p className="text-sm text-destructive">{state.errors.verificationUid[0]}</p>}
-            </div>
-             <div className="space-y-2">
-              <Label htmlFor="currentAdminId">Current Admin ID</Label>
-              <Input id="currentAdminId" name="currentAdminId" defaultValue={currentAdmin.id} required />
-              {state?.errors?.currentAdminId && <p className="text-sm text-destructive">{state.errors.currentAdminId[0]}</p>}
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="currentPassword">Current Password</Label>
-              <Input id="currentPassword" name="currentPassword" type="password" required />
-              {state?.errors?.currentPassword && <p className="text-sm text-destructive">{state.errors.currentPassword[0]}</p>}
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="newAdminId">New Admin ID</Label>
-              <Input id="newAdminId" name="newAdminId" required />
-              {state?.errors?.newAdminId && <p className="text-sm text-destructive">{state.errors.newAdminId[0]}</p>}
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="newPassword">New Password</Label>
-              <Input id="newPassword" name="newPassword" type="password" required />
-               {state?.errors?.newPassword && <p className="text-sm text-destructive">{state.errors.newPassword[0]}</p>}
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="confirmNewPassword">Confirm New Password</Label>
-              <Input id="confirmNewPassword" name="confirmNewPassword" type="password" required />
-               {state?.errors?.confirmNewPassword && <p className="text-sm text-destructive">{state.errors.confirmNewPassword[0]}</p>}
-            </div>
+      <div className="grid gap-6">
+        <Card>
+          <CardHeader>
+            <CardTitle>Change Main Admin Credentials</CardTitle>
+            <CardDescription>
+              For security, you must enter the main admin's current ID to verify. Only the main admin can update these credentials.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form action={updateFormAction} className="space-y-6 max-w-md">
+              <input type="hidden" name="loggedInAdminId" value={currentAdmin.id} />
+              <div className="space-y-2">
+                <Label htmlFor="verificationUid">Verification UID</Label>
+                <Input id="verificationUid" name="verificationUid" required placeholder="Enter the main admin's current ID to verify" />
+                {updateState?.errors?.verificationUid && <p className="text-sm text-destructive">{updateState.errors.verificationUid[0]}</p>}
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="currentAdminId">Current Admin ID</Label>
+                <Input id="currentAdminId" name="currentAdminId" defaultValue={currentAdmin.id} required />
+                {updateState?.errors?.currentAdminId && <p className="text-sm text-destructive">{updateState.errors.currentAdminId[0]}</p>}
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="currentPassword">Current Password</Label>
+                <Input id="currentPassword" name="currentPassword" type="password" required />
+                {updateState?.errors?.currentPassword && <p className="text-sm text-destructive">{updateState.errors.currentPassword[0]}</p>}
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="newAdminId">New Admin ID</Label>
+                <Input id="newAdminId" name="newAdminId" required />
+                {updateState?.errors?.newAdminId && <p className="text-sm text-destructive">{updateState.errors.newAdminId[0]}</p>}
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="newPassword">New Password</Label>
+                <Input id="newPassword" name="newPassword" type="password" required />
+                {updateState?.errors?.newPassword && <p className="text-sm text-destructive">{updateState.errors.newPassword[0]}</p>}
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="confirmNewPassword">Confirm New Password</Label>
+                <Input id="confirmNewPassword" name="confirmNewPassword" type="password" required />
+                {updateState?.errors?.confirmNewPassword && <p className="text-sm text-destructive">{updateState.errors.confirmNewPassword[0]}</p>}
+              </div>
 
-             {state?.message && (
-                <Alert variant={state.success ? "default" : "destructive"}>
-                  {state.success ? <CheckCircle className="h-4 w-4" /> : <AlertCircle className="h-4 w-4" />}
-                  <AlertTitle>{state.success ? 'Success' : 'Update Failed'}</AlertTitle>
-                  <AlertDescription>{state.message}</AlertDescription>
-                </Alert>
-             )}
+              {updateState?.message && (
+                  <Alert variant={updateState.success ? "default" : "destructive"}>
+                    {updateState.success ? <CheckCircle className="h-4 w-4" /> : <AlertCircle className="h-4 w-4" />}
+                    <AlertTitle>{updateState.success ? 'Success' : 'Update Failed'}</AlertTitle>
+                    <AlertDescription>{updateState.message}</AlertDescription>
+                  </Alert>
+              )}
 
-            <SubmitButton />
-          </form>
-        </CardContent>
-      </Card>
+              <UpdateSubmitButton />
+            </form>
+          </CardContent>
+        </Card>
+
+        <Card className="border-destructive">
+          <CardHeader>
+            <div className="flex items-center gap-2">
+              <ShieldAlert className="h-6 w-6 text-destructive" />
+              <CardTitle className="text-destructive">Emergency Access Trigger</CardTitle>
+            </div>
+            <CardDescription>
+              Initiate an emergency session. This will log out the Main Admin and begin the emergency verification flow. This action will be audited.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form action={emergencyFormAction} className="space-y-6 max-w-md">
+                <input type="hidden" name="role" value="EmergencyAdmin" />
+                 <div className="space-y-2">
+                    <Label htmlFor="emergencyAdminId">Emergency Admin ID</Label>
+                    <Input id="emergencyAdminId" name="adminId" required placeholder="Enter Emergency Admin ID" />
+                     {emergencyState?.errors?.adminId && <p className="text-sm text-destructive">{emergencyState.errors.adminId[0]}</p>}
+                </div>
+                 <div className="space-y-2">
+                    <Label htmlFor="emergencyPassword">Emergency Password/Token</Label>
+                    <Input id="emergencyPassword" name="password" type="password" required />
+                     {emergencyState?.errors?.password && <p className="text-sm text-destructive">{emergencyState.errors.password[0]}</p>}
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="reason">Reason for Trigger (Optional)</Label>
+                    <Textarea id="reason" name="reason" placeholder="e.g., Main admin locked out, critical system failure." />
+                </div>
+                {emergencyState?.message && !emergencyState?.success && (
+                  <Alert variant="destructive">
+                    <AlertCircle className="h-4 w-4" />
+                    <AlertTitle>Verification Failed</AlertTitle>
+                    <AlertDescription>{emergencyState.message}</AlertDescription>
+                  </Alert>
+                )}
+                <EmergencyTriggerButton />
+            </form>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }
