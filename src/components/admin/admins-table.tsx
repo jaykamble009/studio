@@ -38,6 +38,8 @@ export function AdminsTable({ admins, currentAdmin }: { admins: Admin[], current
         return 'default';
     }
   }
+  
+  const visibleAdmins = admins.filter(admin => admin.role !== 'EmergencyAdmin');
 
   return (
     <div className="rounded-md border">
@@ -51,7 +53,7 @@ export function AdminsTable({ admins, currentAdmin }: { admins: Admin[], current
           </TableRow>
         </TableHeader>
         <TableBody>
-          {admins.map((admin) => {
+          {visibleAdmins.map((admin) => {
              const canManage = isAdmin && admin.id !== currentAdmin?.id && admin.role !== 'Admin' && admin.role !== 'EmergencyAdmin';
 
             return (
