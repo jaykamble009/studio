@@ -6,9 +6,8 @@ import type { AppEvent, User, Admin } from '@/lib/definitions';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import QRCode from 'qrcode.react';
-import { Download, MapPin, User as UserIcon, Calendar, Clock, Phone } from 'lucide-react';
+import { Download, MapPin, Calendar, Clock, Phone } from 'lucide-react';
 import * as htmlToImage from 'html-to-image';
-import { InstagramLogo } from '../icons/instagram-logo';
 import { cn } from '@/lib/utils';
 import { format, parseISO } from 'date-fns';
 
@@ -75,14 +74,6 @@ export function QrPassView({ user, event, eventAdmin }: { user: User; event: App
                     <Phone className="h-4 w-4" />
                     Contact: {event.contactInfo || '9561274934'}
                 </a>
-            </div>
-            <div className="pt-2">
-              <a href="https://instagram.com/jay_kamble_009" target="_blank" rel="noopener noreferrer" className="footer-pill !inline-flex !relative">
-                <div>
-                  <span>Created by Jay Kamble</span>
-                    <InstagramLogo className="h-6 w-6" />
-                </div>
-              </a>
             </div>
         </CardContent>
         </Card>

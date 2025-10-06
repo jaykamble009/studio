@@ -111,20 +111,6 @@
     @apply bg-transparent border border-gray-600 text-gray-400 cursor-not-allowed;
   }
 
-  .footer-pill {
-     @apply relative inline-flex items-center justify-center rounded-full bg-black/30 p-1 text-sm font-medium text-gray-300;
-  }
-
-  .footer-pill::before {
-      content: '';
-      @apply absolute -inset-0.5 rounded-full bg-gradient-to-r from-pink-500 to-yellow-500 blur-sm opacity-50;
-      animation: border-shine 2s linear infinite;
-      background-size: 200% 200%;
-  }
-   .footer-pill > div {
-     @apply relative z-10 flex items-center gap-2 rounded-full bg-gray-900/80 px-4 py-1.5 transition-all duration-300;
-   }
-
   .animate-glow {
     animation: glow 2s infinite alternate;
   }
@@ -147,24 +133,6 @@
     }
   }
 
-  @keyframes background-shine {
-    from {
-      background-position: 0 0;
-    }
-    to {
-      background-position: -200% 0;
-    }
-  }
-
-  @keyframes border-shine {
-    from {
-      background-position: 200% 0;
-    }
-    to {
-      background-position: 0 0;
-    }
-  }
-  
   @keyframes blink-border-red {
     0%, 100% { border-color: hsl(var(--destructive)); box-shadow: 0 0 8px hsl(var(--destructive)); }
     50% { border-color: transparent; box-shadow: none; }

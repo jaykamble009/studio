@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import dynamic from 'next/dynamic';
 import { useState } from 'react';
-import { CreatorCreditDialog } from '@/components/user/creator-credit-dialog';
 
 const RegisterDialog = dynamic(() => import('@/components/user/register-dialog').then(mod => mod.RegisterDialog), { ssr: false });
 const GetPassDialog = dynamic(() => import('@/components/user/get-pass-dialog').then(mod => mod.GetPassDialog), { ssr: false });
@@ -15,33 +14,9 @@ const GetPassDialog = dynamic(() => import('@/components/user/get-pass-dialog').
 export default function Home() {
   const [isRegisterOpen, setIsRegisterOpen] = useState(false);
   const [isGetPassOpen, setIsGetPassOpen] = useState(false);
-  const [showCredit, setShowCredit] = useState(false);
-  const [nextAction, setNextAction] = useState<'register' | 'getPass' | null>(null);
-
-  const handleOpenRegister = () => {
-    setShowCredit(true);
-    setNextAction('register');
-  }
   
-  const handleOpenGetPass = () => {
-    setShowCredit(true);
-    setNextAction('getPass');
-  }
-
-  const onCreditDialogClose = () => {
-    setShowCredit(false);
-    if (nextAction === 'register') {
-      setIsRegisterOpen(true);
-    } else if (nextAction === 'getPass') {
-      setIsGetPassOpen(true);
-    }
-    setNextAction(null);
-  };
-
-
   return (
     <main className="flex flex-col items-center justify-center min-h-screen w-full p-4">
-       <CreatorCreditDialog open={showCredit} onOpenChange={setShowCredit} onDialogClose={onCreditDialogClose} />
 
       <Card className="w-full max-w-md glass-card text-white responsive-padding">
         <CardHeader className="text-center">
@@ -54,13 +29,13 @@ export default function Home() {
         <CardContent>
             <div className="flex flex-col gap-4">
               <RegisterDialog open={isRegisterOpen} onOpenChange={setIsRegisterOpen}>
-                <Button onClick={handleOpenRegister} className="w-full btn-accent shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-green-500/50">
+                <Button onClick={() => setIsRegisterOpen(true)} className="w-full btn-accent shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-green-500/50">
                     <UserPlus className="mr-2 h-4 w-4" />
                     Register for Event
                 </Button>
               </RegisterDialog>
                <GetPassDialog open={isGetPassOpen} onOpenChange={setIsGetPassOpen}>
-                <Button onClick={handleOpenGetPass} className="w-full btn-gradient shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-blue-500/50">
+                <Button onClick={() => setIsGetPassOpen(true)} className="w-full btn-gradient shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-blue-500/50">
                     <Ticket className="mr-2 h-4 w-4"/>
                     Get Your Pass
                 </Button>
