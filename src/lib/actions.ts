@@ -1072,6 +1072,7 @@ export async function updateRefundStatusAction(prevState: any, formData: FormDat
 
         return {
             success: true,
+            updatedStatus: status,
             message: `Refund request has been successfully updated to ${status}.`
         };
 
@@ -1222,6 +1223,69 @@ export async function updateAdminCredentialsAction(prevState: any, formData: For
         revalidatePath('/admin/admins');
 
         return { success: true, message: "Admin ID/Password successfully changed. You may need to log in again with the new credentials." };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : "An unknown error occurred.";
+        return { success: false, message: `Failed to update credentials: ${message}` };
+    }
+}
+
+
+const updateEventsManagerSchema = z.object({
+    loggedInAdminId: z.string().min(1),
+    managerAdminId: z.string().min(1, { message: "Manager ID is missing." }),
+    newAdminId: z.string().min(1, { message: "New Login ID is required." }),
+    newPassword: z.string().optional(),
+});
+
+export async function updateEventsManagerAction(prevState: any, formData: FormData) {
+    const validatedFields = updateEventsManagerSchema.safeParse(Object.fromEntries(formData.entries()));
+
+    if (!validatedFields.success) {
+        return { success: false, errors: validatedFields.error.flatten().fieldErrors };
+    }
+    
+    const { loggedInAdminId, managerAdminId, newAdminId, newPassword } = validatedFields.data;
+
+    const admins = await getAdmins();
+    const loggedInAdmin = admins.find(a => a.id === loggedInAdminId);
+    
+    if (!loggedInAdmin || loggedInAdmin.role !== 'Admin') {
+        return { success: false, message: "You are not authorized to perform this action." };
+    }
+    
+    const managerToUpdate = admins.find(a => a.id === managerAdminId);
+    if (!managerToUpdate) {
+        return { success: false, message: "The Events Manager account to update was not found." };
+    }
+
+    if (managerToUpdate.role === 'Admin') {
+         return { success: false, message: "You cannot edit the Main Admin's credentials here." };
+    }
+
+    const isNewIdTaken = admins.some(a => a.id.toLowerCase() === newAdminId.toLowerCase() && a.id !== managerAdminId);
+    if (isNewIdTaken) {
+        return { success: false, errors: { newAdminId: ["This Admin ID is already taken."] } };
+    }
+    
+    const updatePayload: Partial<Admin> = { id: newAdminId };
+    if (newPassword && newPassword.trim() !== '') {
+        updatePayload.password = newPassword;
+    }
+
+    try {
+        await updateAdmin(managerAdminId, updatePayload);
+
+        await addAuditLog({
+            action: 'UPDATE',
+            entityType: 'ADMIN',
+            entityId: managerAdminId,
+            adminId: loggedInAdminId,
+            details: `Events Manager ${managerToUpdate.name} (${managerAdminId}) credentials updated. New ID: ${newAdminId}.`,
+        });
+
+        revalidatePath('/admin/admins');
+
+        return { success: true, message: "Events Manager credentials updated successfully." };
     } catch (error) {
         const message = error instanceof Error ? error.message : "An unknown error occurred.";
         return { success: false, message: `Failed to update credentials: ${message}` };
