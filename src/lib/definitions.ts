@@ -88,3 +88,4 @@ export type RefundRequest = {
   finalRefundAmount?: number;
   agreedToTerms?: boolean;
 };
+
