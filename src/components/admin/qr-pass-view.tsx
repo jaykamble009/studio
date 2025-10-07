@@ -29,6 +29,14 @@ export function QrPassView({ user, event, eventAdmin }: { user: User; event: App
     if (passRef.current) {
       htmlToImage.toPng(passRef.current, { 
         cacheBust: true,
+        // Set a fixed width for a mobile-friendly portrait aspect ratio.
+        // This ensures the downloaded image is well-proportioned for phone galleries.
+        canvasWidth: 1080,
+        canvasHeight: 1920,
+        style: {
+            margin: '0',
+            padding: '0',
+        }
       })
         .then(function (dataUrl) {
           const link = document.createElement('a');
