@@ -122,7 +122,8 @@ export async function getPassAction(prevState: any, formData: FormData): Promise
   return { user, event, message: null, errors: undefined };
 }
 
-export async function validateQrAction(qrDataString: string, scanningAdminId: string | null): Promise<{ status: 'success' | 'invalid' | 'error', message: string, user?: User, event?: AppEvent, eventAdmin?: Admin }> {
+
+export async function validateQrAction(qrDataString: string, scanningAdminId: string | null): Promise<{ status: 'success' | 'invalid' | 'error' | 'already_scanned', message: string, user?: User, event?: AppEvent, eventAdmin?: Admin }> {
     if (!scanningAdminId) {
         return { status: 'error', message: 'Scanning admin not identified. Please log in again.' };
     }
@@ -164,12 +165,8 @@ export async function validateQrAction(qrDataString: string, scanningAdminId: st
         return { status: 'invalid', message: `Event for user ${user.name} not found.` };
     }
     
-    // Authorization Check
-    const eventAdmin = allAdmins.find(a => a.id === event.adminId);
-    const isMainAdmin = scanningAdmin.role === 'Admin';
-    const isCorrectEventManager = scanningAdmin.id === event.adminId;
-
-    if (!isMainAdmin && !isCorrectEventManager) {
+    // Authorization Check for Event Admins
+    if (scanningAdmin.role === 'EventsManager' && event.adminId !== scanningAdmin.id) {
         await addAuditLog({
             action: 'STATUS_CHANGE',
             entityType: 'USER',
@@ -177,66 +174,75 @@ export async function validateQrAction(qrDataString: string, scanningAdminId: st
             adminId: scanningAdminId,
             details: `Unauthorized scan attempt by ${scanningAdmin.name} for user ${user.name} at event ${event.name}.`,
         });
-        return { status: 'invalid', message: 'Access Denied: You can only scan passes from your own event.', user, event };
+        return { status: 'invalid', message: 'Access Denied: You cannot scan passes from other events.' };
     }
     
     // Business Logic Checks (Refund, Status)
     if (user.paymentStatus === 'Refunded') {
-        return { status: 'invalid', message: 'User payment has been refunded. Access denied.', user, event, eventAdmin: isMainAdmin ? eventAdmin : undefined };
+        return { status: 'invalid', message: 'User payment has been refunded. Access denied.', user, event };
     }
     if (user.status !== 'Approved') {
-        return { status: 'invalid', message: `User ${user.name} is not approved for this event. Status: ${user.status}`, user, event, eventAdmin: isMainAdmin ? eventAdmin : undefined };
+        return { status: 'invalid', message: `User ${user.name} is not approved for this event. Status: ${user.status}`, user, event };
     }
 
-    // Handle Scan and Re-scan
-    if (user.entered) {
+    const eventAdmin = allAdmins.find(a => a.id === event.adminId);
+    
+    // One-time scan logic for Event Admin
+    if (scanningAdmin.role === 'EventsManager') {
+        if (user.entered) {
+             return { status: 'already_scanned', message: 'Already Scanned — This user’s pass has been verified.', user, event };
+        }
+    }
+    
+    // Main Admin can re-scan, just show info.
+    if (scanningAdmin.role === 'Admin' && user.entered) {
         await addAuditLog({
             action: 'STATUS_CHANGE',
             entityType: 'USER',
             entityId: user.id,
             adminId: scanningAdminId,
-            details: `User ${user.name} was RE-SCANNED by ${scanningAdmin.name}.`,
+            details: `User ${user.name} was RE-SCANNED by Main Admin ${scanningAdmin.name}.`,
         });
-        return {
+         return {
             status: 'success',
             message: 'Pass Re-verified Successfully.',
             user,
             event,
-            eventAdmin: isMainAdmin ? eventAdmin : undefined
-        };
-    } else {
-        // First successful scan
-        const entryTime = new Date().toISOString();
-        await updateUser(user.id, { entered: true, entryTime: entryTime });
-        await addLog({
-            id: `log-${Date.now()}`,
-            userName: user.name,
-            uniqueId: user.uniqueId,
-            entryTime: entryTime,
-            eventId: user.eventId,
-        });
-        await addAuditLog({
-            action: 'STATUS_CHANGE',
-            entityType: 'USER',
-            entityId: user.id,
-            adminId: scanningAdminId,
-            details: `User ${user.name} was scanned and checked-in by ${scanningAdmin.name}.`,
-        });
-        
-        revalidatePath('/admin/logs');
-        revalidatePath('/admin');
-        revalidatePath('/admin/audit-log');
-
-        const updatedUser = (await getUsers()).find(u => u.id === userId)!;
-
-        return {
-            status: 'success',
-            message: 'Pass Verified Successfully.',
-            user: updatedUser,
-            event,
-            eventAdmin: isMainAdmin ? eventAdmin : undefined
+            eventAdmin: eventAdmin,
         };
     }
+
+    // First successful scan for either role
+    const entryTime = new Date().toISOString();
+    await updateUser(user.id, { entered: true, entryTime: entryTime });
+    await addLog({
+        id: `log-${Date.now()}`,
+        userName: user.name,
+        uniqueId: user.uniqueId,
+        entryTime: entryTime,
+        eventId: user.eventId,
+    });
+    await addAuditLog({
+        action: 'STATUS_CHANGE',
+        entityType: 'USER',
+        entityId: user.id,
+        adminId: scanningAdminId,
+        details: `User ${user.name} was scanned and checked-in by ${scanningAdmin.name}.`,
+    });
+    
+    revalidatePath('/admin/logs');
+    revalidatePath('/admin');
+    revalidatePath('/admin/audit-log');
+
+    const updatedUser = (await getUsers()).find(u => u.id === userId)!;
+
+    return {
+        status: 'success',
+        message: 'Pass Verified Successfully.',
+        user: updatedUser,
+        event,
+        eventAdmin: scanningAdmin.role === 'Admin' ? eventAdmin : undefined,
+    };
 }
 
 
@@ -1125,11 +1131,12 @@ export async function updateRefundStatusAction(prevState: any, formData: FormDat
                 const filePath = path.join(process.cwd(), 'public', refundRequest.screenshotPath);
                 try {
                     await fs.unlink(filePath);
-                    updateData.screenshotPath = undefined;
                 } catch (err) {
                     console.error(`Failed to delete screenshot ${filePath}:`, err);
                 }
             }
+            // Clear the path from the record regardless
+            updateData.screenshotPath = undefined;
         }
 
 

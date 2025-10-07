@@ -14,14 +14,14 @@ import {
   AlertDialogDescription,
   AlertDialogFooter,
 } from '@/components/ui/alert-dialog';
-import { CheckCircle, XCircle, Loader2, AlertTriangle, User, Phone } from 'lucide-react';
+import { CheckCircle, XCircle, Loader2, AlertTriangle, User, Phone, DollarSign } from 'lucide-react';
 import type { User as UserType, AppEvent, Admin } from '@/lib/definitions';
 import { Button } from '../ui/button';
 import { Alert, AlertTitle } from '../ui/alert';
 import { Separator } from '../ui/separator';
 
 type ScanResult = {
-  status: 'success' | 'invalid' | 'idle' | 'scanning' | 'error';
+  status: 'success' | 'invalid' | 'error' | 'idle' | 'scanning' | 'already_scanned';
   message: string;
   user?: UserType;
   event?: AppEvent;
@@ -48,7 +48,6 @@ export function QrScanner() {
     if (scannerRef.current && scannerRef.current.isScanning) {
       try {
         await scannerRef.current.stop();
-        // Do not nullify scannerRef here to allow restart
       } catch (err) {
         console.error("Failed to stop scanner cleanly", err);
       } finally {
@@ -119,15 +118,24 @@ export function QrScanner() {
   }, [startScanner, stopScanner, scanningAdminId, hasCameraPermission]);
 
   const handleCloseDialog = () => {
-    setResult({ status: 'idle', message: '' });
-    startScanner();
-  };
+    if (result.status === 'already_scanned') {
+        // Debounce to prevent rapid re-scans
+        setTimeout(() => {
+            setResult({ status: 'idle', message: '' });
+            startScanner();
+        }, 3000);
+    } else {
+        setResult({ status: 'idle', message: '' });
+        startScanner();
+    }
+};
 
   const ResultIcon = () => {
     switch (result.status) {
       case 'success':
         return <CheckCircle className="w-16 h-16 text-green-500" />;
       case 'invalid':
+      case 'already_scanned':
         return <AlertTriangle className="w-16 h-16 text-yellow-500" />;
       case 'error':
         return <XCircle className="w-16 h-16 text-red-500" />;
@@ -140,10 +148,14 @@ export function QrScanner() {
      switch (result.status) {
       case 'success': return result.message.includes('Re-verified') ? 'Pass Re-verified' : 'Pass Verified Successfully';
       case 'invalid': return 'Scan Invalid';
+      case 'already_scanned': return 'Already Scanned';
       case 'error': return 'Error';
       default: return 'Scanning';
     }
   };
+
+  const isDialogOpen = result.status === 'success' || result.status === 'invalid' || result.status === 'already_scanned';
+
 
   return (
     <Card className="w-full max-w-lg">
@@ -166,7 +178,7 @@ export function QrScanner() {
           </Alert>
         )}
 
-        <AlertDialog open={result.status === 'success' || result.status === 'invalid'} onOpenChange={(open) => !open && handleCloseDialog()}>
+        <AlertDialog open={isDialogOpen} onOpenChange={(open) => !open && handleCloseDialog()}>
           <AlertDialogContent>
             <AlertDialogHeader className="flex flex-col items-center text-center">
               <ResultIcon />
@@ -191,6 +203,12 @@ export function QrScanner() {
                   <div>
                     <h4 className="font-semibold mb-1">Event Details</h4>
                     <p><strong>Event:</strong> {result.event.name}</p>
+                    {result.event.eventType === 'Paid' && result.event.eventFee && (
+                       <div className="flex items-center gap-2 font-semibold text-yellow-600 dark:text-yellow-400">
+                          <DollarSign className="h-4 w-4" />
+                          <span>Amount Paid: ₹{result.event.eventFee}</span>
+                       </div>
+                    )}
                     {result.user.entryTime ? 
                         <p><strong>Check-in Time:</strong> {new Date(result.user.entryTime).toLocaleString()}</p>
                         : <p><strong>Status:</strong> Not yet checked-in</p>
@@ -200,7 +218,7 @@ export function QrScanner() {
                     <>
                       <Separator />
                       <div>
-                        <h4 className="font-semibold mb-1">Event Manager</h4>
+                        <h4 className="font-semibold mb-1">Event Manager Details</h4>
                         <div className="flex items-center gap-2">
                            <User className="h-4 w-4 text-muted-foreground"/>
                            <span>{result.eventAdmin.name}</span>
