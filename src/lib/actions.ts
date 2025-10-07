@@ -122,39 +122,42 @@ export async function getPassAction(prevState: any, formData: FormData): Promise
   return { user, event, message: null, errors: undefined };
 }
 
-export async function validateQrAction(qrDataString: string): Promise<{ status: 'success' | 'invalid' | 'error', message: string, user?: User, event?: AppEvent }> {
+export async function validateQrAction(qrDataString: string, scanningAdminId: string | null): Promise<{ status: 'success' | 'invalid' | 'error', message: string, user?: User, event?: AppEvent, eventAdmin?: Admin }> {
+  if (!scanningAdminId) {
+    return { status: 'error', message: 'Scanning admin not identified. Please log in again.' };
+  }
+  
+  const allAdmins = await getAdmins();
+  const scanningAdmin = allAdmins.find(a => a.id === scanningAdminId);
+
+  if (!scanningAdmin) {
+    return { status: 'error', message: 'Scanning admin is not a valid administrator.' };
+  }
+
   let userId: string | undefined;
-
   try {
-    let path;
-    if (qrDataString.startsWith('http')) {
-      const url = new URL(qrDataString);
-      path = url.pathname;
-    } else {
-      path = qrDataString;
-    }
-
-    const pathParts = path.split('/');
-    if (pathParts.length === 3 && pathParts[1] === 'pass') {
+    const url = new URL(qrDataString, 'http://localhost'); // Base URL is a dummy
+    const pathParts = url.pathname.split('/');
+    if (pathParts.length >= 3 && pathParts[1] === 'pass') {
       userId = pathParts[2];
     } else {
-       return { status: 'invalid', message: 'QR Code contains an invalid URL format.' };
+      return { status: 'invalid', message: 'QR Code contains an invalid URL format.' };
     }
   } catch (error) {
-     return { status: 'error', message: 'Invalid QR Code format. Expected a URL or a relative path.' };
+    return { status: 'error', message: 'Invalid QR Code format. Expected a URL path.' };
   }
 
   if (!userId) {
-     return { status: 'invalid', message: 'Could not extract User ID from QR Code.' };
+    return { status: 'invalid', message: 'Could not extract User ID from QR Code.' };
   }
-  
+
   const users = await getUsers();
   const user = users.find((u) => u.id === userId);
 
   if (!user) {
     return { status: 'invalid', message: `User with ID ${userId} not found.` };
   }
-  
+
   const events = await getEvents();
   const event = events.find(e => e.id === user.eventId);
 
@@ -162,6 +165,16 @@ export async function validateQrAction(qrDataString: string): Promise<{ status: 
     return { status: 'invalid', message: `Event for user ${user.name} not found.` };
   }
   
+  // --- Authorization Check ---
+  const eventAdmin = allAdmins.find(a => a.id === event.adminId);
+  const isMainAdmin = scanningAdmin.role === 'Admin';
+  const isCorrectEventManager = scanningAdmin.id === event.adminId;
+
+  if (!isMainAdmin && !isCorrectEventManager) {
+    return { status: 'invalid', message: 'Error: You are not authorized to scan this user’s QR pass.', user, event };
+  }
+  // --- End Authorization Check ---
+
   if (user.paymentStatus === 'Refunded') {
     return { status: 'invalid', message: 'User payment has been refunded. Access denied.', user, event };
   }
@@ -169,14 +182,14 @@ export async function validateQrAction(qrDataString: string): Promise<{ status: 
   if (user.entered) {
     return { status: 'invalid', message: 'User has already checked in.', user, event };
   }
-  
+
   if (user.status !== 'Approved') {
     return { status: 'invalid', message: `User ${user.name} is not approved for this event. Status: ${user.status}`, user, event };
   }
-  
+
   const entryTime = new Date().toISOString();
   await updateUser(user.id, { entered: true, entryTime: entryTime });
-  
+
   const newLog: EntryLog = {
     id: `log-${Date.now()}`,
     userName: user.name,
@@ -186,13 +199,30 @@ export async function validateQrAction(qrDataString: string): Promise<{ status: 
   };
   await addLog(newLog);
 
+  // Log the scan action in the audit log
+  await addAuditLog({
+    action: 'STATUS_CHANGE',
+    entityType: 'USER',
+    entityId: user.id,
+    adminId: scanningAdminId,
+    details: `User ${user.name} was scanned and checked-in by ${scanningAdmin.name}.`,
+  });
+
   revalidatePath('/admin/logs');
   revalidatePath('/admin');
-  
+  revalidatePath('/admin/audit-log');
+
   const updatedUser = await getUsers().then(users => users.find(u => u.id === userId)!);
 
-  return { status: 'success', message: `User validated successfully.`, user: updatedUser, event };
+  return { 
+    status: 'success', 
+    message: `User validated successfully.`, 
+    user: updatedUser, 
+    event,
+    eventAdmin // Pass the event admin details to the UI
+  };
 }
+
 
 
 const eventSchemaBase = z.object({
@@ -385,7 +415,7 @@ export async function updateEventAction(prevState: any, formData: FormData) {
      rawData.registrationStartTime = `${rawData.reg_start_time_hr}:${rawData.reg_start_time_min} ${rawData.reg_start_time_ampm}`;
   }
   if (rawData.reg_end_time_hr && rawData.reg_end_time_min && rawData.reg_end_time_ampm) {
-      rawData.registrationEndTime = `${rawData.reg_start_time_hr}:${rawData.reg_start_time_min} ${rawData.reg_start_time_ampm}`;
+      rawData.registrationEndTime = `${rawData.reg_start_time_hr}:${rawData.reg_start_time_min} ${rawData.reg_end_time_ampm}`;
   }
 
   const validatedFields = updateEventSchema.safeParse(rawData);
@@ -1071,18 +1101,12 @@ export async function updateRefundStatusAction(prevState: any, formData: FormDat
         if (status === 'Approved') {
             updateData.approvedAt = new Date().toISOString();
         }
-         if (status === 'Paid') {
+        if (status === 'Paid') {
             updateData.paidAt = new Date().toISOString();
-            if (refundRequest.screenshotPath) {
-                const filePath = path.join(process.cwd(), 'public', refundRequest.screenshotPath);
-                try {
-                    // We don't delete the file, just clear the path
-                    updateData.screenshotPath = undefined; 
-                } catch (error) {
-                    console.error(`Failed to process screenshot path for: ${filePath}`, error);
-                }
-            }
+            // Don't clear the screenshot path to allow viewing after payment.
+            // The file can be cleaned up by a separate cron job if needed.
         }
+
 
         await updateRefund(refundId, updateData);
 
