@@ -136,7 +136,6 @@ export async function validateQrAction(qrDataString: string, scanningAdminId: st
 
     let userId: string | undefined;
     try {
-        // Works for both full URLs and path-only QR data like "/pass/usr-123"
         const path = qrDataString.startsWith('http') ? new URL(qrDataString).pathname : qrDataString;
         const pathParts = path.split('/');
         if (pathParts.length >= 3 && pathParts[1] === 'pass') {
@@ -178,10 +177,10 @@ export async function validateQrAction(qrDataString: string, scanningAdminId: st
             adminId: scanningAdminId,
             details: `Unauthorized scan attempt by ${scanningAdmin.name} for user ${user.name} at event ${event.name}.`,
         });
-        return { status: 'invalid', message: 'Error: You are not authorized to scan this event’s pass.', user, event };
+        return { status: 'invalid', message: 'Access Denied: You can only scan passes from your own event.', user, event };
     }
     
-    // --- Business Logic Checks (Refund, Status) ---
+    // Business Logic Checks (Refund, Status)
     if (user.paymentStatus === 'Refunded') {
         return { status: 'invalid', message: 'User payment has been refunded. Access denied.', user, event, eventAdmin: isMainAdmin ? eventAdmin : undefined };
     }
@@ -189,7 +188,7 @@ export async function validateQrAction(qrDataString: string, scanningAdminId: st
         return { status: 'invalid', message: `User ${user.name} is not approved for this event. Status: ${user.status}`, user, event, eventAdmin: isMainAdmin ? eventAdmin : undefined };
     }
 
-    // --- Handle Scan and Re-scan ---
+    // Handle Scan and Re-scan
     if (user.entered) {
         await addAuditLog({
             action: 'STATUS_CHANGE',
@@ -206,7 +205,7 @@ export async function validateQrAction(qrDataString: string, scanningAdminId: st
             eventAdmin: isMainAdmin ? eventAdmin : undefined
         };
     } else {
-        // This is the first successful scan for this user.
+        // First successful scan
         const entryTime = new Date().toISOString();
         await updateUser(user.id, { entered: true, entryTime: entryTime });
         await addLog({
@@ -1126,8 +1125,7 @@ export async function updateRefundStatusAction(prevState: any, formData: FormDat
                 const filePath = path.join(process.cwd(), 'public', refundRequest.screenshotPath);
                 try {
                     await fs.unlink(filePath);
-                    // We can clear the path, but it's better to keep it for history,
-                    // as the file itself is gone.
+                    updateData.screenshotPath = undefined;
                 } catch (err) {
                     console.error(`Failed to delete screenshot ${filePath}:`, err);
                 }

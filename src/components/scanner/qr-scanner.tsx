@@ -124,15 +124,10 @@ export function QrScanner() {
   };
 
   const ResultIcon = () => {
-    const isUnauthorized = result.message.toLowerCase().includes('not authorized');
-
     switch (result.status) {
       case 'success':
         return <CheckCircle className="w-16 h-16 text-green-500" />;
       case 'invalid':
-        if (isUnauthorized) {
-          return <XCircle className="w-16 h-16 text-red-500" />;
-        }
         return <AlertTriangle className="w-16 h-16 text-yellow-500" />;
       case 'error':
         return <XCircle className="w-16 h-16 text-red-500" />;
@@ -144,7 +139,7 @@ export function QrScanner() {
   const getDialogTitle = () => {
      switch (result.status) {
       case 'success': return result.message.includes('Re-verified') ? 'Pass Re-verified' : 'Pass Verified Successfully';
-      case 'invalid': return result.message.toLowerCase().includes('not authorized') ? 'Authorization Error' : 'Scan Invalid';
+      case 'invalid': return 'Scan Invalid';
       case 'error': return 'Error';
       default: return 'Scanning';
     }
@@ -197,7 +192,7 @@ export function QrScanner() {
                     <h4 className="font-semibold mb-1">Event Details</h4>
                     <p><strong>Event:</strong> {result.event.name}</p>
                     {result.user.entryTime ? 
-                        <p><strong>Check-in Time:</strong> {new Date(result.user.entryTime).toLocaleTimeString()}</p>
+                        <p><strong>Check-in Time:</strong> {new Date(result.user.entryTime).toLocaleString()}</p>
                         : <p><strong>Status:</strong> Not yet checked-in</p>
                     }
                   </div>

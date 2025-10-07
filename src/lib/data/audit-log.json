@@ -5,6 +5,69 @@
     "entityId": "usr-1759841751123",
     "adminId": "1234567890",
     "details": "User jay was RE-SCANNED by 12345.",
+    "id": "audit-1759843185212",
+    "timestamp": "2025-10-07T13:19:45.212Z"
+  },
+  {
+    "action": "STATUS_CHANGE",
+    "entityType": "USER",
+    "entityId": "usr-1759841751123",
+    "adminId": "1234567890",
+    "details": "User jay was RE-SCANNED by 12345.",
+    "id": "audit-1759843184970",
+    "timestamp": "2025-10-07T13:19:44.970Z"
+  },
+  {
+    "action": "STATUS_CHANGE",
+    "entityType": "USER",
+    "entityId": "usr-1759841751123",
+    "adminId": "1234567890",
+    "details": "User jay was RE-SCANNED by 12345.",
+    "id": "audit-1759843184731",
+    "timestamp": "2025-10-07T13:19:44.731Z"
+  },
+  {
+    "action": "STATUS_CHANGE",
+    "entityType": "USER",
+    "entityId": "usr-1759841751123",
+    "adminId": "1234567890",
+    "details": "User jay was RE-SCANNED by 12345.",
+    "id": "audit-1759843184495",
+    "timestamp": "2025-10-07T13:19:44.495Z"
+  },
+  {
+    "action": "STATUS_CHANGE",
+    "entityType": "USER",
+    "entityId": "usr-1759841751123",
+    "adminId": "1234567890",
+    "details": "User jay was RE-SCANNED by 12345.",
+    "id": "audit-1759843184283",
+    "timestamp": "2025-10-07T13:19:44.283Z"
+  },
+  {
+    "action": "STATUS_CHANGE",
+    "entityType": "USER",
+    "entityId": "usr-1759841751123",
+    "adminId": "1234567890",
+    "details": "User jay was RE-SCANNED by 12345.",
+    "id": "audit-1759843184050",
+    "timestamp": "2025-10-07T13:19:44.050Z"
+  },
+  {
+    "action": "STATUS_CHANGE",
+    "entityType": "USER",
+    "entityId": "usr-1759841751123",
+    "adminId": "1234567890",
+    "details": "User jay was RE-SCANNED by 12345.",
+    "id": "audit-1759843183823",
+    "timestamp": "2025-10-07T13:19:43.823Z"
+  },
+  {
+    "action": "STATUS_CHANGE",
+    "entityType": "USER",
+    "entityId": "usr-1759841751123",
+    "adminId": "1234567890",
+    "details": "User jay was RE-SCANNED by 12345.",
     "id": "audit-1759842738312",
     "timestamp": "2025-10-07T13:12:18.312Z"
   },
