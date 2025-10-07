@@ -121,5 +121,20 @@
     "transactionId": "258197207132",
     "entered": true,
     "entryTime": "2025-10-06T06:35:20.288Z"
+  },
+  {
+    "id": "usr-1759814814168",
+    "name": "Aakash Birsone ",
+    "uniqueId": "J51916",
+    "phoneNumber": "9395632454",
+    "standard": "Ty",
+    "department": "It",
+    "email": "birssone@gmail.com",
+    "eventId": "evt-1759814650147",
+    "status": "Rejected",
+    "paymentStatus": "Refunded",
+    "transactionId": "439629918151",
+    "entered": false,
+    "screenshotPath": "/uploads/J51916-1759814814167-1000084160.jpg"
   }
 ]

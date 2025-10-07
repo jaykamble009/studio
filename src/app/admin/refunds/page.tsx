@@ -16,42 +16,51 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { RefundDetailsDialog } from '@/components/admin/refund-details-dialog';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function RefundsPage() {
-  const [refunds, setRefunds] = useState<RefundRequest[]>([]);
+  const [allRefunds, setAllRefunds] = useState<RefundRequest[]>([]);
   const [currentAdmin, setCurrentAdmin] = useState<Admin | null>(null);
+  const [managedEvents, setManagedEvents] = useState<AppEvent[]>([]);
+  const [allAdmins, setAllAdmins] = useState<Admin[]>([]);
+  const [activeTab, setActiveTab] = useState<string>('all');
 
   useEffect(() => {
     const adminId = localStorage.getItem('adminId');
     if (adminId) {
-      getAdmins().then(admins => setCurrentAdmin(admins.find(a => a.id === adminId) || null));
+      getAdmins().then(admins => {
+        const admin = admins.find(a => a.id === adminId);
+        setCurrentAdmin(admin || null);
+        setAllAdmins(admins);
+      });
     }
   }, []);
 
   useEffect(() => {
     if (!currentAdmin) return;
 
-    Promise.all([getRefunds(), getEvents()]).then(([allRefunds, allEvents]) => {
-      let filteredRefunds: RefundRequest[];
+    Promise.all([getRefunds(), getEvents()]).then(([refundsData, eventsData]) => {
+      let filteredEvents: AppEvent[];
 
       if (currentAdmin.role === 'Admin') {
-        // Main Admin sees all refunds
-        filteredRefunds = allRefunds;
+        filteredEvents = eventsData;
+        setAllRefunds(refundsData.reverse());
       } else {
-        // EventsManager sees only refunds for their events
-        const managedEventIds = allEvents
-          .filter(event => event.adminId === currentAdmin.id)
-          .map(event => event.id);
-        
-        filteredRefunds = allRefunds.filter(refund => managedEventIds.includes(refund.eventId));
+        filteredEvents = eventsData.filter(event => event.adminId === currentAdmin.id);
+        const managedEventIds = filteredEvents.map(event => event.id);
+        const filteredRefunds = refundsData.filter(refund => managedEventIds.includes(refund.eventId));
+        setAllRefunds(filteredRefunds.reverse());
       }
       
-      setRefunds(filteredRefunds.reverse());
+      setManagedEvents(filteredEvents);
+      if(filteredEvents.length > 0) {
+        setActiveTab('all');
+      }
     });
 
   }, [currentAdmin]);
 
- const getStatusVariant = (status: RefundRequest['status']) => {
+  const getStatusVariant = (status: RefundRequest['status']) => {
     switch (status) {
       case 'Pending':
       case 'Under Review':
@@ -67,6 +76,58 @@ export default function RefundsPage() {
     }
   }
 
+  const renderRefundsTable = (refunds: RefundRequest[]) => (
+    <div className="rounded-md border">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>User</TableHead>
+            <TableHead>Event</TableHead>
+            <TableHead>Pass ID</TableHead>
+            <TableHead>Status</TableHead>
+            <TableHead>Requested At</TableHead>
+            <TableHead className="text-right">Actions</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {refunds.length === 0 ? (
+            <TableRow>
+              <TableCell colSpan={6} className="h-24 text-center">
+                No refund requests found.
+              </TableCell>
+            </TableRow>
+          ) : (
+            refunds.map(req => {
+              const eventManager = allAdmins.find(admin => admin.id === req.eventAdminId);
+              return (
+                <TableRow key={req.id}>
+                  <TableCell>{req.userName || 'N/A'}</TableCell>
+                  <TableCell>{req.eventName}</TableCell>
+                  <TableCell>{req.passId}</TableCell>
+                  <TableCell>
+                    <Badge variant={getStatusVariant(req.status)}>{req.status}</Badge>
+                  </TableCell>
+                  <TableCell>
+                    {new Date(req.requestedAt).toLocaleString()}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <RefundDetailsDialog request={req} eventManager={eventManager} currentAdmin={currentAdmin}>
+                      {/* This button will trigger the dialog */}
+                    </RefundDetailsDialog>
+                  </TableCell>
+                </TableRow>
+              );
+            })
+          )}
+        </TableBody>
+      </Table>
+    </div>
+  );
+  
+  const refundsForTab = activeTab === 'all' 
+    ? allRefunds
+    : allRefunds.filter(r => r.eventId === activeTab);
+
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
       <div className="flex items-center justify-between space-y-2">
@@ -74,59 +135,35 @@ export default function RefundsPage() {
           <h2 className="text-3xl font-bold tracking-tight font-headline">Refund Requests</h2>
           <p className="text-muted-foreground">Manage and process user refund requests for your events.</p>
         </div>
+        <div className="flex items-center gap-2">
+           <Badge variant="outline">
+              {allRefunds.filter(r => r.status === 'Pending').length} Pending
+           </Badge>
+        </div>
       </div>
       <Card>
         <CardHeader>
           <CardTitle>All Refund Requests</CardTitle>
           <CardDescription>
             {currentAdmin?.role === 'Admin'
-              ? 'A list of all refund requests across all events.' 
+              ? 'A list of all refund requests across all events.'
               : 'A list of all refund requests for the events you manage.'}
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="rounded-md border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>User</TableHead>
-                  <TableHead>Event</TableHead>
-                  <TableHead>Pass ID</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Requested At</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {refunds.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={6} className="h-24 text-center">
-                      No refund requests found for your managed events.
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  refunds.map(req => (
-                    <TableRow key={req.id}>
-                      <TableCell>{req.userName || 'N/A'}</TableCell>
-                      <TableCell>{req.eventName}</TableCell>
-                      <TableCell>{req.passId}</TableCell>
-                      <TableCell>
-                        <Badge variant={getStatusVariant(req.status)}>{req.status}</Badge>
-                      </TableCell>
-                      <TableCell>
-                        {new Date(req.requestedAt).toLocaleString()}
-                      </TableCell>
-                       <TableCell className="text-right">
-                         <RefundDetailsDialog request={req}>
-                           {/* This button will trigger the dialog */}
-                         </RefundDetailsDialog>
-                      </TableCell>
-                    </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-          </div>
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+            <TabsList>
+              <TabsTrigger value="all">All Requests</TabsTrigger>
+              {managedEvents.map(event => (
+                <TabsTrigger key={event.id} value={event.id}>
+                  {event.name}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+            <TabsContent value={activeTab} className="pt-4">
+               {renderRefundsTable(refundsForTab)}
+            </TabsContent>
+          </Tabs>
         </CardContent>
       </Card>
     </div>

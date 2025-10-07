@@ -1,4 +1,5 @@
 
+
 'use server';
 
 import { z } from 'zod';
@@ -1019,6 +1020,7 @@ export async function requestRefundAction(prevState: any, formData: FormData) {
     status: 'Pending',
     requestedAt: new Date().toISOString(),
     screenshotPath: user.screenshotPath,
+    eventAdminId: event.adminId,
   };
 
   await addRefundRequest(newRefundRequest);
@@ -1074,12 +1076,10 @@ export async function updateRefundStatusAction(prevState: any, formData: FormDat
             if (refundRequest.screenshotPath) {
                 const filePath = path.join(process.cwd(), 'public', refundRequest.screenshotPath);
                 try {
-                    await fs.unlink(filePath);
-                    // Only update the path in the record if deletion is successful
+                    // We don't delete the file, just clear the path
                     updateData.screenshotPath = undefined; 
                 } catch (error) {
-                    console.error(`Failed to delete screenshot: ${filePath}`, error);
-                    // Don't block the refund process, just log the error
+                    console.error(`Failed to process screenshot path for: ${filePath}`, error);
                 }
             }
         }

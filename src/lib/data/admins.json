@@ -23,5 +23,12 @@
     "password": "jay@009",
     "role": "EventsManager",
     "phoneNumber": "9595747467"
+  },
+  {
+    "id": "1234567890",
+    "name": "12345",
+    "password": "jay@0009",
+    "role": "EventsManager",
+    "phoneNumber": "93225395612"
   }
 ]

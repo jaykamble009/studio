@@ -1,4 +1,5 @@
 
+
 'use client';
 import { useActionState, useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -13,11 +14,11 @@ import {
   DialogClose,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { RefundRequest } from '@/lib/definitions';
+import { RefundRequest, Admin } from '@/lib/definitions';
 import { Label } from '../ui/label';
 import { Textarea } from '../ui/textarea';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
-import { CheckCircle, XCircle, Clock, DollarSign, Loader2, FileImage } from 'lucide-react';
+import { CheckCircle, XCircle, Clock, DollarSign, Loader2, FileImage, Phone } from 'lucide-react';
 import { updateRefundStatusAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from '../ui/separator';
@@ -42,7 +43,7 @@ function ActionButton({ status, children, variant, disabled, formAction }: { sta
     )
 }
 
-export function RefundDetailsDialog({ request, children }: { request: RefundRequest, children: React.ReactNode }) {
+export function RefundDetailsDialog({ request, eventManager, currentAdmin, children }: { request: RefundRequest, eventManager?: Admin, currentAdmin: Admin | null, children?: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const [rejectionReason, setRejectionReason] = useState(request.rejectionReason || '');
   const [currentStatus, setCurrentStatus] = useState(request.status);
@@ -70,10 +71,13 @@ export function RefundDetailsDialog({ request, children }: { request: RefundRequ
     }
   }, [state, toast]);
 
-  const DetailRow = ({ label, value, isAmount }: { label: string, value?: string | number | null, isAmount?: boolean }) => (
+  const DetailRow = ({ label, value, isAmount, children }: { label: string, value?: string | number | null, isAmount?: boolean, children?: React.ReactNode }) => (
     <div className="grid grid-cols-3 items-center gap-4">
       <Label className="text-right text-muted-foreground">{label}</Label>
-      <p className="col-span-2 font-medium break-words">{isAmount ? `₹${value}` : value || 'N/A'}</p>
+      <div className="col-span-2 font-medium break-words">
+        {isAmount ? `₹${value}` : value || 'N/A'}
+        {children}
+      </div>
     </div>
   );
   
@@ -82,6 +86,8 @@ export function RefundDetailsDialog({ request, children }: { request: RefundRequ
   }
 
   const isFormDisabled = currentStatus === 'Paid' || currentStatus === 'Rejected';
+  const isAdmin = currentAdmin?.role === 'Admin';
+
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -103,6 +109,19 @@ export function RefundDetailsDialog({ request, children }: { request: RefundRequ
               <DetailRow label="Email/Mobile" value={request.emailOrPhone} />
               <DetailRow label="Event Name" value={request.eventName} />
               <DetailRow label="Pass ID" value={request.passId} />
+              {isAdmin && eventManager && (
+                <DetailRow label="Event Manager">
+                  <div className='flex items-center gap-2'>
+                    <span>{eventManager.name}</span>
+                    {eventManager.phoneNumber && (
+                       <a href={`tel:${eventManager.phoneNumber}`} className="flex items-center gap-1 text-primary hover:underline text-xs">
+                          <Phone className="h-3 w-3" />
+                          {eventManager.phoneNumber}
+                       </a>
+                    )}
+                  </div>
+                </DetailRow>
+              )}
               <Separator />
               <h4 className="text-sm font-semibold text-muted-foreground">Payment & Refund Details</h4>
               <DetailRow label="Payment Method" value={request.paymentMethod} />

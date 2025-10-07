@@ -1,5 +1,29 @@
 [
   {
+    "id": "evt-1759814650147",
+    "name": "Jk",
+    "description": "Jk",
+    "secretKey": "secret-5z6mtgdy",
+    "adminId": "1234567890",
+    "registrationStatus": "Open",
+    "contactInfo": "9876543210",
+    "startDate": "2025-10-07",
+    "endDate": "2025-10-07",
+    "venue": "Aur",
+    "address": "Aurangabad ",
+    "registrationStartDate": "",
+    "registrationEndDate": "",
+    "registrationStartTime": "07:00 AM",
+    "registrationEndTime": "12:10 PM",
+    "eventType": "Paid",
+    "eventFee": 100,
+    "upiId": "9561274934@ybl",
+    "payeeName": "Jay",
+    "departments": [
+      "It"
+    ]
+  },
+  {
     "id": "evt-1759724377370",
     "name": "Engegment ",
     "description": "Jay and Rutuja s engegment ",

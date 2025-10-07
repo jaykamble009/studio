@@ -2,6 +2,24 @@
   {
     "action": "UPDATE",
     "entityType": "ADMIN",
+    "entityId": "1234567890",
+    "adminId": "Admin",
+    "details": "Events Manager 12345 (1234567890) credentials updated. New ID: 1234567890.",
+    "id": "audit-1759815041708",
+    "timestamp": "2025-10-07T05:30:41.708Z"
+  },
+  {
+    "action": "CREATE",
+    "entityType": "EVENT",
+    "entityId": "evt-1759814650147",
+    "adminId": "Admin",
+    "details": "Event \"Jk\" was created.",
+    "id": "audit-1759814650149",
+    "timestamp": "2025-10-07T05:24:10.149Z"
+  },
+  {
+    "action": "UPDATE",
+    "entityType": "ADMIN",
     "entityId": "EventsManager",
     "adminId": "Admin",
     "details": "Events Manager Default Manager (EventsManager) credentials updated. New ID: EventsManager.",

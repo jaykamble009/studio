@@ -96,6 +96,7 @@ export type RefundRequest = {
   finalRefundAmount?: number;
   agreedToTerms?: boolean;
   screenshotPath?: string;
+  eventAdminId?: string;
 };
 
 export type AuditLog = {
