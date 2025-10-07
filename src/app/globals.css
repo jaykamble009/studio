@@ -176,34 +176,38 @@
     text-shadow: none;
   }
     .creator-badge {
-      --creator-orange: #FF7F50;
-      @apply relative inline-flex items-center justify-center gap-2 rounded-full border-2 border-transparent bg-background/50 px-4 py-2 text-sm font-medium text-foreground/80 shadow-lg backdrop-blur-sm transition-all duration-300 hover:scale-105;
-      border-color: var(--creator-orange);
-      animation: border-pulse 2s ease-in-out infinite;
+      --gradient-orange: #F58529;
+      --gradient-pink: #DD2A7B;
+      --gradient-purple: #8134AF;
+      --gradient-blue: #515BD4;
+      
+      @apply relative inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-white shadow-lg backdrop-blur-sm transition-all duration-300 hover:scale-105;
+
+      background-size: 200% 200%;
+      background-image: linear-gradient(
+        45deg,
+        var(--gradient-orange),
+        var(--gradient-pink),
+        var(--gradient-purple),
+        var(--gradient-blue),
+        var(--gradient-orange)
+      );
+      animation: gradient-animation 6s ease-in-out infinite;
     }
     
     .creator-badge-text {
-        color: white;
-        text-shadow: 0 0 5px var(--creator-orange), 0 0 10px var(--creator-orange);
+        text-shadow: 0 0 5px rgba(0,0,0,0.5);
     }
     
     .creator-badge-icon {
-        color: white;
-        filter: drop-shadow(0 0 3px var(--creator-orange));
+       filter: drop-shadow(0 0 3px rgba(0,0,0,0.5));
     }
   }
 
-  @keyframes border-pulse {
-    0%, 100% {
-      border-color: var(--creator-orange);
-      box-shadow: 0 0 5px var(--creator-orange), inset 0 0 5px var(--creator-orange);
-      opacity: 0.8;
-    }
-    50% {
-      border-color: #FFA07A; /* Lighter orange */
-      box-shadow: 0 0 15px var(--creator-orange), inset 0 0 10px var(--creator-orange);
-      opacity: 1;
-    }
+  @keyframes gradient-animation {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
   }
   @keyframes text-shimmer {
       0%, 100% {
@@ -213,6 +217,9 @@
           background-position: 100% 50%;
       }
   }
+
+
+    
 
 
     
