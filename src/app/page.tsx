@@ -8,8 +8,12 @@ import { Separator } from '@/components/ui/separator';
 import dynamic from 'next/dynamic';
 import { useState } from 'react';
 
-const RegisterDialog = dynamic(() => import('@/components/user/register-dialog').then(mod => mod.RegisterDialog), { ssr: false });
-const GetPassDialog = dynamic(() => import('@/components/user/get-pass-dialog').then(mod => mod.GetPassDialog), { ssr: false });
+const RegisterDialog = dynamic(() => import('@/components/user/register-dialog').then(mod => mod.RegisterDialog), { 
+  loading: () => <div/>,
+});
+const GetPassDialog = dynamic(() => import('@/components/user/get-pass-dialog').then(mod => mod.GetPassDialog), { 
+  loading: () => <div/>,
+});
 
 type DialogType = 'register' | 'getPass' | null;
 
@@ -62,3 +66,4 @@ export default function Home() {
     </main>
   );
 }
+
