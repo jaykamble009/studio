@@ -176,53 +176,32 @@
     text-shadow: none;
   }
     .creator-badge {
-      --gradient-orange: #FF7F50;
-      --gradient-pink: #FF69B4;
-      --gradient-purple: #6B36D6;
-      --gradient-blue: #00BFFF;
-      
-      @apply relative inline-flex items-center justify-center gap-2 rounded-full border border-transparent bg-background/50 px-4 py-2 text-sm font-medium text-foreground/80 shadow-lg backdrop-blur-sm transition-all duration-300 hover:scale-105;
-    }
-
-    .creator-badge::before {
-      content: '';
-      position: absolute;
-      inset: -1px;
-      border-radius: 9999px;
-      padding: 1px;
-      background: linear-gradient(to left, var(--gradient-orange), var(--gradient-pink), var(--gradient-purple), var(--gradient-blue));
-      background-size: 200% 100%;
-      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-      -webkit-mask-composite: xor;
-      mask-composite: exclude;
+      --creator-orange: #FF7F50;
+      @apply relative inline-flex items-center justify-center gap-2 rounded-full border-2 border-transparent bg-background/50 px-4 py-2 text-sm font-medium text-foreground/80 shadow-lg backdrop-blur-sm transition-all duration-300 hover:scale-105;
+      border-color: var(--creator-orange);
       animation: border-pulse 3s ease-in-out infinite;
     }
-
+    
     .creator-badge-text {
-        @apply font-semibold;
-        background: linear-gradient(to right, var(--gradient-orange), var(--gradient-pink), var(--gradient-purple), var(--gradient-blue));
-        background-size: 200% 100%;
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        animation: text-shimmer 3s ease-in-out infinite;
+        color: white;
+        text-shadow: 0 0 5px var(--creator-orange), 0 0 10px var(--creator-orange);
     }
     
     .creator-badge-icon {
         color: white;
-        filter: drop-shadow(0 0 3px var(--gradient-pink));
+        filter: drop-shadow(0 0 3px var(--creator-orange));
     }
   }
 
   @keyframes border-pulse {
     0%, 100% {
-      background-position: 0% 50%;
-      filter: drop-shadow(0 0 2px var(--gradient-blue));
+      border-color: var(--creator-orange);
+      box-shadow: 0 0 5px var(--creator-orange), inset 0 0 5px var(--creator-orange);
       opacity: 0.8;
     }
     50% {
-      background-position: 100% 50%;
-      filter: drop-shadow(0 0 5px var(--gradient-pink));
+      border-color: #FFA07A; /* Lighter orange */
+      box-shadow: 0 0 15px var(--creator-orange), inset 0 0 10px var(--creator-orange);
       opacity: 1;
     }
   }
@@ -234,3 +213,6 @@
           background-position: 100% 50%;
       }
   }
+
+
+    
