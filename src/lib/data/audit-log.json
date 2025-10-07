@@ -1,5 +1,14 @@
 [
   {
+    "action": "STATUS_CHANGE",
+    "entityType": "USER",
+    "entityId": "usr-1759841751123",
+    "adminId": "Admin",
+    "details": "User jay was scanned and checked-in by Main Admin.",
+    "id": "audit-1759842015122",
+    "timestamp": "2025-10-07T13:00:15.122Z"
+  },
+  {
     "action": "UPDATE",
     "entityType": "ADMIN",
     "entityId": "1234567890",

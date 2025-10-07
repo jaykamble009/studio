@@ -123,104 +123,120 @@ export async function getPassAction(prevState: any, formData: FormData): Promise
 }
 
 export async function validateQrAction(qrDataString: string, scanningAdminId: string | null): Promise<{ status: 'success' | 'invalid' | 'error', message: string, user?: User, event?: AppEvent, eventAdmin?: Admin }> {
-  if (!scanningAdminId) {
-    return { status: 'error', message: 'Scanning admin not identified. Please log in again.' };
-  }
-  
-  const allAdmins = await getAdmins();
-  const scanningAdmin = allAdmins.find(a => a.id === scanningAdminId);
-
-  if (!scanningAdmin) {
-    return { status: 'error', message: 'Scanning admin is not a valid administrator.' };
-  }
-
-  let userId: string | undefined;
-  try {
-    const url = new URL(qrDataString, 'http://localhost'); // Base URL is a dummy
-    const pathParts = url.pathname.split('/');
-    if (pathParts.length >= 3 && pathParts[1] === 'pass') {
-      userId = pathParts[2];
-    } else {
-      return { status: 'invalid', message: 'QR Code contains an invalid URL format.' };
+    if (!scanningAdminId) {
+        return { status: 'error', message: 'Scanning admin not identified. Please log in again.' };
     }
-  } catch (error) {
-    return { status: 'error', message: 'Invalid QR Code format. Expected a URL path.' };
-  }
 
-  if (!userId) {
-    return { status: 'invalid', message: 'Could not extract User ID from QR Code.' };
-  }
+    const allAdmins = await getAdmins();
+    const scanningAdmin = allAdmins.find(a => a.id === scanningAdminId);
 
-  const users = await getUsers();
-  const user = users.find((u) => u.id === userId);
+    if (!scanningAdmin) {
+        return { status: 'error', message: 'Scanning admin is not a valid administrator.' };
+    }
 
-  if (!user) {
-    return { status: 'invalid', message: `User with ID ${userId} not found.` };
-  }
+    let userId: string | undefined;
+    try {
+        const url = new URL(qrDataString, 'http://localhost');
+        const pathParts = url.pathname.split('/');
+        if (pathParts.length >= 3 && pathParts[1] === 'pass') {
+            userId = pathParts[2];
+        } else {
+            return { status: 'invalid', message: 'QR Code contains an invalid URL format.' };
+        }
+    } catch (error) {
+        return { status: 'error', message: 'Invalid QR Code format. Expected a URL path.' };
+    }
 
-  const events = await getEvents();
-  const event = events.find(e => e.id === user.eventId);
+    if (!userId) {
+        return { status: 'invalid', message: 'Could not extract User ID from QR Code.' };
+    }
 
-  if (!event) {
-    return { status: 'invalid', message: `Event for user ${user.name} not found.` };
-  }
-  
-  // --- Authorization Check ---
-  const eventAdmin = allAdmins.find(a => a.id === event.adminId);
-  const isMainAdmin = scanningAdmin.role === 'Admin';
-  const isCorrectEventManager = scanningAdmin.id === event.adminId;
+    const user = (await getUsers()).find((u) => u.id === userId);
 
-  if (!isMainAdmin && !isCorrectEventManager) {
-    return { status: 'invalid', message: 'Error: You are not authorized to scan this user’s QR pass.', user, event };
-  }
-  // --- End Authorization Check ---
+    if (!user) {
+        return { status: 'invalid', message: `User with ID ${userId} not found.` };
+    }
 
-  if (user.paymentStatus === 'Refunded') {
-    return { status: 'invalid', message: 'User payment has been refunded. Access denied.', user, event };
-  }
+    const event = (await getEvents()).find(e => e.id === user.eventId);
 
-  if (user.entered) {
-    return { status: 'invalid', message: 'User has already checked in.', user, event };
-  }
+    if (!event) {
+        return { status: 'invalid', message: `Event for user ${user.name} not found.` };
+    }
 
-  if (user.status !== 'Approved') {
-    return { status: 'invalid', message: `User ${user.name} is not approved for this event. Status: ${user.status}`, user, event };
-  }
+    const eventAdmin = allAdmins.find(a => a.id === event.adminId);
+    const isMainAdmin = scanningAdmin.role === 'Admin';
+    const isCorrectEventManager = scanningAdmin.id === event.adminId;
 
-  const entryTime = new Date().toISOString();
-  await updateUser(user.id, { entered: true, entryTime: entryTime });
+    if (!isMainAdmin && !isCorrectEventManager) {
+        await addAuditLog({
+            action: 'STATUS_CHANGE',
+            entityType: 'USER',
+            entityId: user.id,
+            adminId: scanningAdminId,
+            details: `Unauthorized scan attempt by ${scanningAdmin.name} for user ${user.name} at event ${event.name}.`,
+        });
+        return { status: 'invalid', message: 'Error: You are not authorized to scan this event’s pass.', user, event };
+    }
+    
+    // --- Business Logic Checks (Refund, Status) ---
+    if (user.paymentStatus === 'Refunded') {
+        return { status: 'invalid', message: 'User payment has been refunded. Access denied.', user, event, eventAdmin };
+    }
+    if (user.status !== 'Approved') {
+        return { status: 'invalid', message: `User ${user.name} is not approved for this event. Status: ${user.status}`, user, event, eventAdmin };
+    }
 
-  const newLog: EntryLog = {
-    id: `log-${Date.now()}`,
-    userName: user.name,
-    uniqueId: user.uniqueId,
-    entryTime: entryTime,
-    eventId: user.eventId,
-  };
-  await addLog(newLog);
 
-  // Log the scan action in the audit log
-  await addAuditLog({
-    action: 'STATUS_CHANGE',
-    entityType: 'USER',
-    entityId: user.id,
-    adminId: scanningAdminId,
-    details: `User ${user.name} was scanned and checked-in by ${scanningAdmin.name}.`,
-  });
+    // --- Handle Scan and Re-scan ---
+    if (user.entered) {
+        // User has already checked in. This is a re-scan.
+        await addAuditLog({
+            action: 'STATUS_CHANGE',
+            entityType: 'USER',
+            entityId: user.id,
+            adminId: scanningAdminId,
+            details: `User ${user.name} was RE-SCANNED by ${scanningAdmin.name}.`,
+        });
+        return {
+            status: 'success',
+            message: 'Pass Re-verified Successfully.',
+            user,
+            event,
+            eventAdmin
+        };
+    } else {
+        // This is the first successful scan for this user.
+        const entryTime = new Date().toISOString();
+        await updateUser(user.id, { entered: true, entryTime: entryTime });
+        await addLog({
+            id: `log-${Date.now()}`,
+            userName: user.name,
+            uniqueId: user.uniqueId,
+            entryTime: entryTime,
+            eventId: user.eventId,
+        });
+        await addAuditLog({
+            action: 'STATUS_CHANGE',
+            entityType: 'USER',
+            entityId: user.id,
+            adminId: scanningAdminId,
+            details: `User ${user.name} was scanned and checked-in by ${scanningAdmin.name}.`,
+        });
+        
+        revalidatePath('/admin/logs');
+        revalidatePath('/admin');
+        revalidatePath('/admin/audit-log');
 
-  revalidatePath('/admin/logs');
-  revalidatePath('/admin');
-  revalidatePath('/admin/audit-log');
+        const updatedUser = (await getUsers()).find(u => u.id === userId)!;
 
-  const updatedUser = await getUsers().then(users => users.find(u => u.id === userId)!);
-
-  return { 
-    status: 'success', 
-    message: `User validated successfully.`, 
-    user: updatedUser, 
-    event,
-    eventAdmin // Pass the event admin details to the UI
-  };
+        return {
+            status: 'success',
+            message: 'Pass Verified Successfully.',
+            user: updatedUser,
+            event,
+            eventAdmin
+        };
+    }
 }
 
 

@@ -61,5 +61,12 @@
     "uniqueId": "T39400",
     "entryTime": "2025-10-06T06:35:20.288Z",
     "eventId": "evt-2"
+  },
+  {
+    "id": "log-1759842015121",
+    "userName": "jay",
+    "uniqueId": "J48205",
+    "entryTime": "2025-10-07T13:00:15.120Z",
+    "eventId": "evt-1759814650147"
   }
 ]
