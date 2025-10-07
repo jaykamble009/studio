@@ -3,7 +3,7 @@
 'use client';
 
 import { useEffect, useState, useRef, useCallback } from 'react';
-import { Html5Qrcode } from 'html5-qrcode';
+import { Html5Qrcode, Html5QrcodeScannerState } from 'html5-qrcode';
 import { validateQrAction } from '@/lib/actions';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import {
@@ -35,8 +35,10 @@ export function QrScanner() {
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const [scanningAdminId, setScanningAdminId] = useState<string | null>(null);
   const scannerRef = useRef<Html5Qrcode | null>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
   const { toast } = useToast();
+  
+  const videoPreviewRef = useRef<HTMLDivElement>(null);
+
 
   useEffect(() => {
     const adminId = localStorage.getItem('adminId');
@@ -46,64 +48,34 @@ export function QrScanner() {
     }
   }, []);
 
-  useEffect(() => {
-    const getCameraPermission = async () => {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-        setHasCameraPermission(true);
-
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-        }
-      } catch (error) {
-        console.error('Error accessing camera:', error);
-        setHasCameraPermission(false);
-        setResult({
-          status: 'error',
-          message: 'Camera access denied. Please enable camera permissions in your browser settings.',
-        });
-      }
-    };
-
-    if (scanningAdminId) {
-      getCameraPermission();
-    }
-    
-    return () => {
-       if (videoRef.current && videoRef.current.srcObject) {
-        const stream = videoRef.current.srcObject as MediaStream;
-        stream.getTracks().forEach(track => track.stop());
-      }
-    };
-  }, [scanningAdminId]);
-  
 
   const stopScanner = useCallback(async () => {
-    if (scannerRef.current && scannerRef.current.isScanning) {
+    if (scannerRef.current && scannerRef.current.getState() === Html5QrcodeScannerState.SCANNING) {
       try {
         await scannerRef.current.stop();
       } catch (err) {
         console.error("Failed to stop scanner cleanly", err);
-      } finally {
-        setIsScanning(false);
       }
     }
   }, []);
 
   const startScanner = useCallback(async () => {
-    if (isScanning || !videoRef.current || !scanningAdminId || !hasCameraPermission) {
+    if (isScanning || !scanningAdminId || hasCameraPermission === false || !videoPreviewRef.current) {
       return;
     }
     
-    const html5QrCode = new Html5Qrcode(videoRef.current.id);
-    scannerRef.current = html5QrCode;
+    if (!scannerRef.current) {
+        scannerRef.current = new Html5Qrcode(videoPreviewRef.current.id, {
+            verbose: false,
+        });
+    }
+
     setIsScanning(true);
     setResult({ status: 'scanning', message: 'Point camera at a QR code' });
-    
+
     try {
-       await html5QrCode.start(
-        // @ts-ignore - we are passing the video element directly
-        videoRef.current,
+      await scannerRef.current.start(
+        { facingMode: 'environment' },
         {
           fps: 10,
           qrbox: (viewfinderWidth, viewfinderHeight) => {
@@ -114,7 +86,7 @@ export function QrScanner() {
           aspectRatio: 1.0,
         },
         async (decodedText, decodedResult) => {
-          if (scannerRef.current?.isScanning) {
+          if (scannerRef.current?.getState() === Html5QrcodeScannerState.SCANNING) {
             await stopScanner();
             const validationResult = await validateQrAction(decodedText, scanningAdminId);
             setResult(validationResult);
@@ -122,37 +94,50 @@ export function QrScanner() {
         },
         (errorMessage) => { /* ignore non-match errors */ }
       );
-    } catch(err) {
+    } catch (err) {
       console.error("Scanner start error:", err);
       setResult({ status: 'error', message: 'Failed to start scanner. Please refresh the page.' });
       setIsScanning(false);
     }
-    
-
   }, [isScanning, scanningAdminId, hasCameraPermission, stopScanner]);
 
   useEffect(() => {
-    if (hasCameraPermission) {
-        startScanner();
+    // This effect handles permissions and starts the scanner
+    if (!scanningAdminId || hasCameraPermission !== null) return;
+    
+    Html5Qrcode.getCameras()
+      .then(() => {
+        setHasCameraPermission(true);
+      })
+      .catch((err) => {
+        setHasCameraPermission(false);
+         setResult({
+          status: 'error',
+          message: 'Camera access denied. Please enable camera permissions in your browser settings.',
+        });
+        console.error("Camera permission error:", err);
+      });
+  }, [scanningAdminId, hasCameraPermission]);
+
+  useEffect(() => {
+    // This effect manages the scanner lifecycle
+    if (hasCameraPermission && !isScanning) {
+      startScanner();
     }
+    
     return () => {
       stopScanner();
     };
-  }, [hasCameraPermission, startScanner, stopScanner]);
-
+  }, [hasCameraPermission, isScanning, startScanner, stopScanner]);
 
   const handleCloseDialog = () => {
-    if (result.status === 'already_scanned') {
-        // Debounce to prevent rapid re-scans
-        setTimeout(() => {
-            setResult({ status: 'idle', message: '' });
-            startScanner();
-        }, 3000);
-    } else {
-        setResult({ status: 'idle', message: '' });
+      setResult({ status: 'idle', message: '' });
+      // Restart the scanner after a brief delay
+      setTimeout(() => {
+        setIsScanning(false); // allow startScanner to run again
         startScanner();
-    }
-};
+      }, 100);
+  };
 
   const ResultIcon = () => {
     switch (result.status) {
@@ -191,7 +176,7 @@ export function QrScanner() {
       </CardHeader>
       <CardContent className="flex flex-col items-center justify-center">
         <div className="w-full aspect-square max-w-[400px] border rounded-lg overflow-hidden bg-black">
-            <video id="qr-video-reader" ref={videoRef} className="w-full h-full object-cover" autoPlay playsInline muted />
+            <div id="qr-video-reader" ref={videoPreviewRef} className="w-full h-full" />
         </div>
         
         {hasCameraPermission === false && (
