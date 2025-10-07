@@ -112,7 +112,7 @@ export function RegistrationForm() {
 
   if (state?.paymentRequired && state.event) {
      return (
-        <form key={`${selectedEventId}-payment`} action={formAction} className="space-y-4" encType="multipart/form-data">
+        <form key={`${selectedEventId}-payment`} action={formAction} className="space-y-4">
              {/* Pass original form data through hidden inputs */}
             <input type="hidden" name="name" value={state.user?.name} />
             <input type="hidden" name="phoneNumber" value={state.user?.phoneNumber} />

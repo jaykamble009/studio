@@ -5,6 +5,15 @@
     "entityId": "1234567890",
     "adminId": "Admin",
     "details": "Events Manager 12345 (1234567890) credentials updated. New ID: 1234567890.",
+    "id": "audit-1759841523546",
+    "timestamp": "2025-10-07T12:52:03.546Z"
+  },
+  {
+    "action": "UPDATE",
+    "entityType": "ADMIN",
+    "entityId": "1234567890",
+    "adminId": "Admin",
+    "details": "Events Manager 12345 (1234567890) credentials updated. New ID: 1234567890.",
     "id": "audit-1759815041708",
     "timestamp": "2025-10-07T05:30:41.708Z"
   },
