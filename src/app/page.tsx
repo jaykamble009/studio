@@ -6,8 +6,7 @@ import { QrCode, Ticket, LogIn, UserPlus, CircleDollarSign } from 'lucide-react'
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import dynamic from 'next/dynamic';
-import { useState, useEffect } from 'react';
-import { useToast } from '@/hooks/use-toast';
+import { useState } from 'react';
 
 const RegisterDialog = dynamic(() => import('@/components/user/register-dialog').then(mod => mod.RegisterDialog), { 
   loading: () => <div/>,
@@ -20,21 +19,6 @@ type DialogType = 'register' | 'getPass' | null;
 
 export default function Home() {
   const [activeDialog, setActiveDialog] = useState<DialogType>(null);
-  const { toast } = useToast();
-
-   useEffect(() => {
-    const timer = setTimeout(() => {
-      toast({
-        title: '👨‍💻 Developed by Jay Kamble',
-        duration: 4000,
-        className: 'creator-toast',
-        onClick: () => {
-          window.open('https://instagram.com/jay_kamble_009', '_blank');
-        },
-      });
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [toast]);
   
   return (
     <main className="flex flex-col items-center justify-center min-h-screen w-full p-4">
