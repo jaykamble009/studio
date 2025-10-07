@@ -10,8 +10,8 @@ export function CreatorBadge() {
       rel="noopener noreferrer"
       className="creator-badge group"
     >
-      <Instagram className="h-4 w-4 transition-transform group-hover:scale-110" />
-      <span className="bg-gradient-to-r from-blue-400 via-pink-500 to-purple-500 bg-clip-text text-transparent">
+      <Instagram className="creator-badge-icon h-4 w-4 transition-transform group-hover:scale-110" />
+      <span className="creator-badge-text">
         Created by Jay Kamble
       </span>
     </a>

@@ -176,32 +176,59 @@
     text-shadow: none;
   }
     .creator-badge {
-      @apply relative inline-flex items-center justify-center gap-2 rounded-full border border-transparent bg-background/50 px-4 py-2 text-sm font-medium text-foreground/80 shadow-lg backdrop-blur-sm transition-all duration-300 hover:scale-105 hover:shadow-primary/30;
+      --gradient-purple: #6B36D6;
+      --gradient-pink: #FF69B4;
+      --gradient-blue: #00BFFF;
+      @apply relative inline-flex items-center justify-center gap-2 rounded-full border border-transparent bg-background/50 px-4 py-2 text-sm font-medium text-foreground/80 shadow-lg backdrop-blur-sm transition-all duration-300 hover:scale-105;
     }
 
     .creator-badge::before {
       content: '';
       position: absolute;
       inset: -1px;
-      border-radius: 9999px; /* match parent's rounded-full */
-      padding: 1px; /* border thickness */
-      background: linear-gradient(to right, #60a5fa, #ec4899, #8b5cf6);
+      border-radius: 9999px;
+      padding: 1px;
+      background: linear-gradient(to left, var(--gradient-purple), var(--gradient-pink), var(--gradient-blue));
       -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
       mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
       -webkit-mask-composite: xor;
       mask-composite: exclude;
-      animation: border-glow 2s ease-in-out infinite;
+      animation: border-pulse 2.5s ease-in-out infinite;
+    }
+
+    .creator-badge-text {
+        @apply font-semibold;
+        background: linear-gradient(to right, var(--gradient-purple), var(--gradient-pink), var(--gradient-blue));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        animation: text-shimmer 2.5s ease-in-out infinite;
+    }
+    
+    .creator-badge-icon {
+        color: white;
+        filter: drop-shadow(0 0 3px var(--gradient-pink));
     }
   }
 
-  @keyframes border-glow {
+  @keyframes border-pulse {
     0% {
-      filter: drop-shadow(0 0 2px #60a5fa);
+      filter: drop-shadow(0 0 2px var(--gradient-blue));
+      opacity: 0.7;
     }
     50% {
-      filter: drop-shadow(0 0 5px #ec4899);
+      filter: drop-shadow(0 0 5px var(--gradient-pink));
+      opacity: 1;
     }
     100% {
-      filter: drop-shadow(0 0 2px #8b5cf6);
+      filter: drop-shadow(0 0 2px var(--gradient-purple));
+      opacity: 0.7;
     }
+  }
+  @keyframes text-shimmer {
+      0%, 100% {
+          background-position: 0% 50%;
+      }
+      50% {
+          background-position: 100% 50%;
+      }
   }
