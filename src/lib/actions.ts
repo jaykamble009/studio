@@ -104,6 +104,12 @@ export async function getPassAction(prevState: any, formData: FormData): Promise
      return { message: 'The event associated with this pass could not be found. It may have been cancelled.', user };
   }
 
+  if (user.paymentStatus === 'Refunded') {
+    return { message: 'Your pass is invalid because the payment has been refunded.', user };
+  }
+  if (user.paymentStatus === 'Refund In Progress') {
+    return { message: 'Your pass is temporarily invalid because a refund request is being processed.', user };
+  }
   if (event.eventType === 'Paid' && user.paymentStatus !== 'Paid') {
     return { message: 'Your payment for this event is pending or has not been verified. Please wait for admin approval.', user };
   }
@@ -180,6 +186,9 @@ export async function validateQrAction(qrDataString: string, scanningAdminId: st
     // Business Logic Checks (Refund, Status)
     if (user.paymentStatus === 'Refunded') {
         return { status: 'invalid', message: 'User payment has been refunded. Access denied.', user, event };
+    }
+    if (user.paymentStatus === 'Refund In Progress') {
+        return { status: 'invalid', message: 'Refund requested. Pass is not valid for entry.', user, event };
     }
     if (user.status !== 'Approved') {
         return { status: 'invalid', message: `User ${user.name} is not approved for this event. Status: ${user.status}`, user, event };
@@ -1077,11 +1086,16 @@ export async function requestRefundAction(prevState: any, formData: FormData) {
 
   await addRefundRequest(newRefundRequest);
   
+  // Mark user's pass as under review
+  await updateUser(user.id, { paymentStatus: 'Refund In Progress' });
+
   revalidatePath('/admin/refunds');
+  revalidatePath(`/pass/${user.id}`);
+  revalidatePath('/admin/users');
 
   return {
     success: true,
-    message: 'Refund request submitted successfully. Refund will be processed to your specified UPI ID within 2 days.',
+    message: 'Refund request submitted successfully. Your pass is now temporarily inactive pending review.',
   };
 }
 
@@ -1119,6 +1133,9 @@ export async function updateRefundStatusAction(prevState: any, formData: FormDat
               };
             }
             updateData.rejectionReason = rejectionReason;
+            // Reactivate user's pass
+            await updateUser(refundRequest.userId, { paymentStatus: 'Paid', status: 'Approved' });
+
         }
         if (status === 'Approved') {
             updateData.approvedAt = new Date().toISOString();
@@ -1137,20 +1154,19 @@ export async function updateRefundStatusAction(prevState: any, formData: FormDat
             }
             // Clear the path from the record regardless
             updateData.screenshotPath = undefined;
+            // Mark user as refunded
+            await updateUser(refundRequest.userId, {
+                status: 'Rejected',
+                paymentStatus: 'Refunded'
+            });
         }
 
 
         await updateRefund(refundId, updateData);
-
-        if (status === 'Approved' || status === 'Paid') {
-            await updateUser(refundRequest.userId, {
-                status: 'Rejected', // Invalidate the pass
-                paymentStatus: 'Refunded'
-            });
-        }
         
         revalidatePath('/admin/refunds');
         revalidatePath('/admin/users');
+        revalidatePath(`/pass/${refundRequest.userId}`);
         revalidatePath('/admin');
 
         return {

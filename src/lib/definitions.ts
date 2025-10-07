@@ -32,7 +32,7 @@ export type User = {
   standard: string;
   department: string;
   status: 'Pending' | 'Approved' | 'Rejected';
-  paymentStatus: 'Paid' | 'Unpaid' | 'Pending' | 'Refunded';
+  paymentStatus: 'Paid' | 'Unpaid' | 'Pending' | 'Refunded' | 'Refund In Progress';
   eventId: string;
   email?: string;
   emailOrPhone?: string;

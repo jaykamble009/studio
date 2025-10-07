@@ -89,6 +89,17 @@ export default function UserPassPage({ params: paramsPromise }: { params: Promis
   if (!user || !event) {
     return notFound();
   }
+
+  if (user.paymentStatus === 'Refund In Progress') {
+    return (
+        <div className="flex flex-col min-h-screen items-center justify-center bg-muted p-4">
+            <div className="w-full max-w-sm text-center p-4 mb-4 rounded-md border bg-card">
+                 <h1 className="text-lg font-bold text-yellow-500">Pass Under Review</h1>
+                <p className="text-sm text-muted-foreground">This pass is temporarily inactive as a refund request is being processed. It cannot be used for entry.</p>
+            </div>
+        </div>
+    )
+  }
   
   if (user.status !== 'Approved') {
     return (
