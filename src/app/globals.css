@@ -208,10 +208,10 @@
       background-size: 200% auto;
       background-image: linear-gradient(
         to right,
-        #DD2A7B, /* pink */
-        #8134AF, /* purple */
-        #F58529, /* orange */
-        #DD2A7B /* pink again */
+        #E1306C, /* pink */
+        #833AB4, /* purple */
+        #FD1D1D, /* orange */
+        #E1306C /* pink again */
       );
       animation: gradient-animation 4s linear infinite, slide-in-out 4s ease-in-out forwards;
       backdrop-filter: blur(10px);
@@ -246,5 +246,6 @@
 
 
     
+
 
 
