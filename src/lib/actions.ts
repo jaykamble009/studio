@@ -1,5 +1,4 @@
 
-
 'use server';
 
 import { z } from 'zod';
@@ -385,7 +384,7 @@ export async function updateEventAction(prevState: any, formData: FormData) {
      rawData.registrationStartTime = `${rawData.reg_start_time_hr}:${rawData.reg_start_time_min} ${rawData.reg_start_time_ampm}`;
   }
   if (rawData.reg_end_time_hr && rawData.reg_end_time_min && rawData.reg_end_time_ampm) {
-      rawData.registrationEndTime = `${rawData.reg_end_time_hr}:${rawData.reg_end_time_min} ${rawData.reg_end_time_ampm}`;
+      rawData.registrationEndTime = `${rawData.reg_start_time_hr}:${rawData.reg_start_time_min} ${rawData.reg_start_time_ampm}`;
   }
 
   const validatedFields = updateEventSchema.safeParse(rawData);
@@ -1076,7 +1075,8 @@ export async function updateRefundStatusAction(prevState: any, formData: FormDat
                 const filePath = path.join(process.cwd(), 'public', refundRequest.screenshotPath);
                 try {
                     await fs.unlink(filePath);
-                    updateData.screenshotPath = undefined; // Remove path from record
+                    // Only update the path in the record if deletion is successful
+                    updateData.screenshotPath = undefined; 
                 } catch (error) {
                     console.error(`Failed to delete screenshot: ${filePath}`, error);
                     // Don't block the refund process, just log the error
@@ -1318,3 +1318,5 @@ export async function updateEventsManagerAction(prevState: any, formData: FormDa
         return { success: false, message: `Failed to update credentials: ${message}` };
     }
 }
+
+    
