@@ -20,6 +20,21 @@ type DialogType = 'register' | 'getPass' | null;
 
 export default function Home() {
   const [activeDialog, setActiveDialog] = useState<DialogType>(null);
+  const { toast } = useToast();
+
+   useEffect(() => {
+    const timer = setTimeout(() => {
+      toast({
+        title: '👨‍💻 Developed by Jay Kamble',
+        duration: 4000,
+        className: 'creator-toast',
+        onClick: () => {
+          window.open('https://instagram.com/jay_kamble_009', '_blank');
+        },
+      });
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [toast]);
   
   return (
     <main className="flex flex-col items-center justify-center min-h-screen w-full p-4">
