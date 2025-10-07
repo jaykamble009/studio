@@ -87,3 +87,4 @@ export function QrPassView({ user, event, eventAdmin }: { user: User; event: App
     </div>
   );
 }
+
