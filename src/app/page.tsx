@@ -1,3 +1,4 @@
+
 'use client';
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -10,10 +11,10 @@ import { useState } from 'react';
 const RegisterDialog = dynamic(() => import('@/components/user/register-dialog').then(mod => mod.RegisterDialog), { ssr: false });
 const GetPassDialog = dynamic(() => import('@/components/user/get-pass-dialog').then(mod => mod.GetPassDialog), { ssr: false });
 
+type DialogType = 'register' | 'getPass' | null;
 
 export default function Home() {
-  const [isRegisterOpen, setIsRegisterOpen] = useState(false);
-  const [isGetPassOpen, setIsGetPassOpen] = useState(false);
+  const [activeDialog, setActiveDialog] = useState<DialogType>(null);
   
   return (
     <main className="flex flex-col items-center justify-center min-h-screen w-full p-4">
@@ -28,14 +29,14 @@ export default function Home() {
         </CardHeader>
         <CardContent>
             <div className="flex flex-col gap-4">
-              <RegisterDialog open={isRegisterOpen} onOpenChange={setIsRegisterOpen}>
-                <Button onClick={() => setIsRegisterOpen(true)} className="w-full btn-accent shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-green-500/50">
+              <RegisterDialog open={activeDialog === 'register'} onOpenChange={(isOpen) => setActiveDialog(isOpen ? 'register' : null)}>
+                <Button onClick={() => setActiveDialog('register')} className="w-full btn-accent shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-green-500/50">
                     <UserPlus className="mr-2 h-4 w-4" />
                     Register for Event
                 </Button>
               </RegisterDialog>
-               <GetPassDialog open={isGetPassOpen} onOpenChange={setIsGetPassOpen}>
-                <Button onClick={() => setIsGetPassOpen(true)} className="w-full btn-gradient shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-blue-500/50">
+               <GetPassDialog open={activeDialog === 'getPass'} onOpenChange={(isOpen) => setActiveDialog(isOpen ? 'getPass' : null)}>
+                <Button onClick={() => setActiveDialog('getPass')} className="w-full btn-gradient shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-blue-500/50">
                     <Ticket className="mr-2 h-4 w-4"/>
                     Get Your Pass
                 </Button>
