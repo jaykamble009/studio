@@ -3,6 +3,96 @@
     "action": "STATUS_CHANGE",
     "entityType": "USER",
     "entityId": "usr-1759841751123",
+    "adminId": "1234567890",
+    "details": "User jay was RE-SCANNED by 12345.",
+    "id": "audit-1759842738312",
+    "timestamp": "2025-10-07T13:12:18.312Z"
+  },
+  {
+    "action": "STATUS_CHANGE",
+    "entityType": "USER",
+    "entityId": "usr-1759841751123",
+    "adminId": "1234567890",
+    "details": "User jay was RE-SCANNED by 12345.",
+    "id": "audit-1759842738087",
+    "timestamp": "2025-10-07T13:12:18.087Z"
+  },
+  {
+    "action": "STATUS_CHANGE",
+    "entityType": "USER",
+    "entityId": "usr-1759841751123",
+    "adminId": "1234567890",
+    "details": "User jay was RE-SCANNED by 12345.",
+    "id": "audit-1759842737853",
+    "timestamp": "2025-10-07T13:12:17.853Z"
+  },
+  {
+    "action": "STATUS_CHANGE",
+    "entityType": "USER",
+    "entityId": "usr-1759841751123",
+    "adminId": "1234567890",
+    "details": "User jay was RE-SCANNED by 12345.",
+    "id": "audit-1759842737579",
+    "timestamp": "2025-10-07T13:12:17.579Z"
+  },
+  {
+    "action": "UPDATE",
+    "entityType": "ADMIN",
+    "entityId": "1234567890",
+    "adminId": "Admin",
+    "details": "Events Manager 12345 (1234567890) credentials updated. New ID: 1234567890.",
+    "id": "audit-1759842708220",
+    "timestamp": "2025-10-07T13:11:48.220Z"
+  },
+  {
+    "action": "STATUS_CHANGE",
+    "entityType": "USER",
+    "entityId": "usr-1759841751123",
+    "adminId": "jay@009",
+    "details": "Unauthorized scan attempt by Jay Kamble  for user jay at event Jk.",
+    "id": "audit-1759842546082",
+    "timestamp": "2025-10-07T13:09:06.082Z"
+  },
+  {
+    "action": "STATUS_CHANGE",
+    "entityType": "USER",
+    "entityId": "usr-1759841751123",
+    "adminId": "jay@009",
+    "details": "Unauthorized scan attempt by Jay Kamble  for user jay at event Jk.",
+    "id": "audit-1759842545686",
+    "timestamp": "2025-10-07T13:09:05.686Z"
+  },
+  {
+    "action": "STATUS_CHANGE",
+    "entityType": "USER",
+    "entityId": "usr-1759841751123",
+    "adminId": "jay@009",
+    "details": "Unauthorized scan attempt by Jay Kamble  for user jay at event Jk.",
+    "id": "audit-1759842545484",
+    "timestamp": "2025-10-07T13:09:05.484Z"
+  },
+  {
+    "action": "STATUS_CHANGE",
+    "entityType": "USER",
+    "entityId": "usr-1759841751123",
+    "adminId": "jay@009",
+    "details": "Unauthorized scan attempt by Jay Kamble  for user jay at event Jk.",
+    "id": "audit-1759842545293",
+    "timestamp": "2025-10-07T13:09:05.293Z"
+  },
+  {
+    "action": "STATUS_CHANGE",
+    "entityType": "USER",
+    "entityId": "usr-1759841751123",
+    "adminId": "jay@009",
+    "details": "Unauthorized scan attempt by Jay Kamble  for user jay at event Jk.",
+    "id": "audit-1759842545068",
+    "timestamp": "2025-10-07T13:09:05.068Z"
+  },
+  {
+    "action": "STATUS_CHANGE",
+    "entityType": "USER",
+    "entityId": "usr-1759841751123",
     "adminId": "Admin",
     "details": "User jay was scanned and checked-in by Main Admin.",
     "id": "audit-1759842015122",

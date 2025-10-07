@@ -136,8 +136,9 @@ export async function validateQrAction(qrDataString: string, scanningAdminId: st
 
     let userId: string | undefined;
     try {
-        const url = new URL(qrDataString, 'http://localhost');
-        const pathParts = url.pathname.split('/');
+        // Works for both full URLs and path-only QR data like "/pass/usr-123"
+        const path = qrDataString.startsWith('http') ? new URL(qrDataString).pathname : qrDataString;
+        const pathParts = path.split('/');
         if (pathParts.length >= 3 && pathParts[1] === 'pass') {
             userId = pathParts[2];
         } else {
@@ -146,6 +147,7 @@ export async function validateQrAction(qrDataString: string, scanningAdminId: st
     } catch (error) {
         return { status: 'error', message: 'Invalid QR Code format. Expected a URL path.' };
     }
+    
 
     if (!userId) {
         return { status: 'invalid', message: 'Could not extract User ID from QR Code.' };
@@ -162,7 +164,8 @@ export async function validateQrAction(qrDataString: string, scanningAdminId: st
     if (!event) {
         return { status: 'invalid', message: `Event for user ${user.name} not found.` };
     }
-
+    
+    // Authorization Check
     const eventAdmin = allAdmins.find(a => a.id === event.adminId);
     const isMainAdmin = scanningAdmin.role === 'Admin';
     const isCorrectEventManager = scanningAdmin.id === event.adminId;
@@ -180,16 +183,14 @@ export async function validateQrAction(qrDataString: string, scanningAdminId: st
     
     // --- Business Logic Checks (Refund, Status) ---
     if (user.paymentStatus === 'Refunded') {
-        return { status: 'invalid', message: 'User payment has been refunded. Access denied.', user, event, eventAdmin };
+        return { status: 'invalid', message: 'User payment has been refunded. Access denied.', user, event, eventAdmin: isMainAdmin ? eventAdmin : undefined };
     }
     if (user.status !== 'Approved') {
-        return { status: 'invalid', message: `User ${user.name} is not approved for this event. Status: ${user.status}`, user, event, eventAdmin };
+        return { status: 'invalid', message: `User ${user.name} is not approved for this event. Status: ${user.status}`, user, event, eventAdmin: isMainAdmin ? eventAdmin : undefined };
     }
-
 
     // --- Handle Scan and Re-scan ---
     if (user.entered) {
-        // User has already checked in. This is a re-scan.
         await addAuditLog({
             action: 'STATUS_CHANGE',
             entityType: 'USER',
@@ -202,7 +203,7 @@ export async function validateQrAction(qrDataString: string, scanningAdminId: st
             message: 'Pass Re-verified Successfully.',
             user,
             event,
-            eventAdmin
+            eventAdmin: isMainAdmin ? eventAdmin : undefined
         };
     } else {
         // This is the first successful scan for this user.
@@ -234,7 +235,7 @@ export async function validateQrAction(qrDataString: string, scanningAdminId: st
             message: 'Pass Verified Successfully.',
             user: updatedUser,
             event,
-            eventAdmin
+            eventAdmin: isMainAdmin ? eventAdmin : undefined
         };
     }
 }
@@ -1119,8 +1120,18 @@ export async function updateRefundStatusAction(prevState: any, formData: FormDat
         }
         if (status === 'Paid') {
             updateData.paidAt = new Date().toISOString();
-            // Don't clear the screenshot path to allow viewing after payment.
-            // The file can be cleaned up by a separate cron job if needed.
+            
+            // Delete the screenshot file if it exists, now that it's paid
+            if (refundRequest.screenshotPath) {
+                const filePath = path.join(process.cwd(), 'public', refundRequest.screenshotPath);
+                try {
+                    await fs.unlink(filePath);
+                    // We can clear the path, but it's better to keep it for history,
+                    // as the file itself is gone.
+                } catch (err) {
+                    console.error(`Failed to delete screenshot ${filePath}:`, err);
+                }
+            }
         }
 
 
