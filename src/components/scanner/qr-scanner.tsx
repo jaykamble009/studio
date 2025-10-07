@@ -19,6 +19,7 @@ import type { User as UserType, AppEvent, Admin } from '@/lib/definitions';
 import { Button } from '../ui/button';
 import { Alert, AlertTitle } from '../ui/alert';
 import { Separator } from '../ui/separator';
+import { useToast } from '@/hooks/use-toast';
 
 type ScanResult = {
   status: 'success' | 'invalid' | 'error' | 'idle' | 'scanning' | 'already_scanned';
@@ -34,7 +35,8 @@ export function QrScanner() {
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const [scanningAdminId, setScanningAdminId] = useState<string | null>(null);
   const scannerRef = useRef<Html5Qrcode | null>(null);
-  const readerRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const { toast } = useToast();
 
   useEffect(() => {
     const adminId = localStorage.getItem('adminId');
@@ -43,6 +45,38 @@ export function QrScanner() {
       setResult({ status: 'error', message: 'You must be logged in to scan QR codes.' });
     }
   }, []);
+
+  useEffect(() => {
+    const getCameraPermission = async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        setHasCameraPermission(true);
+
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+        }
+      } catch (error) {
+        console.error('Error accessing camera:', error);
+        setHasCameraPermission(false);
+        setResult({
+          status: 'error',
+          message: 'Camera access denied. Please enable camera permissions in your browser settings.',
+        });
+      }
+    };
+
+    if (scanningAdminId) {
+      getCameraPermission();
+    }
+    
+    return () => {
+       if (videoRef.current && videoRef.current.srcObject) {
+        const stream = videoRef.current.srcObject as MediaStream;
+        stream.getTracks().forEach(track => track.stop());
+      }
+    };
+  }, [scanningAdminId]);
+  
 
   const stopScanner = useCallback(async () => {
     if (scannerRef.current && scannerRef.current.isScanning) {
@@ -57,65 +91,55 @@ export function QrScanner() {
   }, []);
 
   const startScanner = useCallback(async () => {
-    if (isScanning || !readerRef.current || !scanningAdminId) return;
-
-    if (hasCameraPermission === null) {
-      try {
-        await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-        setHasCameraPermission(true);
-      } catch (error) {
-        console.error('Camera permission denied:', error);
-        setHasCameraPermission(false);
-        setResult({ status: 'error', message: 'Camera access denied. Please enable camera permissions in your browser settings.' });
-        return;
-      }
-    } else if (hasCameraPermission === false) {
+    if (isScanning || !videoRef.current || !scanningAdminId || !hasCameraPermission) {
       return;
     }
-
-    const readerElement = readerRef.current;
-    if (!readerElement) return;
-
-    const html5QrCode = new Html5Qrcode(readerElement.id);
+    
+    const html5QrCode = new Html5Qrcode(videoRef.current.id);
     scannerRef.current = html5QrCode;
     setIsScanning(true);
     setResult({ status: 'scanning', message: 'Point camera at a QR code' });
-
-    const qrboxFunction = (viewfinderWidth: number, viewfinderHeight: number) => {
-      const minEdgePercentage = 0.7;
-      const minEdgeSize = Math.min(viewfinderWidth, viewfinderHeight);
-      const qrboxSize = Math.floor(minEdgeSize * minEdgePercentage);
-      return { width: qrboxSize, height: qrboxSize };
-    };
-
+    
     try {
-      await html5QrCode.start(
-        { facingMode: "environment" },
-        { fps: 10, qrbox: qrboxFunction, aspectRatio: 1.0 },
-        async (decodedText) => {
+       await html5QrCode.start(
+        // @ts-ignore - we are passing the video element directly
+        videoRef.current,
+        {
+          fps: 10,
+          qrbox: (viewfinderWidth, viewfinderHeight) => {
+            const minEdge = Math.min(viewfinderWidth, viewfinderHeight);
+            const qrboxSize = Math.floor(minEdge * 0.8);
+            return { width: qrboxSize, height: qrboxSize };
+          },
+          aspectRatio: 1.0,
+        },
+        async (decodedText, decodedResult) => {
           if (scannerRef.current?.isScanning) {
             await stopScanner();
             const validationResult = await validateQrAction(decodedText, scanningAdminId);
             setResult(validationResult);
           }
         },
-        (errorMessage) => { /* ignore errors */ }
+        (errorMessage) => { /* ignore non-match errors */ }
       );
-    } catch (err) {
-      setResult({ status: 'error', message: 'Failed to start scanner. Please refresh the page and grant camera permissions.' });
+    } catch(err) {
       console.error("Scanner start error:", err);
+      setResult({ status: 'error', message: 'Failed to start scanner. Please refresh the page.' });
       setIsScanning(false);
     }
+    
+
   }, [isScanning, scanningAdminId, hasCameraPermission, stopScanner]);
 
   useEffect(() => {
-    if (scanningAdminId && hasCameraPermission !== false) {
-      startScanner();
+    if (hasCameraPermission) {
+        startScanner();
     }
     return () => {
       stopScanner();
     };
-  }, [startScanner, stopScanner, scanningAdminId, hasCameraPermission]);
+  }, [hasCameraPermission, startScanner, stopScanner]);
+
 
   const handleCloseDialog = () => {
     if (result.status === 'already_scanned') {
@@ -166,7 +190,9 @@ export function QrScanner() {
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col items-center justify-center">
-        <div id="qr-reader" ref={readerRef} className="w-full aspect-square max-w-[400px] border rounded-lg overflow-hidden" />
+        <div className="w-full aspect-square max-w-[400px] border rounded-lg overflow-hidden bg-black">
+            <video id="qr-video-reader" ref={videoRef} className="w-full h-full object-cover" autoPlay playsInline muted />
+        </div>
         
         {hasCameraPermission === false && (
           <Alert variant="destructive" className="mt-4">
