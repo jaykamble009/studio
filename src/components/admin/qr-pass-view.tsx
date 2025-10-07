@@ -27,7 +27,10 @@ export function QrPassView({ user, event, eventAdmin }: { user: User; event: App
 
   const handleDownload = () => {
     if (passRef.current) {
-      htmlToImage.toPng(passRef.current, { cacheBust: true })
+      htmlToImage.toPng(passRef.current, { 
+        cacheBust: true,
+        canvasWidth: 1080,
+      })
         .then(function (dataUrl) {
           const link = document.createElement('a');
           link.download = `EventPass-${user.uniqueId}.png`;
@@ -87,4 +90,3 @@ export function QrPassView({ user, event, eventAdmin }: { user: User; event: App
     </div>
   );
 }
-
