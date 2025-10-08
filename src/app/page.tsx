@@ -10,9 +10,11 @@ import { useState } from 'react';
 
 const RegisterDialog = dynamic(() => import('@/components/user/register-dialog').then(mod => mod.RegisterDialog), { 
   loading: () => <div/>,
+  ssr: false
 });
 const GetPassDialog = dynamic(() => import('@/components/user/get-pass-dialog').then(mod => mod.GetPassDialog), { 
   loading: () => <div/>,
+  ssr: false
 });
 
 type DialogType = 'register' | 'getPass' | null;
