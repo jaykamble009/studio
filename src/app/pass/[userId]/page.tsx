@@ -43,7 +43,7 @@ export default function PublicUserPassPage({ params: paramsPromise }: { params: 
       setLoading(false);
     }
     fetchData();
-  }, [params]);
+  }, [params.userId]);
 
   if (loading) {
     return (
