@@ -3,6 +3,7 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 import { ThemeProvider } from '@/components/theme-provider';
 import { Footer } from '@/components/layout/footer';
+import { ThemeToggle } from '@/components/theme-toggle';
 
 export const metadata: Metadata = {
   title: 'EventPass',
@@ -26,7 +27,10 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <div className="flex flex-col min-h-screen">
-            <main className="flex-grow">
+            <main className="flex-grow relative">
+              <div className='absolute top-4 right-4 z-50'>
+                 <ThemeToggle />
+              </div>
               {children}
             </main>
             <Footer />
@@ -37,3 +41,5 @@ export default function RootLayout({
     </html>
   );
 }
+
+    

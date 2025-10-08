@@ -7,8 +7,6 @@
 
 @layer base {
   :root {
-    --background-start-rgb: 15 23 42; /* slate-900 */
-    --background-end-rgb: 0 0 0;
     --background: 235 53% 95%; /* very light Indigo */
     --foreground: 231 20% 20%;
     --card: 235 53% 99%;
@@ -44,13 +42,11 @@
     --sidebar-ring: 231 39% 49%;
   }
   .dark {
-    --background-start-rgb: 15 23 42; /* slate-900 */
-    --background-end-rgb: 0 0 0;
-    --background: 231 20% 12%;
+    --background: 240 10% 7.5%; /* #121212 */
     --foreground: 0 0% 98%;
-    --card: 231 20% 15%;
+    --card: 240 10% 11.8%; /* #1E1E1E */
     --card-foreground: 0 0% 98%;
-    --popover: 231 20% 15%;
+    --popover: 240 10% 11.8%;
     --popover-foreground: 0 0% 98%;
     --primary: 231 48% 58%; /* Lighter Deep Indigo for dark mode */
     --primary-foreground: 231 20% 15%;
@@ -70,7 +66,7 @@
     --chart-3: 30 80% 55%;
     --chart-4: 280 65% 60%;
     --chart-5: 340 75% 55%;
-    --sidebar-background: 231 20% 15%;
+    --sidebar-background: 240 10% 11.8%;
     --sidebar-foreground: 0 0% 98%;
     --sidebar-primary: 231 48% 58%;
     --sidebar-primary-foreground: 231 20% 15%;
@@ -92,10 +88,10 @@
 
 @layer utilities {
   .glass-card {
-    @apply bg-white/10 backdrop-blur-lg border border-white/20 rounded-2xl shadow-lg;
+    @apply bg-card/80 dark:bg-card/60 backdrop-blur-lg border border-border/30 rounded-2xl shadow-lg;
   }
   .form-field {
-    @apply w-full rounded-xl border border-white/20 bg-white/10 px-4 py-2 text-white placeholder:text-gray-400/80 transition-all duration-300 focus:border-blue-400 focus:ring-2 focus:ring-blue-400/50 focus:outline-none;
+    @apply w-full rounded-xl border border-input bg-transparent px-4 py-2 text-foreground placeholder:text-muted-foreground/80 transition-all duration-300 focus:border-primary focus:ring-2 focus:ring-primary/50 focus:outline-none;
   }
    .form-field:disabled {
       @apply cursor-not-allowed opacity-50;
@@ -226,4 +222,6 @@
       text-shadow: 0 0 4px #fff, 0 0 8px hsl(var(--primary) / 0.7);
     }
   }
+    
+
     

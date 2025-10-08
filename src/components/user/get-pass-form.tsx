@@ -61,7 +61,7 @@ export function GetPassForm() {
     return (
         <div className="space-y-4 pt-4">
             <QrPassView user={state.user} event={state.event} eventAdmin={eventAdmin} />
-            <Button variant="outline" onClick={handleBack} className="w-full bg-transparent text-white hover:bg-white/10">
+            <Button variant="outline" onClick={handleBack} className="w-full">
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 Back
             </Button>
@@ -72,13 +72,13 @@ export function GetPassForm() {
   return (
     <form id="get-pass-form" action={formAction} className="space-y-4">
       <div className="space-y-2">
-        <Label htmlFor="identifier" className="text-white/80">Unique ID</Label>
+        <Label htmlFor="identifier">Unique ID</Label>
         <Input id="identifier" name="identifier" placeholder="Enter your Unique ID" required className="form-field" />
         {state?.errors?.identifier && <p className="text-sm text-destructive">{state.errors.identifier}</p>}
       </div>
       
       {!isPending && state?.message && (state.user?.status === 'Pending' || state.user?.paymentStatus === 'Pending') && (
-         <Alert className="bg-yellow-500/10 border-yellow-500/50 text-white">
+         <Alert className="bg-yellow-500/10 border-yellow-500/50 text-foreground">
           <Clock className="h-4 w-4" />
           <AlertTitle>Pending Approval</AlertTitle>
           <AlertDescription>{state.message}</AlertDescription>
@@ -86,7 +86,7 @@ export function GetPassForm() {
       )}
 
       {!isPending && state?.message && (state.user?.status === 'Rejected' || !state.user || state.user?.paymentStatus === 'Unpaid' || state.user?.paymentStatus === 'Refunded' ) && (
-        <Alert variant="destructive" className="bg-red-500/10 border-red-500/50 text-white">
+        <Alert variant="destructive" className="bg-red-500/10 border-red-500/50">
           <AlertCircle className="h-4 w-4" />
           <AlertTitle>Error</AlertTitle>
           <AlertDescription>{state.message}</AlertDescription>
@@ -97,3 +97,5 @@ export function GetPassForm() {
     </form>
   );
 }
+
+    

@@ -108,20 +108,20 @@ export default function RefundPage() {
         </Button>
       </div>
       <div className="absolute top-4 right-4">
-         <Button asChild variant="outline" className="w-auto bg-transparent border-blue-400/50 text-blue-300 hover:bg-blue-400/10 hover:text-white transition-all duration-300">
+         <Button asChild variant="outline" className="w-auto bg-transparent border-primary/50 text-primary dark:text-blue-300 hover:bg-primary/10 hover:text-primary dark:hover:text-white transition-all duration-300">
             <Link href="/login">
               <LogIn className="mr-2 h-4 w-4" />
               Admin Login
             </Link>
           </Button>
       </div>
-      <Card className="w-full max-w-lg glass-card text-white">
+      <Card className="w-full max-w-lg glass-card text-foreground">
         <CardHeader className="text-center">
            <div className="flex justify-center mb-4">
             <CircleDollarSign className="w-12 h-12 text-yellow-400" />
           </div>
           <CardTitle className="text-3xl font-headline">Refund Request</CardTitle>
-          <CardDescription className="text-gray-300">
+          <CardDescription className="text-muted-foreground">
             Submit a new request or check the status of an existing one.
           </CardDescription>
         </CardHeader>
@@ -134,7 +134,7 @@ export default function RefundPage() {
             <TabsContent value="new-request">
               {requestState?.success ? (
                 <div className="space-y-4 text-center pt-4">
-                    <Alert className="bg-green-500/20 border-green-500 text-white">
+                    <Alert className="bg-green-500/20 border-green-500 text-foreground">
                         <PartyPopper className="h-4 w-4" />
                         <AlertTitle className="font-bold">Request Submitted!</AlertTitle>
                         <AlertDescription>
@@ -147,7 +147,7 @@ export default function RefundPage() {
                 </div>
               ) : checkState?.paymentReturned ? (
                 <div className="space-y-4 text-center pt-4">
-                    <Alert className="bg-green-500/20 border-green-500 text-white">
+                    <Alert className="bg-green-500/20 border-green-500 text-foreground">
                         <CheckCircle className="h-4 w-4" />
                         <AlertTitle className="font-bold">Payment Returned Successfully</AlertTitle>
                         <AlertDescription>
@@ -161,7 +161,7 @@ export default function RefundPage() {
                  </div>
               ) : checkState?.cooldown && checkState.lastRequestTimestamp ? (
                  <div className="space-y-4 text-center pt-4">
-                    <Alert className="bg-yellow-500/20 border-yellow-500 text-white">
+                    <Alert className="bg-yellow-500/20 border-yellow-500 text-foreground">
                         <AlertTriangle className="h-4 w-4" />
                         <AlertTitle className="font-bold">Cooldown Period Active</AlertTitle>
                         <AlertDescription>
@@ -226,7 +226,7 @@ export default function RefundPage() {
                     </div>
 
                     {refundDetails && (
-                        <Alert className="text-white bg-blue-900/30 border-blue-500/50">
+                        <Alert className="text-foreground bg-primary/10 border-primary/50">
                             <ShieldCheck className="h-4 w-4" />
                             <AlertTitle>Refund Calculation</AlertTitle>
                             <AlertDescription>
@@ -268,9 +268,9 @@ export default function RefundPage() {
                     </div>
                      {requestState?.errors?.agreedToTerms && <p className="text-xs text-destructive">{requestState.errors.agreedToTerms[0]}</p>}
                     
-                     <Separator className="bg-white/20"/>
+                     <Separator className="bg-border/50"/>
 
-                    <div className="text-xs text-white/60 bg-black/20 p-3 rounded-lg space-y-1">
+                    <div className="text-xs text-muted-foreground bg-muted/50 p-3 rounded-lg space-y-1">
                       <p className="font-bold">Summary & T&C:</p>
                       <ul className="list-disc list-inside pl-2">
                         {selectedEventId && events.find(e => e.id === selectedEventId) && (
@@ -324,11 +324,11 @@ export default function RefundPage() {
                           <div className="flex justify-between items-start">
                               <div>
                                   <p className="font-semibold">{req.eventName}</p>
-                                   <p className="text-xs text-white/70">Submitted: {new Date(req.requestedAt).toLocaleString()}</p>
+                                   <p className="text-xs text-muted-foreground">Submitted: {new Date(req.requestedAt).toLocaleString()}</p>
                               </div>
                               <Badge variant={getStatusVariant(req.status)}>{req.status}</Badge>
                           </div>
-                          <Separator className="bg-white/20" />
+                          <Separator className="bg-border/50" />
                           <div className="space-y-1 text-xs">
                              <p><span className="font-semibold">Refund Amount:</span> ₹{req.finalRefundAmount} (after ₹{req.refundCharge} charge)</p>
                              {req.approvedAt && <p className="text-green-400"><span className="font-semibold">Approved:</span> {new Date(req.approvedAt).toLocaleString()}</p>}
@@ -347,3 +347,5 @@ export default function RefundPage() {
     </div>
   );
 }
+
+    

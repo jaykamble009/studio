@@ -130,7 +130,7 @@ export default function AdminLayout({
 
   return (
     <div className='flex-grow flex'>
-    <SidebarProvider>
+    <ThemeProvider>
       <Sidebar>
         <SidebarHeader>
             <div className="flex items-center gap-2">
@@ -273,3 +273,5 @@ export default function AdminLayout({
     </div>
   );
 }
+
+    

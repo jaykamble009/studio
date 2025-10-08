@@ -24,13 +24,13 @@ export default function Home() {
   return (
     <main className="flex flex-col items-center justify-center min-h-screen w-full p-4">
 
-      <Card className="w-full max-w-md glass-card text-white responsive-padding">
+      <Card className="w-full max-w-md glass-card text-foreground responsive-padding">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">
-            <QrCode className="w-12 h-12 text-blue-400" />
+            <QrCode className="w-12 h-12 text-primary" />
           </div>
           <CardTitle className="text-3xl font-headline">EventPass</CardTitle>
-          <CardDescription className="text-gray-300">Your one-stop solution for event management.</CardDescription>
+          <CardDescription className="text-muted-foreground">Your one-stop solution for event management.</CardDescription>
         </CardHeader>
         <CardContent>
             <div className="flex flex-col gap-4">
@@ -47,15 +47,15 @@ export default function Home() {
                 </Button>
               </GetPassDialog>
             </div>
-           <Separator className="my-4 bg-white/20" />
+           <Separator className="my-4 bg-border/50" />
             <div className="flex flex-col gap-4">
-                <Button asChild variant="outline" className="w-full bg-transparent border-yellow-400/50 text-yellow-300 hover:bg-yellow-400/10 hover:text-white transition-all duration-300">
+                <Button asChild variant="outline" className="w-full bg-transparent border-yellow-400/50 text-yellow-500 dark:text-yellow-300 hover:bg-yellow-400/10 hover:text-yellow-400 dark:hover:text-white transition-all duration-300">
                     <Link href="/refund">
                       <CircleDollarSign className="mr-2 h-4 w-4" />
                       Request Refund
                     </Link>
                  </Button>
-                 <Button asChild variant="outline" className="w-full bg-transparent border-blue-400/50 text-blue-300 hover:bg-blue-400/10 hover:text-white transition-all duration-300">
+                 <Button asChild variant="outline" className="w-full bg-transparent border-primary/50 text-primary dark:text-blue-300 hover:bg-primary/10 hover:text-primary dark:hover:text-white transition-all duration-300">
                     <Link href="/login">
                       <LogIn className="mr-2 h-4 w-4" />
                       Admin Login
@@ -67,3 +67,5 @@ export default function Home() {
     </main>
   );
 }
+
+    

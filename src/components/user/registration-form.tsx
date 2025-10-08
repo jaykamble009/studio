@@ -91,14 +91,14 @@ export function RegistrationForm() {
   if (uniqueId) {
     return (
         <div className="space-y-4 text-center">
-             <Alert className="bg-green-500/20 border-green-500 text-white">
+             <Alert className="bg-green-500/20 border-green-500 text-foreground">
                 <PartyPopper className="h-4 w-4" />
                 <AlertTitle className="font-bold">Registration Successful!</AlertTitle>
                 <AlertDescription>
                     Your Pass ID is:
                     <div className="flex items-center justify-center gap-2 my-2">
                         <p className="font-bold text-2xl tracking-widest">{uniqueId}</p>
-                        <Button variant="ghost" size="icon" onClick={() => handleCopy(uniqueId, 'Pass ID')} className="h-8 w-8 text-white">
+                        <Button variant="ghost" size="icon" onClick={() => handleCopy(uniqueId, 'Pass ID')} className="h-8 w-8">
                             <Copy className="h-4 w-4"/>
                         </Button>
                     </div>
@@ -123,7 +123,7 @@ export function RegistrationForm() {
              <input type="hidden" name="paymentStep" value="true" />
              
              <div className="space-y-4 text-center">
-                <Alert className="bg-blue-500/20 border-blue-500 text-white text-left">
+                <Alert className="bg-blue-500/20 border-blue-500 text-foreground text-left">
                     <CreditCard className="h-4 w-4" />
                     <AlertTitle className="font-bold">Event Registration – Paid Pass</AlertTitle>
                     <AlertDescription>
@@ -131,7 +131,7 @@ export function RegistrationForm() {
                     </AlertDescription>
                 </Alert>
 
-                <div className="text-center text-white/90 bg-white/10 rounded-lg p-4 space-y-4">
+                <div className="text-center text-foreground/90 bg-muted/50 rounded-lg p-4 space-y-4">
                     <p className="text-lg font-bold">{state.event?.name}</p>
                     
                     <div className="bg-white p-2 sm:p-3 inline-block rounded-lg shadow-md border max-w-[200px] aspect-square">
@@ -142,8 +142,8 @@ export function RegistrationForm() {
                         <div>
                             <span className="text-sm">Scan QR or pay to UPI ID:</span>
                             <div className="flex items-center justify-center gap-2">
-                               <p className="text-base font-mono p-1 rounded-md bg-black/20 inline-block">{state.event?.upiId}</p>
-                               <Button type="button" variant="ghost" size="icon" onClick={() => handleCopy(state.event?.upiId || '', 'UPI ID')} className="h-7 w-7 text-white">
+                               <p className="text-base font-mono p-1 rounded-md bg-background inline-block">{state.event?.upiId}</p>
+                               <Button type="button" variant="ghost" size="icon" onClick={() => handleCopy(state.event?.upiId || '', 'UPI ID')} className="h-7 w-7">
                                   <Copy className="h-4 w-4"/>
                                </Button>
                             </div>
@@ -152,7 +152,7 @@ export function RegistrationForm() {
                             <span className="text-sm">Amount:</span>
                              <div className="flex items-center justify-center gap-2">
                                 <p className="text-2xl font-bold">₹{state.event?.eventFee}</p>
-                                 <Button type="button" variant="ghost" size="icon" onClick={() => handleCopy(String(state.event?.eventFee || ''), 'Amount')} className="h-7 w-7 text-white">
+                                 <Button type="button" variant="ghost" size="icon" onClick={() => handleCopy(String(state.event?.eventFee || ''), 'Amount')} className="h-7 w-7">
                                   <Copy className="h-4 w-4"/>
                                </Button>
                             </div>
@@ -167,16 +167,16 @@ export function RegistrationForm() {
                 </div>
                  <div className="space-y-2 text-left">
                     <Label htmlFor="screenshot">Upload Payment Screenshot (Optional)</Label>
-                    <Input id="screenshot" name="screenshot" type="file" className="form-field file:text-white/80" accept="image/*"/>
-                     <p className="text-xs text-white/60">This can help with faster verification.</p>
+                    <Input id="screenshot" name="screenshot" type="file" className="form-field file:text-foreground/80" accept="image/*"/>
+                     <p className="text-xs text-muted-foreground">This can help with faster verification.</p>
                 </div>
                 
-                 <div className="text-xs text-white/70 bg-black/20 p-2 rounded-md">
+                 <div className="text-xs text-muted-foreground bg-muted/50 p-2 rounded-md">
                    Note: Your registration will be marked as "Pending" until the admin verifies your payment. Once verified, you will receive a confirmation.
                 </div>
                 
                  <SubmitButton eventType="Paid" eventFee={state.event?.eventFee} />
-                 <Button variant="link" onClick={() => window.location.reload()} className="text-white/70">Cancel</Button>
+                 <Button variant="link" onClick={() => window.location.reload()} className="text-muted-foreground">Cancel</Button>
              </div>
         </form>
      )
@@ -187,9 +187,9 @@ export function RegistrationForm() {
       {isLoadingEvents ? (
           <div className="flex justify-center items-center h-48"><p>Loading events...</p></div>
       ) : events.length === 0 ? (
-        <Alert variant="destructive" className="bg-red-500/10 border-2 border-red-500/50 text-white/90 text-center p-4 space-y-2">
+        <Alert variant="destructive" className="bg-red-500/10 border-2 border-red-500/50 text-center p-4 space-y-2">
           <AlertTitle className="text-xl font-bold uppercase tracking-wider text-shadow-lg">Registration Closed</AlertTitle>
-          <AlertDescription className="text-white/80">
+          <AlertDescription className="text-muted-foreground">
             Sorry, there are no events currently open for registration. Please check back later.
           </AlertDescription>
         </Alert>
@@ -214,7 +214,7 @@ export function RegistrationForm() {
             ) : null}
             
             {selectedEvent && (
-                <div className="text-center text-white/90 bg-white/10 rounded-lg p-3 space-y-2">
+                <div className="text-center text-foreground/90 bg-muted/50 rounded-lg p-3 space-y-2">
                     {selectedEvent.eventType === 'Paid' && selectedEvent.eventFee ? (
                         <div>
                             <span className="text-sm">Event Fee:</span>
@@ -224,7 +224,7 @@ export function RegistrationForm() {
                          <p className="text-lg font-bold">Free Event</p>
                     )}
                     {selectedEvent.registrationEndDate && (
-                        <div className="text-xs text-white/70 flex items-center justify-center gap-1.5">
+                        <div className="text-xs text-muted-foreground flex items-center justify-center gap-1.5">
                             <Clock className="h-3 w-3" />
                             <span>
                                 Registration closes on {format(parseISO(selectedEvent.registrationEndDate), 'MMM d, yyyy')}
@@ -285,3 +285,5 @@ export function RegistrationForm() {
     </form>
   );
 }
+
+    
