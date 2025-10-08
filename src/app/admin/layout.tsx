@@ -129,6 +129,7 @@ export default function AdminLayout({
 
 
   return (
+    <div className='flex-grow flex'>
     <SidebarProvider>
       <Sidebar>
         <SidebarHeader>
@@ -269,5 +270,6 @@ export default function AdminLayout({
           </fieldset>
       </SidebarInset>
     </SidebarProvider>
+    </div>
   );
 }
