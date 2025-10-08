@@ -4,17 +4,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { QrCode, Ticket, LogIn, UserPlus, CircleDollarSign } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import dynamic from 'next/dynamic';
 import { useState } from 'react';
-
-const RegisterDialog = dynamic(() => import('@/components/user/register-dialog').then(mod => mod.RegisterDialog), { 
-  loading: () => <div/>,
-  ssr: false
-});
-const GetPassDialog = dynamic(() => import('@/components/user/get-pass-dialog').then(mod => mod.GetPassDialog), { 
-  loading: () => <div/>,
-  ssr: false
-});
+import { RegisterDialog } from '@/components/user/register-dialog';
+import { GetPassDialog } from '@/components/user/get-pass-dialog';
 
 type DialogType = 'register' | 'getPass' | null;
 
