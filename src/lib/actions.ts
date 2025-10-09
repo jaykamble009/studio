@@ -1296,11 +1296,7 @@ export async function updateAdminCredentialsAction(prevState: any, formData: For
         return { success: false, message: "Main admin account not found." };
     }
 
-    const actualMainAdminUid = mainAdmin.id;
-    const uidPart1 = verificationUid.substring(0, 4);
-    const uidPart2 = verificationUid.substring(8, 12);
-    
-    if (actualMainAdminUid.length !== 12 || uidPart1 !== actualMainAdminUid.substring(0, 4) || uidPart2 !== actualMainAdminUid.substring(8, 12)) {
+    if (verificationUid !== mainAdmin.id) {
       return { success: false, message: "Invalid UID. You are not authorized to change admin credentials." };
     }
 
