@@ -37,7 +37,8 @@ export default function SettingsPage() {
   const [mainAdmin, setMainAdmin] = useState<Admin | null>(null);
   const [isAuthorized, setIsAuthorized] = useState(false);
   const [isVerified, setIsVerified] = useState(false);
-  const [verificationUid, setVerificationUid] = useState('');
+  const [verificationUidPart1, setVerificationUidPart1] = useState('');
+  const [verificationUidPart2, setVerificationUidPart2] = useState('');
   const [verificationError, setVerificationError] = useState('');
   
   const [updateState, updateFormAction] = useActionState(updateAdminCredentialsAction, null);
@@ -70,7 +71,8 @@ export default function SettingsPage() {
         description: updateState.message,
       });
       setIsVerified(false);
-      setVerificationUid('');
+      setVerificationUidPart1('');
+      setVerificationUidPart2('');
     } else if (updateState?.message) {
       toast({
         variant: 'destructive',
@@ -86,7 +88,11 @@ export default function SettingsPage() {
         setVerificationError('Could not find the main admin account to verify against.');
         return;
     };
-    if (verificationUid === mainAdmin.id) {
+    
+    const combinedUid = `${verificationUidPart1}****${verificationUidPart2}`;
+    const actualMainAdminUid = mainAdmin.id;
+    
+    if (actualMainAdminUid.length === 12 && verificationUidPart1 === actualMainAdminUid.substring(0, 4) && verificationUidPart2 === actualMainAdminUid.substring(8, 12)) {
         setIsVerified(true);
         toast({
             title: 'Verification Successful',
@@ -100,6 +106,8 @@ export default function SettingsPage() {
   if (!isAuthorized || !currentAdmin) {
     return null; // or a loading spinner
   }
+  
+  const fullVerificationUid = `${verificationUidPart1}****${verificationUidPart2}`;
 
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
@@ -121,14 +129,28 @@ export default function SettingsPage() {
             <div className="space-y-2">
               <Label htmlFor="verificationUid">Verification UID</Label>
               <div className="flex items-center gap-2">
-                <Input 
-                  id="verificationUid" 
-                  value={verificationUid}
-                  onChange={(e) => setVerificationUid(e.target.value)}
-                  placeholder="Enter the main admin's current ID"
-                  disabled={isVerified} 
-                />
-                <Button onClick={handleVerification} disabled={isVerified || !verificationUid}>
+                <div className="flex items-center gap-1 p-1 border rounded-md bg-muted">
+                    <Input 
+                        id="verificationUid1" 
+                        value={verificationUidPart1}
+                        onChange={(e) => setVerificationUidPart1(e.target.value.replace(/[^0-9]/g, ''))}
+                        placeholder="1234"
+                        maxLength={4}
+                        className="w-16 text-center tracking-widest"
+                        disabled={isVerified}
+                    />
+                    <span className="font-mono text-muted-foreground">****</span>
+                    <Input 
+                        id="verificationUid2" 
+                        value={verificationUidPart2}
+                        onChange={(e) => setVerificationUidPart2(e.target.value.replace(/[^0-9]/g, ''))}
+                        placeholder="5678"
+                        maxLength={4}
+                        className="w-16 text-center tracking-widest"
+                        disabled={isVerified}
+                    />
+                </div>
+                <Button onClick={handleVerification} disabled={isVerified || verificationUidPart1.length !== 4 || verificationUidPart2.length !== 4}>
                   <ShieldCheck className="mr-2 h-4 w-4" />
                   Verify
                 </Button>
@@ -150,7 +172,7 @@ export default function SettingsPage() {
           <form action={updateFormAction} className="space-y-6 max-w-md mt-6 border-t pt-6">
             <fieldset disabled={!isVerified} className="space-y-6">
               <input type="hidden" name="loggedInAdminId" value={currentAdmin.id} />
-               <input type="hidden" name="verificationUid" value={verificationUid} />
+               <input type="hidden" name="verificationUid" value={fullVerificationUid} />
               
               <div className="space-y-2">
                 <Label htmlFor="currentAdminId">Current Admin ID</Label>
@@ -164,7 +186,7 @@ export default function SettingsPage() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="newAdminId">New Admin ID</Label>
-                <Input id="newAdminId" name="newAdminId" required />
+                <Input id="newAdminId" name="newAdminId" required maxLength={12} />
                 {updateState?.errors?.newAdminId && <p className="text-sm text-destructive">{updateState.errors.newAdminId[0]}</p>}
               </div>
               <div className="space-y-2">

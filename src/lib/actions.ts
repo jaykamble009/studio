@@ -1267,7 +1267,7 @@ const updateAdminCredentialsSchema = z.object({
     verificationUid: z.string().min(1, { message: "Verification UID is required." }),
     currentAdminId: z.string().min(1, { message: "Current Admin ID is required." }),
     currentPassword: z.string().min(1, { message: "Current Password is required." }),
-    newAdminId: z.string().min(1, { message: "New Admin ID is required." }),
+    newAdminId: z.string().length(12, { message: "New Admin ID must be exactly 12 digits." }).regex(/^\d+$/, { message: "New Admin ID must only contain numbers." }),
     newPassword: z.string().min(6, { message: "New Password must be at least 6 characters." }),
     confirmNewPassword: z.string(),
 }).refine((data) => data.newPassword === data.confirmNewPassword, {
@@ -1296,9 +1296,14 @@ export async function updateAdminCredentialsAction(prevState: any, formData: For
         return { success: false, message: "Main admin account not found." };
     }
 
-    if (verificationUid !== mainAdmin.id) {
-        return { success: false, message: "Invalid UID. You are not authorized to change admin credentials." };
+    const actualMainAdminUid = mainAdmin.id;
+    const uidPart1 = verificationUid.substring(0, 4);
+    const uidPart2 = verificationUid.substring(8, 12);
+    
+    if (actualMainAdminUid.length !== 12 || uidPart1 !== actualMainAdminUid.substring(0, 4) || uidPart2 !== actualMainAdminUid.substring(8, 12)) {
+      return { success: false, message: "Invalid UID. You are not authorized to change admin credentials." };
     }
+
 
     if (currentAdminId !== mainAdmin.id || currentPassword !== mainAdmin.password) {
         return { success: false, message: "Current Admin ID or Password is incorrect." };
@@ -1316,7 +1321,7 @@ export async function updateAdminCredentialsAction(prevState: any, formData: For
             entityType: 'ADMIN',
             entityId: mainAdmin.id,
             adminId: loggedInAdminId,
-            details: `Main admin credentials changed. New ID: ${newAdminId}.`,
+            details: `Main admin credentials changed. New ID: ${newAdminId.substring(0,4)}****${newAdminId.substring(8,12)}.`,
         });
         revalidatePath('/admin/settings');
         revalidatePath('/admin/admins');
@@ -1390,5 +1395,3 @@ export async function updateEventsManagerAction(prevState: any, formData: FormDa
         return { success: false, message: `Failed to update credentials: ${message}` };
     }
 }
-
-    
