@@ -1,4 +1,3 @@
-
 'use client';
 import { useState } from 'react';
 import {
@@ -34,7 +33,7 @@ export function ContactDialog({ children }: { children: React.ReactNode }) {
                     Call Us
                  </a>
             </Button>
-            <Button asChild variant="outline" className="w-full">
+            <Button asChild className="w-full font-bold text-white" style={{ backgroundColor: '#25D366' }}>
                  <a href={`https://wa.me/${phoneNumber}`} target="_blank" rel="noopener noreferrer">
                     <MessageCircle className="mr-2 h-4 w-4" />
                     Message on WhatsApp
