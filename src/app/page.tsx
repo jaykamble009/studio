@@ -8,6 +8,7 @@ import { Separator } from '@/components/ui/separator';
 import { useState } from 'react';
 import { RegisterDialog } from '@/components/user/register-dialog';
 import { GetPassDialog } from '@/components/user/get-pass-dialog';
+import { ContactDialog } from '@/components/user/contact-dialog';
 
 type DialogType = 'register' | 'getPass' | null;
 
@@ -61,17 +62,15 @@ export default function Home() {
                 💡 <span className="font-bold">Want to host your own event?</span><br />
                 We’d love to help you set it up. Reach out to us!
               </p>
-              <Button asChild variant="secondary" className="w-full sm:w-auto">
-                 <a href="https://instagram.com/jay_kamble_009" target="_blank" rel="noopener noreferrer">
-                  <Phone className="mr-2 h-4 w-4" />
-                  Contact Us
-                 </a>
-              </Button>
+              <ContactDialog>
+                <Button variant="secondary" className="w-full sm:w-auto">
+                    <Phone className="mr-2 h-4 w-4" />
+                    Contact Us
+                </Button>
+              </ContactDialog>
             </div>
         </CardContent>
       </Card>
     </main>
   );
 }
-
-    
