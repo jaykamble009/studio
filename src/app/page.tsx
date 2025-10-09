@@ -1,7 +1,8 @@
+
 'use client';
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { QrCode, Ticket, LogIn, UserPlus, CircleDollarSign } from 'lucide-react';
+import { QrCode, Ticket, LogIn, UserPlus, CircleDollarSign, Phone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { useState } from 'react';
@@ -53,6 +54,19 @@ export default function Home() {
                       Admin Login
                     </Link>
                  </Button>
+            </div>
+            <Separator className="my-6 bg-border/50" />
+            <div className="text-center space-y-3">
+              <p className="text-sm text-muted-foreground">
+                💡 <span className="font-bold">Want to host your own event?</span><br />
+                We’d love to help you set it up. Reach out to us!
+              </p>
+              <Button asChild variant="secondary" className="w-full sm:w-auto">
+                 <a href="https://instagram.com/jay_kamble_009" target="_blank" rel="noopener noreferrer">
+                  <Phone className="mr-2 h-4 w-4" />
+                  Contact Us
+                 </a>
+              </Button>
             </div>
         </CardContent>
       </Card>
