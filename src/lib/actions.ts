@@ -1297,7 +1297,7 @@ export async function updateAdminCredentialsAction(prevState: any, formData: For
     }
 
     if (verificationUid !== mainAdmin.id) {
-      return { success: false, message: "Invalid UID. You are not authorized to change admin credentials." };
+      return { success: false, message: "The Verification UID is incorrect. Please try again." };
     }
 
 
@@ -1305,9 +1305,9 @@ export async function updateAdminCredentialsAction(prevState: any, formData: For
         return { success: false, message: "Current Admin ID or Password is incorrect." };
     }
 
-    const isNewIdTaken = admins.some(a => a.id.toLowerCase() === newAdminId.toLowerCase() && a.id !== mainAdmin.id);
+    const isNewIdTaken = admins.some(a => a.id === newAdminId && a.id !== mainAdmin.id);
     if (isNewIdTaken) {
-        return { success: false, errors: { newAdminId: ["This Admin ID is already taken."] } };
+        return { success: false, errors: { newAdminId: ["This Admin ID is already taken by another admin."] } };
     }
 
     try {
@@ -1391,3 +1391,5 @@ export async function updateEventsManagerAction(prevState: any, formData: FormDa
         return { success: false, message: `Failed to update credentials: ${message}` };
     }
 }
+
+    
