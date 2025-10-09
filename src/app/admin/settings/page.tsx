@@ -34,6 +34,7 @@ export default function SettingsPage() {
   const router = useRouter();
   const { toast } = useToast();
   const [currentAdmin, setCurrentAdmin] = useState<Admin | null>(null);
+  const [mainAdmin, setMainAdmin] = useState<Admin | null>(null);
   const [isAuthorized, setIsAuthorized] = useState(false);
   const [isVerified, setIsVerified] = useState(false);
   const [verificationUid, setVerificationUid] = useState('');
@@ -49,11 +50,14 @@ export default function SettingsPage() {
     }
     
     getAdmins().then(allAdmins => {
-      const admin = allAdmins.find(a => a.id === adminId);
-      if (admin?.role === 'Admin') {
-        setCurrentAdmin(admin);
+      const loggedInAdmin = allAdmins.find(a => a.id === adminId);
+      if (loggedInAdmin?.role === 'Admin') {
+        const foundMainAdmin = allAdmins.find(a => a.role === 'Admin');
+        setCurrentAdmin(loggedInAdmin);
+        setMainAdmin(foundMainAdmin || null);
         setIsAuthorized(true);
       } else {
+        // If not a main admin, redirect away.
         router.push('/admin');
       }
     });
@@ -78,8 +82,11 @@ export default function SettingsPage() {
 
   const handleVerification = () => {
     setVerificationError('');
-    if (!currentAdmin) return;
-    if (verificationUid === currentAdmin.id) {
+    if (!mainAdmin) {
+        setVerificationError('Could not find the main admin account to verify against.');
+        return;
+    };
+    if (verificationUid === mainAdmin.id) {
         setIsVerified(true);
         toast({
             title: 'Verification Successful',
