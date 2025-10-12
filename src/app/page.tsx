@@ -63,7 +63,7 @@ export default function Home() {
                 We’d love to help you set it up. Reach out to us!
               </p>
               <ContactDialog>
-                <Button variant="secondary" className="w-full sm:w-auto">
+                <Button variant="outline" className="w-full sm:w-auto border-blue-500/50 text-blue-600 dark:border-sky-blue/50 dark:text-sky-blue hover:bg-blue-500/10 hover:text-blue-700 dark:hover:text-white dark:hover:bg-sky-blue/20">
                     <Phone className="mr-2 h-4 w-4" />
                     Contact Us
                 </Button>
