@@ -1265,7 +1265,6 @@ export async function checkRefundStatusAction(prevState: any, formData: FormData
 const updateAdminCredentialsSchema = z.object({
     loggedInAdminId: z.string(),
     verificationUid: z.string().min(1, { message: "Verification UID is required." }),
-    currentAdminId: z.string().min(1, { message: "Current Admin ID is required." }),
     currentPassword: z.string().min(1, { message: "Current Password is required." }),
     newAdminId: z.string().length(12, { message: "New Admin ID must be exactly 12 digits." }).regex(/^\d+$/, { message: "New Admin ID must only contain numbers." }),
     newPassword: z.string().min(6, { message: "New Password must be at least 6 characters." }),
@@ -1282,7 +1281,7 @@ export async function updateAdminCredentialsAction(prevState: any, formData: For
         return { success: false, errors: validatedFields.error.flatten().fieldErrors };
     }
 
-    const { loggedInAdminId, verificationUid, currentAdminId, currentPassword, newAdminId, newPassword } = validatedFields.data;
+    const { loggedInAdminId, verificationUid, currentPassword, newAdminId, newPassword } = validatedFields.data;
 
     const admins = await getAdmins();
     const loggedInAdmin = admins.find(a => a.id === loggedInAdminId);
@@ -1297,12 +1296,11 @@ export async function updateAdminCredentialsAction(prevState: any, formData: For
     }
 
     if (verificationUid !== mainAdmin.id) {
-      return { success: false, message: "The Verification UID is incorrect. Please try again." };
+      return { success: false, message: "The Verification UID is incorrect. Please verify and try again." };
     }
 
-
-    if (currentAdminId !== mainAdmin.id || currentPassword !== mainAdmin.password) {
-        return { success: false, message: "Current Admin ID or Password is incorrect." };
+    if (currentPassword !== mainAdmin.password) {
+        return { success: false, message: "Current Password is incorrect.", errors: { currentPassword: ["Current Password is incorrect."] } };
     }
 
     const isNewIdTaken = admins.some(a => a.id === newAdminId && a.id !== mainAdmin.id);
@@ -1317,12 +1315,13 @@ export async function updateAdminCredentialsAction(prevState: any, formData: For
             entityType: 'ADMIN',
             entityId: mainAdmin.id,
             adminId: loggedInAdminId,
-            details: `Main admin credentials changed. New ID: ${newAdminId.substring(0,4)}****${newAdminId.substring(8,12)}.`,
+            details: `Main admin credentials changed. New ID: ${newAdminId}.`,
         });
         revalidatePath('/admin/settings');
         revalidatePath('/admin/admins');
+        revalidatePath('/login');
 
-        return { success: true, message: "Admin ID/Password successfully changed. You may need to log in again with the new credentials." };
+        return { success: true, message: "Admin ID and Password changed successfully. You may need to log out and log in again with the new credentials." };
     } catch (error) {
         const message = error instanceof Error ? error.message : "An unknown error occurred.";
         return { success: false, message: `Failed to update credentials: ${message}` };
@@ -1391,5 +1390,3 @@ export async function updateEventsManagerAction(prevState: any, formData: FormDa
         return { success: false, message: `Failed to update credentials: ${message}` };
     }
 }
-
-    

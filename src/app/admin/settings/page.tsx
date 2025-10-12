@@ -69,9 +69,10 @@ export default function SettingsPage() {
         title: 'Success',
         description: updateState.message,
       });
+      // Reset form state on success
       setIsVerified(false);
       setVerificationUid('');
-    } else if (updateState?.message) {
+    } else if (updateState?.message && !updateState.success) {
       toast({
         variant: 'destructive',
         title: 'Error',
@@ -125,7 +126,7 @@ export default function SettingsPage() {
                 <Input 
                     id="verificationUid" 
                     value={verificationUid}
-                    onChange={(e) => setVerificationUid(e.target.value.replace(/[^0-9]/g, ''))}
+                    onChange={(e) => setVerificationUid(e.target.value)}
                     placeholder="Enter the 12-digit UID"
                     maxLength={12}
                     className="w-full tracking-widest"
@@ -156,11 +157,6 @@ export default function SettingsPage() {
                <input type="hidden" name="verificationUid" value={verificationUid} />
               
               <div className="space-y-2">
-                <Label htmlFor="currentAdminId">Current Admin ID</Label>
-                <Input id="currentAdminId" name="currentAdminId" defaultValue={currentAdmin.id} required />
-                {updateState?.errors?.currentAdminId && <p className="text-sm text-destructive">{updateState.errors.currentAdminId[0]}</p>}
-              </div>
-              <div className="space-y-2">
                 <Label htmlFor="currentPassword">Current Password</Label>
                 <Input id="currentPassword" name="currentPassword" type="password" required />
                 {updateState?.errors?.currentPassword && <p className="text-sm text-destructive">{updateState.errors.currentPassword[0]}</p>}
@@ -181,10 +177,10 @@ export default function SettingsPage() {
                 {updateState?.errors?.confirmNewPassword && <p className="text-sm text-destructive">{updateState.errors.confirmNewPassword[0]}</p>}
               </div>
 
-              {updateState?.message && (
-                  <Alert variant={updateState.success ? "default" : "destructive"}>
-                    {updateState.success ? <CheckCircle className="h-4 w-4" /> : <AlertCircle className="h-4 w-4" />}
-                    <AlertTitle>{updateState.success ? 'Success' : 'Update Failed'}</AlertTitle>
+              {updateState?.message && !updateState.success && (
+                  <Alert variant={"destructive"}>
+                    <AlertCircle className="h-4 w-4" />
+                    <AlertTitle>{'Update Failed'}</AlertTitle>
                     <AlertDescription>{updateState.message}</AlertDescription>
                   </Alert>
               )}
