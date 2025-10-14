@@ -47,7 +47,7 @@ function SubmitButton({ disabled, eventType, eventFee }: { disabled?: boolean, e
 export function RegistrationForm() {
   const [state, formAction] = useActionState(registerUserAction, null);
   const [uniqueId, setUniqueId] = useState<string | null>(null);
-  const [events, setEvents] = useState<AppEvent[]>([]);
+  const [allAvailableEvents, setAllAvailableEvents] = useState<AppEvent[]>([]);
   const [isLoadingEvents, setIsLoadingEvents] = useState(true);
   const [selectedEventId, setSelectedEventId] = useState<string | undefined>();
   const [isRegistrationClosed, setIsRegistrationClosed] = useState(false);
@@ -55,31 +55,38 @@ export function RegistrationForm() {
 
   useEffect(() => {
      getEvents().then(eventsData => {
-        const availableEvents = eventsData.filter(event => event.registrationStatus === 'Open');
-        setEvents(availableEvents);
-        if (availableEvents.length > 0) {
-            setSelectedEventId(availableEvents[0].id);
+        // We fetch all events, not just open ones, to allow switching.
+        setAllAvailableEvents(eventsData);
+        // Find the first open event to select by default.
+        const firstOpenEvent = eventsData.find(event => event.registrationStatus === 'Open');
+        if (firstOpenEvent) {
+            setSelectedEventId(firstOpenEvent.id);
+        } else if (eventsData.length > 0) {
+            // If no events are open, select the first one in the list.
+            setSelectedEventId(eventsData[0].id);
         }
         setIsLoadingEvents(false);
     }).catch(() => setIsLoadingEvents(false));
   }, []);
 
+  const selectedEvent = allAvailableEvents.find(e => e.id === selectedEventId);
+
   useEffect(() => {
-    if (state?.success && state.uniqueId) {
-      setUniqueId(state.uniqueId);
+    if (!selectedEvent) {
+        setIsRegistrationClosed(allAvailableEvents.length > 0);
+        return;
+    };
+    
+    // An event is closed if its status is 'Closed'
+    if (selectedEvent.registrationStatus === 'Closed') {
+        setIsRegistrationClosed(true);
+        return;
     }
-  }, [state]);
 
-  const selectedEvent = events.find(e => e.id === selectedEventId);
-
-  useEffect(() => {
-    if (!selectedEvent) return;
-
+    // Or if the deadline has passed
     const checkRegistrationStatus = () => {
       if (selectedEvent.registrationEndDate && selectedEvent.registrationEndTime) {
-        // e.g., "2025-10-06" and "11:59 PM"
         const dateTimeString = `${selectedEvent.registrationEndDate} ${selectedEvent.registrationEndTime}`;
-        // The format should match the input string. 'h' for 1-12 hour, 'hh' for 01-12.
         const formatString = "yyyy-MM-dd h:mm a"; 
         
         try {
@@ -99,10 +106,18 @@ export function RegistrationForm() {
     };
 
     checkRegistrationStatus();
-    const interval = setInterval(checkRegistrationStatus, 1000); // Check every second
+    const interval = setInterval(checkRegistrationStatus, 1000); 
 
     return () => clearInterval(interval);
-  }, [selectedEvent]);
+  }, [selectedEvent, allAvailableEvents]);
+
+
+  useEffect(() => {
+    if (state?.success && state.uniqueId) {
+      setUniqueId(state.uniqueId);
+    }
+  }, [state]);
+
 
   const handleCopy = (textToCopy: string, type: string) => {
     navigator.clipboard.writeText(textToCopy).then(() => {
@@ -219,7 +234,7 @@ export function RegistrationForm() {
     <form key={selectedEventId} action={formAction} className="space-y-3">
       {isLoadingEvents ? (
           <div className="flex justify-center items-center h-48"><p>Loading events...</p></div>
-      ) : events.length === 0 ? (
+      ) : allAvailableEvents.length === 0 ? (
         <Alert variant="destructive" className="bg-red-500/10 border-2 border-red-500/50 text-center p-4 space-y-2">
           <AlertTitle className="text-xl font-bold uppercase tracking-wider text-shadow-lg">Registration Closed</AlertTitle>
           <AlertDescription className="text-muted-foreground">
@@ -227,78 +242,80 @@ export function RegistrationForm() {
           </AlertDescription>
         </Alert>
       ) : (
-        <fieldset disabled={isRegistrationClosed}>
-            {events.length > 0 ? (
+        <>
+            <div className="space-y-1">
+            <Label htmlFor="eventId">Event</Label>
+            <Select name="eventId" value={selectedEventId} onValueChange={setSelectedEventId} required>
+                <SelectTrigger id="eventId" className="form-field">
+                <SelectValue placeholder="Select an event" />
+                </SelectTrigger>
+                <SelectContent>
+                {allAvailableEvents.map(event => (
+                    <SelectItem key={event.id} value={event.id}>
+                    {event.name} {event.registrationStatus === 'Closed' ? '(Closed)' : ''}
+                    </SelectItem>
+                ))}
+                </SelectContent>
+            </Select>
+            </div>
+        
+            <fieldset disabled={isRegistrationClosed} className="space-y-3 transition-opacity duration-300 ease-in-out disabled:opacity-50">
+                
+                {selectedEvent && (
+                    <div className="text-center text-foreground/90 bg-muted/50 rounded-lg p-3 space-y-2">
+                        {isRegistrationClosed ? (
+                           <p className="text-lg font-bold text-gray-400 dark:text-gray-500">Closed Event</p>
+                        ) : selectedEvent.eventType === 'Paid' && selectedEvent.eventFee ? (
+                            <div>
+                                <span className="text-sm">Event Fee:</span>
+                                <p className="text-2xl font-bold">₹{selectedEvent.eventFee}</p>
+                            </div>
+                        ) : (
+                            <p className="text-lg font-bold">Free Event</p>
+                        )}
+                        {selectedEvent.registrationEndDate && (
+                            <div className="text-xs text-muted-foreground flex items-center justify-center gap-1.5">
+                                <Clock className="h-3 w-3" />
+                                <span>
+                                    Registration {isRegistrationClosed ? 'closed' : 'closes'} on {format(parse(selectedEvent.registrationEndDate, 'yyyy-MM-dd', new Date()), 'MMM d, yyyy')}
+                                    {selectedEvent.registrationEndTime ? ` at ${selectedEvent.registrationEndTime}` : ''}
+                                </span>
+                            </div>
+                        )}
+                    </div>
+                )}
+
                 <div className="space-y-1">
-                <Label htmlFor="eventId">Event</Label>
-                <Select name="eventId" value={selectedEventId} onValueChange={setSelectedEventId} required>
-                    <SelectTrigger id="eventId" className="form-field">
-                    <SelectValue placeholder="Select an event" />
-                    </SelectTrigger>
-                    <SelectContent>
-                    {events.map(event => (
-                        <SelectItem key={event.id} value={event.id}>
-                        {event.name}
-                        </SelectItem>
-                    ))}
-                    </SelectContent>
-                </Select>
+                    <Label htmlFor="name">Full Name</Label>
+                    <Input id="name" name="name" required className="form-field"/>
+                    {state?.errors?.name && <p className="text-xs text-destructive">{state.errors.name}</p>}
                 </div>
-            ) : null}
-            
-            {selectedEvent && (
-                <div className="text-center text-foreground/90 bg-muted/50 rounded-lg p-3 space-y-2">
-                    {selectedEvent.eventType === 'Paid' && selectedEvent.eventFee ? (
-                        <div>
-                            <span className="text-sm">Event Fee:</span>
-                            <p className="text-2xl font-bold">₹{selectedEvent.eventFee}</p>
-                        </div>
-                    ) : (
-                         <p className="text-lg font-bold">Free Event</p>
-                    )}
-                    {selectedEvent.registrationEndDate && (
-                        <div className="text-xs text-muted-foreground flex items-center justify-center gap-1.5">
-                            <Clock className="h-3 w-3" />
-                            <span>
-                                Registration closes on {format(parse(selectedEvent.registrationEndDate, 'yyyy-MM-dd', new Date()), 'MMM d, yyyy')}
-                                {selectedEvent.registrationEndTime ? ` at ${selectedEvent.registrationEndTime}` : ''}
-                            </span>
-                        </div>
-                    )}
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div className="space-y-1">
+                        <Label htmlFor="standard">Class</Label>
+                        <Input id="standard" name="standard" required className="form-field"/>
+                        {state?.errors?.standard && <p className="text-xs text-destructive">{state.errors.standard}</p>}
+                    </div>
+                    <div className="space-y-1">
+                        <Label htmlFor="department">Department</Label>
+                        <Input id="department" name="department" required className="form-field"/>
+                        {state?.errors?.department && <p className="text-xs text-destructive">{state.errors.department}</p>}
+                    </div>
                 </div>
-            )}
-
-
-            <div className="space-y-1">
-                <Label htmlFor="name">Full Name</Label>
-                <Input id="name" name="name" required className="form-field"/>
-                {state?.errors?.name && <p className="text-xs text-destructive">{state.errors.name}</p>}
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                
                 <div className="space-y-1">
-                    <Label htmlFor="standard">Class</Label>
-                    <Input id="standard" name="standard" required className="form-field"/>
-                    {state?.errors?.standard && <p className="text-xs text-destructive">{state.errors.standard}</p>}
-                </div>
-                 <div className="space-y-1">
-                    <Label htmlFor="department">Department</Label>
-                    <Input id="department" name="department" required className="form-field"/>
-                    {state?.errors?.department && <p className="text-xs text-destructive">{state.errors.department}</p>}
-                </div>
-            </div>
-            
-            <div className="space-y-1">
-                    <Label htmlFor="phoneNumber">Contact Number</Label>
-                    <Input id="phoneNumber" name="phoneNumber" type="tel" maxLength={10} required className="form-field"/>
-                    {state?.errors?.phoneNumber && <p className="text-sm text-destructive">{state.errors.phoneNumber[0]}</p>}
-                </div>
+                        <Label htmlFor="phoneNumber">Contact Number</Label>
+                        <Input id="phoneNumber" name="phoneNumber" type="tel" maxLength={10} required className="form-field"/>
+                        {state?.errors?.phoneNumber && <p className="text-sm text-destructive">{state.errors.phoneNumber[0]}</p>}
+                    </div>
 
-            <div className="space-y-1">
-                <Label htmlFor="email">Email</Label>
-                <Input id="email" name="email" type="email" required className="form-field"/>
-                {state?.errors?.email && <p className="text-sm text-destructive">{state.errors.email}</p>}
-            </div>
+                <div className="space-y-1">
+                    <Label htmlFor="email">Email</Label>
+                    <Input id="email" name="email" type="email" required className="form-field"/>
+                    {state?.errors?.email && <p className="text-sm text-destructive">{state.errors.email}</p>}
+                </div>
+            </fieldset>
             
             {state?.message && !state.success && !state.paymentRequired && (
                 <Alert variant="destructive">
@@ -310,10 +327,13 @@ export function RegistrationForm() {
             
             <div className="pt-2">
               {isRegistrationClosed ? (
-                <Alert variant="warning" className="text-center">
-                    <AlertTriangle className="h-4 w-4" />
-                    <AlertTitle className="font-bold">Registration for this event has closed.</AlertTitle>
-                </Alert>
+                <div className='text-center space-y-2'>
+                    <Alert variant="warning" className="text-center">
+                        <AlertTriangle className="h-4 w-4" />
+                        <AlertTitle className="font-bold">Registration for this event has closed.</AlertTitle>
+                    </Alert>
+                    <p className="text-xs text-muted-foreground">You can still register for an active event.</p>
+                </div>
               ) : (
                 <SubmitButton 
                   eventType={selectedEvent?.eventType} 
@@ -322,7 +342,7 @@ export function RegistrationForm() {
                 />
               )}
             </div>
-        </fieldset>
+        </>
       )}
     </form>
   );
