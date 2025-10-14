@@ -1,4 +1,5 @@
 
+
 'use server';
 
 import { z } from 'zod';
@@ -75,12 +76,16 @@ const getPassSchema = z.object({
   identifier: z.string().min(1, 'Unique ID is required'),
 });
 
-export async function getPassAction(prevState: any, formData: FormData): Promise<{
+type GetPassState = {
     user?: User;
     event?: AppEvent;
     message: string | null;
     errors?: { identifier?: string[] };
-} > {
+    info?: string | null;
+};
+
+
+export async function getPassAction(prevState: any, formData: FormData): Promise<GetPassState> {
   const validatedFields = getPassSchema.safeParse(Object.fromEntries(formData.entries()));
 
   if (!validatedFields.success) {
@@ -107,7 +112,7 @@ export async function getPassAction(prevState: any, formData: FormData): Promise
     return { message: 'Your pass is invalid because the payment has been refunded.', user };
   }
   if (user.paymentStatus === 'Refund In Progress') {
-    return { message: 'Your pass is temporarily invalid because a refund request is being processed.', user };
+    return { info: "You have submitted a refund request for this event. Your pass remains visible for record purposes only, but it is not valid for entry.", user, event, message: null };
   }
   if (event.eventType === 'Paid' && user.paymentStatus !== 'Paid') {
     return { message: 'Your payment for this event is pending or has not been verified. Please wait for admin approval.', user };
@@ -187,7 +192,7 @@ export async function validateQrAction(qrDataString: string, scanningAdminId: st
         return { status: 'invalid', message: 'User payment has been refunded. Access denied.', user, event };
     }
     if (user.paymentStatus === 'Refund In Progress') {
-        return { status: 'invalid', message: 'Refund requested. Pass is not valid for entry.', user, event };
+        return { status: 'invalid', message: 'Refund already requested for this pass. Entry denied.', user, event };
     }
     if (user.status !== 'Approved') {
         return { status: 'invalid', message: `User ${user.name} is not approved for this event. Status: ${user.status}`, user, event };
@@ -1263,7 +1268,7 @@ export async function checkRefundStatusAction(prevState: any, formData: FormData
 
 const updateAdminCredentialsSchema = z.object({
     loggedInAdminId: z.string(),
-    verificationUid: z.string().min(1, { message: "Verification UID is required." }),
+    verificationUid: z.string().length(12, { message: "Verification UID must be 12 digits." }),
     currentPassword: z.string().min(1, { message: "Current Password is required." }),
     newAdminId: z.string().length(12, { message: "New Admin ID must be exactly 12 digits." }).regex(/^\d+$/, { message: "New Admin ID must only contain numbers." }),
     newPassword: z.string().min(6, { message: "New Password must be at least 6 characters." }),

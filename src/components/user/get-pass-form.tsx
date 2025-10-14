@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { QrPassView } from '../admin/qr-pass-view';
-import { AlertCircle, Clock, ArrowLeft } from 'lucide-react';
+import { AlertCircle, Clock, ArrowLeft, AlertTriangle } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import { Admin, AppEvent, User } from '@/lib/definitions';
 import { getAdmins } from '@/lib/data';
@@ -29,6 +29,7 @@ const initialFormState = {
   event: undefined,
   message: null,
   errors: undefined,
+  info: null,
 };
 
 export function GetPassForm() {
@@ -44,11 +45,13 @@ export function GetPassForm() {
             setEventAdmin(admin || null);
         }
     }
-    if (state?.user && state?.event && state.user.status === 'Approved' && (state.event.eventType === 'Free' || state.user.paymentStatus === 'Paid')) {
-      setShowPass(true);
-      fetchAdmin();
+    if (state?.user && state?.event) {
+        // Condition to show pass is now just having user and event data.
+        // The alerts will be handled separately.
+        setShowPass(true);
+        fetchAdmin();
     } else {
-      setShowPass(false);
+        setShowPass(false);
     }
   }, [state]);
 
@@ -60,10 +63,17 @@ export function GetPassForm() {
   if (showPass && state?.user && state?.event) {
     return (
         <div className="space-y-4 pt-4">
+             {state.info && (
+                <Alert variant="warning">
+                    <AlertTriangle className="h-4 w-4" />
+                    <AlertTitle>Notice</AlertTitle>
+                    <AlertDescription>{state.info}</AlertDescription>
+                </Alert>
+            )}
             <QrPassView user={state.user} event={state.event} eventAdmin={eventAdmin} />
             <Button variant="outline" onClick={handleBack} className="w-full">
                 <ArrowLeft className="mr-2 h-4 w-4" />
-                Back
+                Find Another Pass
             </Button>
         </div>
     )
