@@ -1,7 +1,8 @@
+
 export function Footer() {
   return (
-    <footer className="w-full bg-slate-100 dark:bg-slate-900/50 p-4 mt-auto shadow-inner">
-      <div className="max-w-7xl mx-auto text-center text-sm text-slate-500 dark:text-slate-400">
+    <footer className="w-full p-4 text-center mt-auto">
+      <div className="max-w-7xl mx-auto text-sm text-slate-500/80 dark:text-slate-400/80">
         <p>
           Developed by{' '}
           <a
@@ -18,5 +19,3 @@ export function Footer() {
     </footer>
   );
 }
-
-    
