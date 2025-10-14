@@ -263,7 +263,7 @@ export default function RefundPage() {
                         htmlFor="terms"
                         className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                       >
-                        I agree to the terms and conditions
+                        I have read and agree to the Terms &amp; Conditions.
                       </label>
                     </div>
                      {requestState?.errors?.agreedToTerms && <p className="text-xs text-destructive">{requestState.errors.agreedToTerms[0]}</p>}
@@ -347,5 +347,3 @@ export default function RefundPage() {
     </div>
   );
 }
-
-    

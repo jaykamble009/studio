@@ -446,7 +446,7 @@ export async function updateEventAction(prevState: any, formData: FormData) {
      rawData.registrationStartTime = `${rawData.reg_start_time_hr}:${rawData.reg_start_time_min} ${rawData.reg_start_time_ampm}`;
   }
   if (rawData.reg_end_time_hr && rawData.reg_end_time_min && rawData.reg_end_time_ampm) {
-      rawData.registrationEndTime = `${rawData.reg_start_time_hr}:${rawData.reg_start_time_min} ${rawData.reg_end_time_ampm}`;
+      rawData.registrationEndTime = `${rawData.reg_end_time_hr}:${rawData.reg_end_time_min} ${rawData.reg_end_time_ampm}`;
   }
 
   const validatedFields = updateEventSchema.safeParse(rawData);
