@@ -1,9 +1,9 @@
 
 export function Footer() {
   return (
-    <footer className="w-full p-4 text-center mt-auto">
+    <footer className="fixed bottom-0 left-0 w-full p-4 text-center bg-transparent pointer-events-none">
       <div className="max-w-7xl mx-auto text-sm text-slate-500/80 dark:text-slate-400/80">
-        <p>
+        <p className="pointer-events-auto">
           Developed by{' '}
           <a
             href="https://instagram.com/jay_kamble_009"
