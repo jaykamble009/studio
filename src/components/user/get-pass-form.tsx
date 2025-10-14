@@ -45,9 +45,8 @@ export function GetPassForm() {
             setEventAdmin(admin || null);
         }
     }
-    if (state?.user && state?.event) {
-        // Condition to show pass is now just having user and event data.
-        // The alerts will be handled separately.
+    // Only show pass if there is user/event data and the payment status is NOT 'Refund In Progress'
+    if (state?.user && state?.event && state.user.paymentStatus !== 'Refund In Progress') {
         setShowPass(true);
         fetchAdmin();
     } else {
@@ -63,13 +62,6 @@ export function GetPassForm() {
   if (showPass && state?.user && state?.event) {
     return (
         <div className="space-y-4 pt-4">
-             {state.info && (
-                <Alert variant="warning">
-                    <AlertTriangle className="h-4 w-4" />
-                    <AlertTitle>Notice</AlertTitle>
-                    <AlertDescription>{state.info}</AlertDescription>
-                </Alert>
-            )}
             <QrPassView user={state.user} event={state.event} eventAdmin={eventAdmin} />
             <Button variant="outline" onClick={handleBack} className="w-full">
                 <ArrowLeft className="mr-2 h-4 w-4" />
@@ -87,16 +79,16 @@ export function GetPassForm() {
         {state?.errors?.identifier && <p className="text-sm text-destructive">{state.errors.identifier}</p>}
       </div>
       
-      {!isPending && state?.message && (state.user?.status === 'Pending' || state.user?.paymentStatus === 'Pending') && (
-         <Alert className="bg-yellow-500/10 border-yellow-500/50 text-foreground">
+      {!isPending && state?.message && (state.user?.status === 'Pending' || state.user?.paymentStatus === 'Pending' || state.user?.paymentStatus === 'Refund In Progress') && (
+         <Alert variant="warning">
           <Clock className="h-4 w-4" />
-          <AlertTitle>Pending Approval</AlertTitle>
+          <AlertTitle>Notice</AlertTitle>
           <AlertDescription>{state.message}</AlertDescription>
         </Alert>
       )}
 
       {!isPending && state?.message && (state.user?.status === 'Rejected' || !state.user || state.user?.paymentStatus === 'Unpaid' || state.user?.paymentStatus === 'Refunded' ) && (
-        <Alert variant="destructive" className="bg-red-500/10 border-red-500/50">
+        <Alert variant="destructive">
           <AlertCircle className="h-4 w-4" />
           <AlertTitle>Error</AlertTitle>
           <AlertDescription>{state.message}</AlertDescription>
@@ -107,5 +99,3 @@ export function GetPassForm() {
     </form>
   );
 }
-
-    

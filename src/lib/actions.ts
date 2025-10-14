@@ -112,7 +112,7 @@ export async function getPassAction(prevState: any, formData: FormData): Promise
     return { message: 'Your pass is invalid because the payment has been refunded.', user };
   }
   if (user.paymentStatus === 'Refund In Progress') {
-    return { info: "You have submitted a refund request for this event. Your pass remains visible for record purposes only, but it is not valid for entry.", user, event, message: null };
+    return { message: 'You have already submitted a refund request for this event. Pass download is disabled until the refund is processed.', user, event };
   }
   if (event.eventType === 'Paid' && user.paymentStatus !== 'Paid') {
     return { message: 'Your payment for this event is pending or has not been verified. Please wait for admin approval.', user };
@@ -1267,7 +1267,7 @@ export async function checkRefundStatusAction(prevState: any, formData: FormData
 
 
 const updateAdminCredentialsSchema = z.object({
-    loggedInAdminId: z.string(),
+    loggedInAdminId: z.string().min(1, { message: "Logged in admin ID is missing." }),
     verificationUid: z.string().length(12, { message: "Verification UID must be 12 digits." }),
     currentPassword: z.string().min(1, { message: "Current Password is required." }),
     newAdminId: z.string().length(12, { message: "New Admin ID must be exactly 12 digits." }).regex(/^\d+$/, { message: "New Admin ID must only contain numbers." }),
@@ -1325,7 +1325,8 @@ export async function updateAdminCredentialsAction(prevState: any, formData: For
         revalidatePath('/admin/admins');
         revalidatePath('/login');
 
-        return { success: true, message: "Admin ID and Password changed successfully. You may need to log out and log in again with the new credentials." };
+        // Force logout by removing the cookie client-side
+        return { success: true, message: "Admin ID and Password changed successfully. Please log in again with your new credentials." };
     } catch (error) {
         const message = error instanceof Error ? error.message : "An unknown error occurred.";
         return { success: false, message: `Failed to update credentials: ${message}` };
