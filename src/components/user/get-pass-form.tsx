@@ -45,8 +45,8 @@ export function GetPassForm() {
             setEventAdmin(admin || null);
         }
     }
-    // Only show pass if there is user/event data and the payment status is NOT 'Refund In Progress'
-    if (state?.user && state?.event && state.user.paymentStatus !== 'Refund In Progress') {
+    // Only show pass if there is user/event data. The action now handles refund logic.
+    if (state?.user && state?.event) {
         setShowPass(true);
         fetchAdmin();
     } else {
@@ -79,7 +79,7 @@ export function GetPassForm() {
         {state?.errors?.identifier && <p className="text-sm text-destructive">{state.errors.identifier}</p>}
       </div>
       
-      {!isPending && state?.message && (state.user?.status === 'Pending' || state.user?.paymentStatus === 'Pending' || state.user?.paymentStatus === 'Refund In Progress') && (
+      {!isPending && state?.message && (state.user?.status === 'Pending' || state.user?.paymentStatus === 'Pending') && (
          <Alert variant="warning">
           <Clock className="h-4 w-4" />
           <AlertTitle>Notice</AlertTitle>
@@ -87,7 +87,15 @@ export function GetPassForm() {
         </Alert>
       )}
 
-      {!isPending && state?.message && (state.user?.status === 'Rejected' || !state.user || state.user?.paymentStatus === 'Unpaid' || state.user?.paymentStatus === 'Refunded' ) && (
+      {!isPending && state?.message && (!state.user || state.user.paymentStatus === 'Refund In Progress') && (
+        <Alert variant="warning">
+          <AlertTriangle className="h-4 w-4" />
+          <AlertTitle>Notice</AlertTitle>
+          <AlertDescription>{state.message}</AlertDescription>
+        </Alert>
+      )}
+
+      {!isPending && state?.message && (state.user?.status === 'Rejected' || state.user?.paymentStatus === 'Unpaid' || state.user?.paymentStatus === 'Refunded' ) && (
         <Alert variant="destructive">
           <AlertCircle className="h-4 w-4" />
           <AlertTitle>Error</AlertTitle>

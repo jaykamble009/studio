@@ -76,9 +76,10 @@
     "finalRefundAmount": 5,
     "reason": "Emergency ",
     "agreedToTerms": true,
-    "status": "Pending",
+    "status": "Paid",
     "requestedAt": "2025-10-14T16:30:27.657Z",
-    "screenshotPath": "/uploads/T42242-1760459150106-1000085687.png",
-    "eventAdminId": "EventsManager"
+    "eventAdminId": "EventsManager",
+    "approvedAt": "2025-10-14T17:03:49.268Z",
+    "paidAt": "2025-10-14T17:03:56.024Z"
   }
 ]

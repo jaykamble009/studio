@@ -108,11 +108,11 @@ export async function getPassAction(prevState: any, formData: FormData): Promise
      return { message: 'The event associated with this pass could not be found. It may have been cancelled.', user };
   }
 
+  if (user.paymentStatus === 'Refund In Progress') {
+    return { message: 'You have already submitted a refund request for this event. Pass download is disabled until the refund is processed.' };
+  }
   if (user.paymentStatus === 'Refunded') {
     return { message: 'Your pass is invalid because the payment has been refunded.', user };
-  }
-  if (user.paymentStatus === 'Refund In Progress') {
-    return { message: 'You have already submitted a refund request for this event. Pass download is disabled until the refund is processed.', user, event };
   }
   if (event.eventType === 'Paid' && user.paymentStatus !== 'Paid') {
     return { message: 'Your payment for this event is pending or has not been verified. Please wait for admin approval.', user };
@@ -192,7 +192,7 @@ export async function validateQrAction(qrDataString: string, scanningAdminId: st
         return { status: 'invalid', message: 'User payment has been refunded. Access denied.', user, event };
     }
     if (user.paymentStatus === 'Refund In Progress') {
-        return { status: 'invalid', message: 'Refund already requested for this pass. Entry denied.', user, event };
+        return { status: 'invalid', message: 'Refund already requested for this user. Entry denied.', user, event };
     }
     if (user.status !== 'Approved') {
         return { status: 'invalid', message: `User ${user.name} is not approved for this event. Status: ${user.status}`, user, event };
@@ -764,16 +764,14 @@ export async function registerUserAction(prevState: any, formData: FormData) {
   const { name, phoneNumber, standard, email, department, eventId, transactionId, paymentStep, screenshot } = validatedFields.data;
 
   let events = await getEvents();
-  const availableEvents = events.filter(e => e.registrationStatus === 'Open');
+  const selectedEvent = events.find(e => e.id === eventId);
 
-  if (availableEvents.length === 0) {
-     return { success: false, message: "Sorry, there are no events currently open for registration." };
+  if (!selectedEvent) {
+    return { success: false, message: "The selected event could not be found." };
   }
-
-  const activeEvent = availableEvents.find(e => e.id === eventId);
-
-  if (!activeEvent) {
-    return { success: false, message: "The selected event is not open for registration." };
+  
+  if (selectedEvent.registrationStatus === 'Closed') {
+    return { success: false, message: "Sorry, registration for this event is currently closed." };
   }
 
   const users = await getUsers();
@@ -791,7 +789,7 @@ export async function registerUserAction(prevState: any, formData: FormData) {
   }
   
   // Handle Paid Event Logic
-  if (activeEvent.eventType === 'Paid' && !paymentStep) {
+  if (selectedEvent.eventType === 'Paid' && !paymentStep) {
     const tempUser: Omit<User, 'id' | 'uniqueId' | 'status' | 'entered' | 'paymentStatus' > = {
       name, phoneNumber, standard, department, email, eventId
     };
@@ -799,22 +797,22 @@ export async function registerUserAction(prevState: any, formData: FormData) {
         success: true,
         paymentRequired: true, 
         user: tempUser, 
-        event: activeEvent,
+        event: selectedEvent,
     };
   }
   
-  const eventNameFirstLetter = activeEvent.name.charAt(0).toUpperCase();
+  const eventNameFirstLetter = selectedEvent.name.charAt(0).toUpperCase();
   const randomDigits = Math.floor(10000 + Math.random() * 90000);
   const uniqueId = `${eventNameFirstLetter}${randomDigits}`;
 
-  if (activeEvent.eventType === 'Paid' && transactionId) {
-      const existingTransaction = users.find(u => u.eventId === activeEvent.id && u.transactionId === transactionId);
+  if (selectedEvent.eventType === 'Paid' && transactionId) {
+      const existingTransaction = users.find(u => u.eventId === selectedEvent.id && u.transactionId === transactionId);
       if (existingTransaction) {
           return {
               success: false,
               paymentRequired: true,
               user: { name, phoneNumber, standard, department, email, eventId },
-              event: activeEvent,
+              event: selectedEvent,
               errors: { transactionId: ["This transaction ID has already been used."] },
               message: 'This transaction ID has already been used.'
           };
@@ -841,9 +839,9 @@ export async function registerUserAction(prevState: any, formData: FormData) {
     standard,
     department,
     email,
-    eventId: activeEvent.id,
+    eventId: selectedEvent.id,
     status: 'Pending',
-    paymentStatus: activeEvent.eventType === 'Paid' ? 'Pending' : 'Unpaid',
+    paymentStatus: selectedEvent.eventType === 'Paid' ? 'Pending' : 'Unpaid',
     transactionId: transactionId,
     entered: false,
     screenshotPath,
@@ -1395,3 +1393,4 @@ export async function updateEventsManagerAction(prevState: any, formData: FormDa
         return { success: false, message: `Failed to update credentials: ${message}` };
     }
 }
+

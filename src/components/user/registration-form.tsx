@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useActionState, useEffect, useState } from 'react';
@@ -55,14 +56,11 @@ export function RegistrationForm() {
 
   useEffect(() => {
      getEvents().then(eventsData => {
-        // We fetch all events, not just open ones, to allow switching.
         setAllAvailableEvents(eventsData);
-        // Find the first open event to select by default.
         const firstOpenEvent = eventsData.find(event => event.registrationStatus === 'Open');
         if (firstOpenEvent) {
             setSelectedEventId(firstOpenEvent.id);
         } else if (eventsData.length > 0) {
-            // If no events are open, select the first one in the list.
             setSelectedEventId(eventsData[0].id);
         }
         setIsLoadingEvents(false);
@@ -77,13 +75,11 @@ export function RegistrationForm() {
         return;
     };
     
-    // An event is closed if its status is 'Closed'
     if (selectedEvent.registrationStatus === 'Closed') {
         setIsRegistrationClosed(true);
         return;
     }
 
-    // Or if the deadline has passed
     const checkRegistrationStatus = () => {
       if (selectedEvent.registrationEndDate && selectedEvent.registrationEndTime) {
         const dateTimeString = `${selectedEvent.registrationEndDate} ${selectedEvent.registrationEndTime}`;
@@ -332,7 +328,7 @@ export function RegistrationForm() {
                         <AlertTriangle className="h-4 w-4" />
                         <AlertTitle className="font-bold">Registration for this event has closed.</AlertTitle>
                     </Alert>
-                    <p className="text-xs text-muted-foreground">You can still register for an active event.</p>
+                    <p className="text-xs text-muted-foreground">You can still register for another active event.</p>
                 </div>
               ) : (
                 <SubmitButton 

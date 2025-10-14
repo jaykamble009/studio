@@ -18,7 +18,7 @@ import { RefundRequest, Admin } from '@/lib/definitions';
 import { Label } from '../ui/label';
 import { Textarea } from '../ui/textarea';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
-import { CheckCircle, XCircle, Clock, DollarSign, Loader2, FileImage, Phone } from 'lucide-react';
+import { CheckCircle, XCircle, Clock, DollarSign, Loader2, FileImage, Phone, MoreHorizontal } from 'lucide-react';
 import { updateRefundStatusAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from '../ui/separator';
@@ -92,7 +92,12 @@ export function RefundDetailsDialog({ request, eventManager, currentAdmin, child
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm">View Details</Button>
+        {children ?? 
+          <Button variant="ghost" className="h-8 w-8 p-0">
+              <span className="sr-only">Open menu</span>
+              <MoreHorizontal className="h-4 w-4" />
+          </Button>
+        }
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>

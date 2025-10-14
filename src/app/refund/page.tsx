@@ -161,7 +161,7 @@ export default function RefundPage() {
                  </div>
               ) : checkState?.cooldown && checkState.lastRequestTimestamp ? (
                  <div className="space-y-4 text-center pt-4">
-                    <Alert className="bg-yellow-500/20 border-yellow-500 text-foreground">
+                    <Alert variant="warning">
                         <AlertTriangle className="h-4 w-4" />
                         <AlertTitle className="font-bold">Cooldown Period Active</AlertTitle>
                         <AlertDescription>

@@ -17,6 +17,8 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { RefundDetailsDialog } from '@/components/admin/refund-details-dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { MoreHorizontal } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 export default function RefundsPage() {
   const [allRefunds, setAllRefunds] = useState<RefundRequest[]>([]);
@@ -76,6 +78,43 @@ export default function RefundsPage() {
     }
   }
 
+  const renderRefundsList = (refunds: RefundRequest[]) => (
+    <div className='space-y-4'>
+      {refunds.length === 0 ? (
+          <div className="flex items-center justify-center h-24 rounded-md border border-dashed">
+             <p className="text-muted-foreground">No refund requests found.</p>
+          </div>
+      ) : (
+        refunds.map(req => {
+          const eventManager = allAdmins.find(admin => admin.id === req.eventAdminId);
+          return (
+            <Card key={req.id} className="w-full">
+               <CardHeader className="flex flex-row items-start justify-between pb-2">
+                  <div className="space-y-1">
+                    <CardTitle className="text-base">{req.userName || 'N/A'}</CardTitle>
+                    <p className="text-sm text-muted-foreground">{req.eventName}</p>
+                  </div>
+                  <RefundDetailsDialog request={req} eventManager={eventManager} currentAdmin={currentAdmin}>
+                     <Button variant="ghost" className="h-8 w-8 p-0">
+                        <span className="sr-only">View Details</span>
+                        <MoreHorizontal className="h-4 w-4" />
+                     </Button>
+                  </RefundDetailsDialog>
+               </CardHeader>
+               <CardContent className="space-y-2 text-sm">
+                  <Badge variant={getStatusVariant(req.status)}>{req.status}</Badge>
+                  <p className="text-muted-foreground">Pass ID: {req.passId}</p>
+                  <p className="text-muted-foreground text-xs pt-1 border-t">
+                    Requested At: {new Date(req.requestedAt).toLocaleString()}
+                  </p>
+               </CardContent>
+            </Card>
+          )
+        })
+      )}
+    </div>
+  );
+
   const renderRefundsTable = (refunds: RefundRequest[]) => (
     <div className="rounded-md border">
       <Table>
@@ -111,9 +150,7 @@ export default function RefundsPage() {
                     {new Date(req.requestedAt).toLocaleString()}
                   </TableCell>
                   <TableCell className="text-right">
-                    <RefundDetailsDialog request={req} eventManager={eventManager} currentAdmin={currentAdmin}>
-                      {/* This button will trigger the dialog */}
-                    </RefundDetailsDialog>
+                    <RefundDetailsDialog request={req} eventManager={eventManager} currentAdmin={currentAdmin} />
                   </TableCell>
                 </TableRow>
               );
@@ -152,7 +189,7 @@ export default function RefundsPage() {
         </CardHeader>
         <CardContent>
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <TabsList>
+            <TabsList className="w-full overflow-x-auto h-auto justify-start">
               <TabsTrigger value="all">All Requests</TabsTrigger>
               {managedEvents.map(event => (
                 <TabsTrigger key={event.id} value={event.id}>
@@ -161,7 +198,8 @@ export default function RefundsPage() {
               ))}
             </TabsList>
             <TabsContent value={activeTab} className="pt-4">
-               {renderRefundsTable(refundsForTab)}
+              <div className="md:hidden">{renderRefundsList(refundsForTab)}</div>
+              <div className="hidden md:block">{renderRefundsTable(refundsForTab)}</div>
             </TabsContent>
           </Tabs>
         </CardContent>

@@ -187,8 +187,8 @@
     "department": "Ssc",
     "email": "rutuja123@gmail.com",
     "eventId": "evt-2",
-    "status": "Approved",
-    "paymentStatus": "Refund In Progress",
+    "status": "Rejected",
+    "paymentStatus": "Refunded",
     "transactionId": "108633015110",
     "entered": false,
     "screenshotPath": "/uploads/T42242-1760459150106-1000085687.png"
