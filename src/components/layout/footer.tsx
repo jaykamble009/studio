@@ -1,7 +1,7 @@
 
 export function Footer() {
   return (
-    <footer className="w-full p-4 text-center bg-transparent">
+    <footer className="fixed bottom-0 w-full p-4 text-center bg-background/80 backdrop-blur-sm z-10">
       <div className="max-w-7xl mx-auto text-sm text-slate-500/80 dark:text-slate-400/80">
         <p>
           Developed by{' '}
