@@ -164,5 +164,18 @@
     "status": "Pending",
     "paymentStatus": "Unpaid",
     "entered": false
+  },
+  {
+    "id": "usr-1760422507443",
+    "name": "Birsni",
+    "uniqueId": "E51324",
+    "phoneNumber": "9322839561",
+    "standard": "Ty",
+    "department": "Cs",
+    "email": "birsso111ne@gmail.com",
+    "eventId": "evt-1759724377370",
+    "status": "Pending",
+    "paymentStatus": "Unpaid",
+    "entered": false
   }
 ]

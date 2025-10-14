@@ -1,3 +1,4 @@
+
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 
@@ -11,6 +12,7 @@ const alertVariants = cva(
         default: "bg-background text-foreground",
         destructive:
           "border-destructive/50 text-destructive dark:border-destructive [&>svg]:text-destructive",
+        warning: "border-yellow-500/50 text-yellow-600 dark:border-yellow-500/60 dark:text-yellow-400 [&>svg]:text-yellow-500 dark:[&>svg]:text-yellow-400",
       },
     },
     defaultVariants: {

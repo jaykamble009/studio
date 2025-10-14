@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useActionState, useEffect, useState } from 'react';
@@ -8,7 +7,7 @@ import { registerUserAction } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { AlertCircle, PartyPopper, Copy, Clock, CreditCard } from 'lucide-react';
+import { AlertCircle, PartyPopper, Copy, Clock, CreditCard, AlertTriangle } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import { useToast } from '@/hooks/use-toast';
 import QRCode from 'qrcode.react';
@@ -21,7 +20,7 @@ import {
 } from "@/components/ui/select";
 import { getEvents } from '@/lib/data';
 import { AppEvent } from '@/lib/definitions';
-import { format, parseISO } from 'date-fns';
+import { format, parse, parseISO } from 'date-fns';
 
 
 function SubmitButton({ disabled, eventType, eventFee }: { disabled?: boolean, eventType?: 'Free' | 'Paid', eventFee?: number }) {
@@ -51,6 +50,7 @@ export function RegistrationForm() {
   const [events, setEvents] = useState<AppEvent[]>([]);
   const [isLoadingEvents, setIsLoadingEvents] = useState(true);
   const [selectedEventId, setSelectedEventId] = useState<string | undefined>();
+  const [isRegistrationClosed, setIsRegistrationClosed] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -70,6 +70,40 @@ export function RegistrationForm() {
     }
   }, [state]);
 
+  const selectedEvent = events.find(e => e.id === selectedEventId);
+
+  useEffect(() => {
+    if (!selectedEvent) return;
+
+    const checkRegistrationStatus = () => {
+      if (selectedEvent.registrationEndDate && selectedEvent.registrationEndTime) {
+        // e.g., "2025-10-06" and "11:59 PM"
+        const dateTimeString = `${selectedEvent.registrationEndDate} ${selectedEvent.registrationEndTime}`;
+        // The format should match the input string. 'h' for 1-12 hour, 'hh' for 01-12.
+        const formatString = "yyyy-MM-dd h:mm a"; 
+        
+        try {
+          const deadline = parse(dateTimeString, formatString, new Date());
+          if (new Date() > deadline) {
+            setIsRegistrationClosed(true);
+          } else {
+            setIsRegistrationClosed(false);
+          }
+        } catch (e) {
+          console.error("Error parsing registration deadline:", e);
+          setIsRegistrationClosed(false);
+        }
+      } else {
+         setIsRegistrationClosed(false);
+      }
+    };
+
+    checkRegistrationStatus();
+    const interval = setInterval(checkRegistrationStatus, 1000); // Check every second
+
+    return () => clearInterval(interval);
+  }, [selectedEvent]);
+
   const handleCopy = (textToCopy: string, type: string) => {
     navigator.clipboard.writeText(textToCopy).then(() => {
         toast({
@@ -79,7 +113,6 @@ export function RegistrationForm() {
     });
   };
 
-  const selectedEvent = events.find(e => e.id === selectedEventId);
 
   let upiUri = '';
   if (state?.paymentRequired && state.event?.upiId && state.event?.eventFee) {
@@ -194,7 +227,7 @@ export function RegistrationForm() {
           </AlertDescription>
         </Alert>
       ) : (
-        <>
+        <fieldset disabled={isRegistrationClosed}>
             {events.length > 0 ? (
                 <div className="space-y-1">
                 <Label htmlFor="eventId">Event</Label>
@@ -227,7 +260,7 @@ export function RegistrationForm() {
                         <div className="text-xs text-muted-foreground flex items-center justify-center gap-1.5">
                             <Clock className="h-3 w-3" />
                             <span>
-                                Registration closes on {format(parseISO(selectedEvent.registrationEndDate), 'MMM d, yyyy')}
+                                Registration closes on {format(parse(selectedEvent.registrationEndDate, 'yyyy-MM-dd', new Date()), 'MMM d, yyyy')}
                                 {selectedEvent.registrationEndTime ? ` at ${selectedEvent.registrationEndTime}` : ''}
                             </span>
                         </div>
@@ -274,16 +307,23 @@ export function RegistrationForm() {
                 <AlertDescription>{state.message}</AlertDescription>
                 </Alert>
             )}
-
-            <SubmitButton 
-              eventType={selectedEvent?.eventType} 
-              eventFee={selectedEvent?.eventFee}
-              disabled={!selectedEvent}
-            />
-        </>
+            
+            <div className="pt-2">
+              {isRegistrationClosed ? (
+                <Alert variant="warning" className="text-center">
+                    <AlertTriangle className="h-4 w-4" />
+                    <AlertTitle className="font-bold">Registration for this event has closed.</AlertTitle>
+                </Alert>
+              ) : (
+                <SubmitButton 
+                  eventType={selectedEvent?.eventType} 
+                  eventFee={selectedEvent?.eventFee}
+                  disabled={!selectedEvent}
+                />
+              )}
+            </div>
+        </fieldset>
       )}
     </form>
   );
 }
-
-    
