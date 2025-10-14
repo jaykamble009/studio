@@ -177,5 +177,20 @@
     "status": "Pending",
     "paymentStatus": "Unpaid",
     "entered": false
+  },
+  {
+    "id": "usr-1760459150107",
+    "name": "Rutuja ",
+    "uniqueId": "T42242",
+    "phoneNumber": "9349464846",
+    "standard": "9th",
+    "department": "Ssc",
+    "email": "rutuja123@gmail.com",
+    "eventId": "evt-2",
+    "status": "Approved",
+    "paymentStatus": "Refund In Progress",
+    "transactionId": "108633015110",
+    "entered": false,
+    "screenshotPath": "/uploads/T42242-1760459150106-1000085687.png"
   }
 ]

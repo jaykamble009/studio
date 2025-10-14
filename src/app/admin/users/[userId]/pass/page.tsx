@@ -69,7 +69,7 @@ export default function UserPassPage({ params: paramsPromise }: { params: Promis
       setLoading(false);
     }
     fetchData();
-  }, [params.userId, router]);
+  }, [params, router]);
 
   if (loading) {
     return <div className="flex flex-col min-h-screen items-center justify-center bg-muted p-4">Loading...</div>;
