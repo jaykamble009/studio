@@ -108,7 +108,7 @@ export function RefundDetailsDialog({ request, eventManager, currentAdmin, child
         </DialogHeader>
         <form action={formAction}>
             <input type="hidden" name="refundId" value={request.id} />
-            <div className="space-y-4 py-4 max-h-[60vh] overflow-y-auto pr-2">
+            <div className="space-y-4 py-4 pr-2">
               <h4 className="text-sm font-semibold text-muted-foreground">User & Event Info</h4>
               <DetailRow label="User Name" value={request.fullName} />
               <DetailRow label="Email/Mobile" value={request.emailOrPhone} />
@@ -200,3 +200,5 @@ export function RefundDetailsDialog({ request, eventManager, currentAdmin, child
     </Dialog>
   );
 }
+
+    

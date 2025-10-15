@@ -27,7 +27,7 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <div className="flex flex-col h-screen">
-            <main className="flex-grow overflow-y-auto pb-16">
+            <main className="flex-grow overflow-hidden">
               <div className='absolute top-4 right-4 z-50'>
                  <ThemeToggle />
               </div>
@@ -41,3 +41,5 @@ export default function RootLayout({
     </html>
   );
 }
+
+    
