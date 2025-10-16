@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { AlertCircle } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Separator } from '../ui/separator';
 
 export function SecuritySettings({ currentAdmin }: { currentAdmin: Admin }) {
   const { toast } = useToast();
@@ -15,13 +16,13 @@ export function SecuritySettings({ currentAdmin }: { currentAdmin: Admin }) {
   const [isLockdown, setIsLockdown] = useState(false);
   const [disableEventCreation, setDisableEventCreation] = useState(false);
   const [disableUserRegistration, setDisableUserRegistration] = useState(false);
-  const [disablePassGeneration, setDisablePassGeneration] = useState(false);
+  const [showDevCredit, setShowDevCredit] = useState(false);
   
   useEffect(() => {
     setIsLockdown(localStorage.getItem('systemLockdownActive') === 'true');
     setDisableEventCreation(localStorage.getItem('disableEventCreation') === 'true');
     setDisableUserRegistration(localStorage.getItem('disableUserRegistration') === 'true');
-    setDisablePassGeneration(localStorage.getItem('disablePassGeneration') === 'true');
+    setShowDevCredit(localStorage.getItem('showDevCredit') === 'true');
   }, []);
 
   const handleToggle = (setter: React.Dispatch<React.SetStateAction<boolean>>, key: string, checked: boolean, label: string) => {
@@ -31,8 +32,8 @@ export function SecuritySettings({ currentAdmin }: { currentAdmin: Admin }) {
       title: `${label} ${checked ? 'Enabled' : 'Disabled'}`,
       description: `The setting has been updated.`,
     });
-    // Dispatch a custom event to notify other components like the footer immediately.
-    window.dispatchEvent(new CustomEvent('storageUpdated'));
+    // Dispatch a storage event so other open tabs can sync state.
+    window.dispatchEvent(new Event('storage'));
   }
   
   return (
@@ -79,14 +80,23 @@ export function SecuritySettings({ currentAdmin }: { currentAdmin: Admin }) {
                     onCheckedChange={(checked) => handleToggle(setDisableUserRegistration, 'disableUserRegistration', checked, 'User Registration')}
                 />
             </div>
-            <div className="flex items-center justify-between">
-                <Label htmlFor="disable-pass-generation">Disable Pass Generation</Label>
-                <Switch
-                     id="disable-pass-generation"
-                    checked={disablePassGeneration}
-                    onCheckedChange={(checked) => handleToggle(setDisablePassGeneration, 'disablePassGeneration', checked, 'Pass Generation')}
+        </div>
+
+        <Separator />
+        
+        <div className="space-y-4">
+            <h3 className="text-md font-semibold text-muted-foreground">Visibility Controls</h3>
+             <div className="flex items-center justify-between">
+                <Label htmlFor="show-dev-credit">Show Developer Credit Alert</Label>
+                <Switch 
+                    id="show-dev-credit"
+                    checked={showDevCredit}
+                    onCheckedChange={(checked) => handleToggle(setShowDevCredit, 'showDevCredit', checked, 'Developer Credit Alert')}
                 />
             </div>
+            <p className="text-sm text-muted-foreground">
+                Toggles the blinking "Created by" message on the public home page.
+            </p>
         </div>
         
       </CardContent>
