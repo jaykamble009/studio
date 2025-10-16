@@ -10,6 +10,7 @@ import { RegisterDialog } from '@/components/user/register-dialog';
 import { GetPassDialog } from '@/components/user/get-pass-dialog';
 import { ContactDialog } from '@/components/user/contact-dialog';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { CreatorBadge } from '@/components/user/creator-badge';
 
 type DialogType = 'register' | 'getPass' | null;
 
@@ -17,13 +18,18 @@ export default function Home() {
   const [activeDialog, setActiveDialog] = useState<DialogType>(null);
   const [isLockdown, setIsLockdown] = useState(false);
   const [disableRegistration, setDisableRegistration] = useState(false);
+  const [showCredit, setShowCredit] = useState(false);
+
 
   useEffect(() => {
     const checkLockdownStatus = () => {
       const lockdownActive = localStorage.getItem('systemLockdownActive') === 'true';
       const registrationDisabled = localStorage.getItem('disableUserRegistration') === 'true';
+      const creditVisible = localStorage.getItem('showDevCredit') === 'true';
+      
       setIsLockdown(lockdownActive);
       setDisableRegistration(lockdownActive || registrationDisabled);
+      setShowCredit(creditVisible);
     };
 
     checkLockdownStatus();
@@ -88,16 +94,22 @@ export default function Home() {
             </div>
             <Separator className="my-6 bg-border/50" />
             <div className="text-center space-y-3">
-              <p className="text-sm text-muted-foreground">
-                💡 <span className="font-bold">Want to host your own event?</span><br />
-                We’d love to help you set it up. Reach out to us!
-              </p>
-              <ContactDialog>
-                <Button variant="outline" className="w-full sm:w-auto border-blue-500/50 text-blue-600 dark:border-sky-blue/50 dark:text-sky-blue hover:bg-blue-500/10 hover:text-blue-700 dark:hover:text-white dark:hover:bg-sky-blue/20">
-                    <Phone className="mr-2 h-4 w-4" />
-                    Contact Us
-                </Button>
-              </ContactDialog>
+              {showCredit ? (
+                  <CreatorBadge />
+              ) : (
+                <>
+                  <p className="text-sm text-muted-foreground">
+                    💡 <span className="font-bold">Want to host your own event?</span><br />
+                    We’d love to help you set it up. Reach out to us!
+                  </p>
+                  <ContactDialog>
+                    <Button variant="outline" className="w-full sm:w-auto border-blue-500/50 text-blue-600 dark:border-sky-blue/50 dark:text-sky-blue hover:bg-blue-500/10 hover:text-blue-700 dark:hover:text-white dark:hover:bg-sky-blue/20">
+                        <Phone className="mr-2 h-4 w-4" />
+                        Contact Us
+                    </Button>
+                  </ContactDialog>
+                </>
+              )}
             </div>
         </CardContent>
       </Card>
