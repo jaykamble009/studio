@@ -25,15 +25,10 @@ export function Footer() {
       }
     };
 
-    // Run on initial mount
     updateFooterState();
-
-    // Listen for changes from other tabs/windows
     window.addEventListener('storage', updateFooterState);
-    // Listen for changes from the security settings component
     window.addEventListener('storageUpdated', updateFooterState);
 
-    // Cleanup listeners
     return () => {
       window.removeEventListener('storage', updateFooterState);
       window.removeEventListener('storageUpdated', updateFooterState);
@@ -55,7 +50,7 @@ export function Footer() {
 
   return (
     <footer
-      className="fixed bottom-0 w-full p-2 text-center bg-background/80 backdrop-blur-sm z-10 cursor-pointer"
+      className="w-full p-2 text-center bg-background/80 backdrop-blur-sm z-10 cursor-pointer"
       onClick={toggleFooter}
     >
       <div className="max-w-7xl mx-auto text-xs text-slate-500/80 dark:text-slate-400/80 transition-all duration-300">
