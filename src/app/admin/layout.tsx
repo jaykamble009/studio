@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import {
@@ -129,7 +128,7 @@ export default function AdminLayout({
 
 
   return (
-    <div className='flex flex-col h-screen'>
+    <div className='flex flex-col min-h-screen'>
       <SidebarProvider>
         <Sidebar>
           <SidebarHeader>
@@ -249,7 +248,8 @@ export default function AdminLayout({
           </SidebarFooter>
         </Sidebar>
         <SidebarInset>
-          <MobileHeader />
+          <div className="flex flex-col h-screen">
+            <MobileHeader />
             {showLockdownBanner && (
               <TooltipProvider>
                 <div className="sticky top-0 z-40 bg-destructive text-destructive-foreground p-2 text-center text-sm font-bold animate-blink-bg-red flex items-center justify-center gap-2">
@@ -258,7 +258,7 @@ export default function AdminLayout({
                           <AlertTriangle className="h-5 w-5" />
                       </TooltipTrigger>
                       <TooltipContent>
-                          <p>Activate or deactivate system-wide lockdown.</p>
+                          <p>The Main Admin has activated a system-wide lockdown. All non-essential functions are disabled.</p>
                       </TooltipContent>
                   </Tooltip>
                   SYSTEM LOCKDOWN ACTIVE
@@ -268,6 +268,7 @@ export default function AdminLayout({
             <fieldset disabled={isFieldsetDisabled} className="flex-grow overflow-y-auto">
               {children}
             </fieldset>
+          </div>
         </SidebarInset>
       </SidebarProvider>
     </div>

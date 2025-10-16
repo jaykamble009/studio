@@ -27,10 +27,10 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <div className="relative flex flex-col min-h-screen">
-            <div className='absolute top-4 right-4 z-50'>
-                <ThemeToggle />
-            </div>
-            <main className="flex-grow overflow-y-auto pb-10">
+            <main className="flex-grow">
+              <div className='absolute top-4 right-4 z-50'>
+                  <ThemeToggle />
+              </div>
               {children}
             </main>
             <Footer />
