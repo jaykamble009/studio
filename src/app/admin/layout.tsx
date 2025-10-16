@@ -248,7 +248,7 @@ export default function AdminLayout({
           </SidebarFooter>
         </Sidebar>
         <SidebarInset>
-          <div className="flex flex-col h-screen">
+          <div className="flex flex-col min-h-screen">
             <MobileHeader />
             {showLockdownBanner && (
               <TooltipProvider>

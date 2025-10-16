@@ -2,6 +2,15 @@
   {
     "action": "UPDATE",
     "entityType": "ADMIN",
+    "entityId": "438408513357",
+    "adminId": "438408513357",
+    "details": "Main admin credentials changed. New ID: 956127493495.",
+    "id": "audit-1760586803547",
+    "timestamp": "2025-10-16T03:53:23.547Z"
+  },
+  {
+    "action": "UPDATE",
+    "entityType": "ADMIN",
     "entityId": "956127493495",
     "adminId": "956127493495",
     "details": "Main admin credentials changed. New ID: 438408513357.",
