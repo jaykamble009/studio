@@ -19,7 +19,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { createEventAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Calendar as CalendarIcon } from 'lucide-react';
+import { Loader2, Calendar as CalendarIcon, Eye, EyeOff } from 'lucide-react';
 import {
   Select,
   SelectContent,
@@ -61,6 +61,7 @@ export function CreateEventDialog({ children, currentAdmin, disabled }: { childr
   const [regStartDate, setRegStartDate] = useState<Date | undefined>();
   const [regEndDate, setRegEndDate] = useState<Date | undefined>();
   const [eventType, setEventType] = useState<'Free' | 'Paid'>('Free');
+  const [showPassword, setShowPassword] = useState(false);
 
 
   useEffect(() => {
@@ -253,9 +254,23 @@ export function CreateEventDialog({ children, currentAdmin, disabled }: { childr
                     <Label htmlFor="newAdminId">Admin Login ID</Label>
                     <Input id="newAdminId" name="newAdminId" placeholder="e.g. johndoe" />
                 </div>
-                <div className="space-y-2">
+                <div className="relative space-y-2">
                     <Label htmlFor="newAdminPassword">Admin Password</Label>
-                    <Input id="newAdminPassword" name="newAdminPassword" type="password" />
+                    <Input 
+                      id="newAdminPassword" 
+                      name="newAdminPassword" 
+                      type={showPassword ? 'text' : 'password'}
+                      className="pr-10"
+                    />
+                    <Button 
+                      type="button" 
+                      variant="ghost" 
+                      size="sm" 
+                      className="absolute right-0 top-6 h-7 px-3"
+                      onClick={() => setShowPassword(!showPassword)}
+                    >
+                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </Button>
                 </div>
                  <div className="space-y-2">
                     <Label htmlFor="newAdminPhone">Admin Contact</Label>
