@@ -11,6 +11,7 @@ import { GetPassDialog } from '@/components/user/get-pass-dialog';
 import { ContactDialog } from '@/components/user/contact-dialog';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { CreatorBadge } from '@/components/user/creator-badge';
+import { ThemeToggle } from '@/components/theme-toggle';
 
 type DialogType = 'register' | 'getPass' | null;
 
@@ -44,9 +45,18 @@ export default function Home() {
 
   return (
     <main className="flex flex-col items-center justify-center min-h-screen w-full p-4">
-
+      <div className='absolute top-4 right-4 z-50'>
+          <ThemeToggle />
+      </div>
       <Card className="w-full max-w-md glass-card text-foreground responsive-padding">
         <CardHeader className="text-center">
+          {showCredit && (
+            <Alert className="mb-4 text-sm animate-glow-text">
+              <AlertDescription>
+                These events created by Jay Kamble
+              </AlertDescription>
+            </Alert>
+          )}
           <div className="flex justify-center mb-4">
             <QrCode className="w-12 h-12 text-primary" />
           </div>
@@ -91,25 +101,6 @@ export default function Home() {
                       Admin Login
                     </Link>
                  </Button>
-            </div>
-            <Separator className="my-6 bg-border/50" />
-            <div className="text-center space-y-3">
-              {showCredit ? (
-                  <CreatorBadge />
-              ) : (
-                <>
-                  <p className="text-sm text-muted-foreground">
-                    💡 <span className="font-bold">Want to host your own event?</span><br />
-                    We’d love to help you set it up. Reach out to us!
-                  </p>
-                  <ContactDialog>
-                    <Button variant="outline" className="w-full sm:w-auto border-blue-500/50 text-blue-600 dark:border-sky-blue/50 dark:text-sky-blue hover:bg-blue-500/10 hover:text-blue-700 dark:hover:text-white dark:hover:bg-sky-blue/20">
-                        <Phone className="mr-2 h-4 w-4" />
-                        Contact Us
-                    </Button>
-                  </ContactDialog>
-                </>
-              )}
             </div>
         </CardContent>
       </Card>
