@@ -35,9 +35,8 @@ export function SecuritySettings({ currentAdmin }: { currentAdmin: Admin }) {
       title: `${label} ${checked ? 'Enabled' : 'Disabled'}`,
       description: `The setting has been updated.`,
     });
-    if (key === 'systemLockdownActive') {
-       window.dispatchEvent(new Event('storage'));
-    }
+    // Dispatch a custom event to notify other components like the footer immediately.
+    window.dispatchEvent(new CustomEvent('storageUpdated'));
   }
   
   return (
