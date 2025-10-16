@@ -129,7 +129,7 @@ export default function AdminLayout({
 
 
   return (
-    <div className='flex-grow flex'>
+    <div className='flex flex-col h-screen'>
       <SidebarProvider>
         <Sidebar>
           <SidebarHeader>
@@ -261,11 +261,11 @@ export default function AdminLayout({
                           <p>Activate or deactivate system-wide lockdown.</p>
                       </TooltipContent>
                   </Tooltip>
-                  SECURITY LOCKDOWN ACTIVE
+                  SYSTEM LOCKDOWN ACTIVE
                 </div>
               </TooltipProvider>
             )}
-            <fieldset disabled={isFieldsetDisabled}>
+            <fieldset disabled={isFieldsetDisabled} className="flex-grow overflow-y-auto">
               {children}
             </fieldset>
         </SidebarInset>
