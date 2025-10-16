@@ -76,7 +76,21 @@ export default function RefundPage() {
   const [events, setEvents] = useState<AppEvent[]>([]);
   const [selectedEventId, setSelectedEventId] = useState<string | undefined>();
   const [agreedToTerms, setAgreedToTerms] = useState(false);
+  const [isLockdown, setIsLockdown] = useState(false);
   
+  useEffect(() => {
+    const checkLockdownStatus = () => {
+      const lockdownActive = localStorage.getItem('systemLockdownActive') === 'true';
+      setIsLockdown(lockdownActive);
+    };
+
+    checkLockdownStatus();
+    window.addEventListener('storage', checkLockdownStatus);
+    return () => {
+      window.removeEventListener('storage', checkLockdownStatus);
+    };
+  }, []);
+
   const refundDetails = useMemo(() => {
     const event = events.find(e => e.id === selectedEventId);
     if (!event || !event.eventFee) return null;
@@ -126,222 +140,233 @@ export default function RefundPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Tabs defaultValue="new-request" className="w-full">
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="new-request">New Request</TabsTrigger>
-              <TabsTrigger value="check-status">Check Status</TabsTrigger>
-            </TabsList>
-            <TabsContent value="new-request">
-              {requestState?.success ? (
-                <div className="space-y-4 text-center pt-4">
-                    <Alert className="bg-green-500/20 border-green-500 text-foreground">
-                        <PartyPopper className="h-4 w-4" />
-                        <AlertTitle className="font-bold">Request Submitted!</AlertTitle>
-                        <AlertDescription>
-                            {requestState.message}
-                        </AlertDescription>
-                    </Alert>
-                    <Button onClick={() => window.location.reload()} className="w-full btn-gradient">
-                        Submit Another Request
-                    </Button>
-                </div>
-              ) : checkState?.paymentReturned ? (
-                <div className="space-y-4 text-center pt-4">
-                    <Alert className="bg-green-500/20 border-green-500 text-foreground">
-                        <CheckCircle className="h-4 w-4" />
-                        <AlertTitle className="font-bold">Payment Returned Successfully</AlertTitle>
-                        <AlertDescription>
-                            {checkState.message}
-                            {checkState.paidAt && <p className="text-xs mt-1">Paid on: {new Date(checkState.paidAt).toLocaleString()}</p>}
-                        </AlertDescription>
-                    </Alert>
-                    <Button onClick={() => window.location.reload()} className="w-full">
-                        Check Another ID
-                    </Button>
-                 </div>
-              ) : checkState?.cooldown && checkState.lastRequestTimestamp ? (
-                 <div className="space-y-4 text-center pt-4">
-                    <Alert variant="warning">
-                        <AlertTriangle className="h-4 w-4" />
-                        <AlertTitle className="font-bold">Cooldown Period Active</AlertTitle>
-                        <AlertDescription>
-                            {checkState.message}
-                            <Countdown lastRequestTimestamp={checkState.lastRequestTimestamp} />
-                        </AlertDescription>
-                    </Alert>
-                    <Button onClick={() => window.location.reload()} className="w-full">
-                        Try with Another ID
-                    </Button>
-                 </div>
-              ) : !showRefundForm ? (
-                 <form action={checkFormAction} className="space-y-4 pt-4">
-                    <input type="hidden" name="context" value="refund" />
-                    <div className="space-y-2">
-                        <Label htmlFor="checkPassIdMain">Your Unique Pass ID</Label>
-                        <Input id="checkPassIdMain" name="passId" required className="form-field" placeholder="e.g., F12345" />
-                        {checkState?.errors?.passId && <p className="text-xs text-destructive">{checkState.errors.passId[0]}</p>}
-                    </div>
-                     {checkState?.message && !checkState.user && !checkState.cooldown && (
-                        <Alert variant="destructive">{checkState.message}</Alert>
-                     )}
-                    <CheckStatusButton />
-                </form>
-              ) : (
-                <form action={requestFormAction} className="space-y-4 pt-4">
-                    <input type="hidden" name="passId" value={user.uniqueId} />
-                    <input type="hidden" name="eventId" value={selectedEventId} />
-                    <input type="hidden" name="fullName" value={user.name} />
-                    <input type="hidden" name="emailOrPhone" value={user.email || user.phoneNumber || ''} />
-                    <input type="hidden" name="transactionId" value={user.transactionId} />
-                    {selectedEvent && <input type="hidden" name="amountPaid" value={selectedEvent.eventFee} />}
-
-                    
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                       <div className="space-y-2">
-                          <Label>Full Name</Label>
-                          <Input value={user.name} disabled className="form-field" />
-                      </div>
-                       <div className="space-y-2">
-                          <Label>Registered Email / Mobile</Label>
-                          <Input value={user.email || user.phoneNumber} disabled className="form-field" />
-                      </div>
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="eventId">Event Name</Label>
-                      <Select name="eventId" value={selectedEventId} onValueChange={setSelectedEventId} required>
-                        <SelectTrigger className="form-field">
-                          <SelectValue placeholder="Select a paid event" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {events.map(event => (
-                            <SelectItem key={event.id} value={event.id}>
-                              {event.name} (Paid: ₹{event.eventFee})
-                            </SelectItem>
-                          ))}
-                          {events.length === 0 && <SelectItem value="no-events" disabled>No paid events found for this Pass ID</SelectItem>}
-                        </SelectContent>
-                      </Select>
-                      {requestState?.errors?.eventId && <p className="text-xs text-destructive">{requestState.errors.eventId[0]}</p>}
-                    </div>
-
-                    {refundDetails && (
-                        <Alert className="text-foreground bg-primary/10 border-primary/50">
-                            <ShieldCheck className="h-4 w-4" />
-                            <AlertTitle>Refund Calculation</AlertTitle>
-                            <AlertDescription>
-                                A processing fee of **{refundDetails.percentage}%** (₹{refundDetails.charge}) will be deducted. You will receive **₹{refundDetails.finalAmount}**.
-                            </AlertDescription>
-                        </Alert>
-                    )}
-
-                    <div className="space-y-2">
-                        <Label>Payment Method</Label>
-                        <RadioGroup name="paymentMethod" className="grid grid-cols-2 sm:grid-cols-3 gap-2" required>
-                           <div className="flex items-center space-x-2"><RadioGroupItem value="GPay" id="gpay" /><Label htmlFor="gpay">GPay</Label></div>
-                           <div className="flex items-center space-x-2"><RadioGroupItem value="PhonePe" id="phonepe" /><Label htmlFor="phonepe">PhonePe</Label></div>
-                           <div className="flex items-center space-x-2"><RadioGroupItem value="Paytm" id="paytm" /><Label htmlFor="paytm">Paytm</Label></div>
-                        </RadioGroup>
-                        {requestState?.errors?.paymentMethod && <p className="text-xs text-destructive">{requestState.errors.paymentMethod[0]}</p>}
-                    </div>
-
-                     <div className="space-y-2">
-                        <Label htmlFor="upiIdOrAccount">UPI ID for Refund</Label>
-                        <Input id="upiIdOrAccount" name="upiIdOrAccount" required className="form-field" placeholder="your-upi-id@okhdfcbank" />
-                        {requestState?.errors?.upiIdOrAccount && <p className="text-xs text-destructive">{requestState.errors.upiIdOrAccount[0]}</p>}
-                    </div>
-
-                    <div className="space-y-2">
-                        <Label htmlFor="reason">Reason for Refund</Label>
-                        <Textarea id="reason" name="reason" required className="form-field" placeholder="Please provide a brief reason for your request." />
-                        {requestState?.errors?.reason && <p className="text-xs text-destructive">{requestState.errors.reason[0]}</p>}
-                    </div>
-
-                    <div className="flex items-center space-x-2">
-                      <Checkbox id="terms" checked={agreedToTerms} onCheckedChange={(checked) => setAgreedToTerms(Boolean(checked))} name="agreedToTerms"/>
-                      <label
-                        htmlFor="terms"
-                        className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                      >
-                        I have read and agree to the Terms &amp; Conditions.
-                      </label>
-                    </div>
-                     {requestState?.errors?.agreedToTerms && <p className="text-xs text-destructive">{requestState.errors.agreedToTerms[0]}</p>}
-                    
-                     <Separator className="bg-border/50"/>
-
-                    <div className="text-xs text-muted-foreground bg-muted/50 p-3 rounded-lg space-y-1">
-                      <p className="font-bold">Summary & T&C:</p>
-                      <ul className="list-disc list-inside pl-2">
-                        {selectedEventId && events.find(e => e.id === selectedEventId) && (
-                           <li>Event: **{events.find(e => e.id === selectedEventId)?.name}**</li>
-                        )}
-                        {refundDetails && (
-                            <>
-                             <li>Paid Amount: **₹{events.find(e => e.id === selectedEventId)?.eventFee}**</li>
-                             <li>Refund Charge ({refundDetails.percentage}%): **- ₹{refundDetails.charge}**</li>
-                             <li>Final Refundable Amount: **₹{refundDetails.finalAmount}**</li>
-                            </>
-                        )}
-                        <li>Refund will be processed to the original payment method.</li>
-                        <li>Processing may take 24-48 working hours after approval.</li>
-                      </ul>
-                    </div>
-
-                    {requestState && !requestState.success && requestState.message && (
-                        <Alert variant="destructive">{requestState.message}</Alert>
-                    )}
-
-                    <SubmitButton disabled={!agreedToTerms} />
-                </form>
-              )}
-            </TabsContent>
-            <TabsContent value="check-status">
-              <form action={checkFormAction} className="space-y-4 pt-4">
-                 <input type="hidden" name="context" value="status" />
-                <div className="space-y-2">
-                    <Label htmlFor="checkPassId">Unique Pass ID</Label>
-                    <Input id="checkPassId" name="passId" required className="form-field" placeholder="e.g., F12345" />
-                    {checkState?.errors?.passId && <p className="text-xs text-destructive">{checkState.errors.passId[0]}</p>}
-                </div>
-
-                <CheckStatusButton />
-
-                {checkState?.message && !checkState.cooldown && (
-                  <Alert variant={checkState.requests ? 'default' : 'destructive'} className="mt-4">
-                    <AlertTitle>{checkState.requests ? 'Results' : 'Error'}</AlertTitle>
-                    <AlertDescription>
-                      {checkState.message}
-                    </AlertDescription>
-                  </Alert>
-                )}
-
-                {checkState?.requests && checkState.requests.length > 0 && (
-                  <div className="space-y-2 pt-4">
-                    <h3 className="font-semibold">Your Refund Requests:</h3>
-                    {checkState.requests.map(req => (
-                      <div key={req.id} className="border rounded-md p-3 text-sm bg-background/20 space-y-2">
-                          <div className="flex justify-between items-start">
-                              <div>
-                                  <p className="font-semibold">{req.eventName}</p>
-                                   <p className="text-xs text-muted-foreground">Submitted: {new Date(req.requestedAt).toLocaleString()}</p>
-                              </div>
-                              <Badge variant={getStatusVariant(req.status)}>{req.status}</Badge>
-                          </div>
-                          <Separator className="bg-border/50" />
-                          <div className="space-y-1 text-xs">
-                             <p><span className="font-semibold">Refund Amount:</span> ₹{req.finalRefundAmount} (after ₹{req.refundCharge} charge)</p>
-                             {req.approvedAt && <p className="text-green-400"><span className="font-semibold">Approved:</span> {new Date(req.approvedAt).toLocaleString()}</p>}
-                             {req.paidAt && <p className="text-blue-400"><span className="font-semibold">Paid:</span> {new Date(req.paidAt).toLocaleString()}</p>}
-                             {req.rejectionReason && <p className="text-destructive"><span className="font-semibold">Reason:</span> {req.rejectionReason}</p>}
-                          </div>
-                      </div>
-                    ))}
+          {isLockdown && (
+            <Alert variant="destructive" className="mb-4 animate-pulse">
+              <AlertTriangle className="h-4 w-4" />
+              <AlertTitle>System Temporarily Disabled</AlertTitle>
+              <AlertDescription>
+                This feature is currently unavailable due to system maintenance. Please try again later.
+              </AlertDescription>
+            </Alert>
+          )}
+          <fieldset disabled={isLockdown}>
+            <Tabs defaultValue="new-request" className="w-full">
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="new-request">New Request</TabsTrigger>
+                <TabsTrigger value="check-status">Check Status</TabsTrigger>
+              </TabsList>
+              <TabsContent value="new-request">
+                {requestState?.success ? (
+                  <div className="space-y-4 text-center pt-4">
+                      <Alert className="bg-green-500/20 border-green-500 text-foreground">
+                          <PartyPopper className="h-4 w-4" />
+                          <AlertTitle className="font-bold">Request Submitted!</AlertTitle>
+                          <AlertDescription>
+                              {requestState.message}
+                          </AlertDescription>
+                      </Alert>
+                      <Button onClick={() => window.location.reload()} className="w-full btn-gradient">
+                          Submit Another Request
+                      </Button>
                   </div>
+                ) : checkState?.paymentReturned ? (
+                  <div className="space-y-4 text-center pt-4">
+                      <Alert className="bg-green-500/20 border-green-500 text-foreground">
+                          <CheckCircle className="h-4 w-4" />
+                          <AlertTitle className="font-bold">Payment Returned Successfully</AlertTitle>
+                          <AlertDescription>
+                              {checkState.message}
+                              {checkState.paidAt && <p className="text-xs mt-1">Paid on: {new Date(checkState.paidAt).toLocaleString()}</p>}
+                          </AlertDescription>
+                      </Alert>
+                      <Button onClick={() => window.location.reload()} className="w-full">
+                          Check Another ID
+                      </Button>
+                  </div>
+                ) : checkState?.cooldown && checkState.lastRequestTimestamp ? (
+                  <div className="space-y-4 text-center pt-4">
+                      <Alert variant="warning">
+                          <AlertTriangle className="h-4 w-4" />
+                          <AlertTitle className="font-bold">Cooldown Period Active</AlertTitle>
+                          <AlertDescription>
+                              {checkState.message}
+                              <Countdown lastRequestTimestamp={checkState.lastRequestTimestamp} />
+                          </AlertDescription>
+                      </Alert>
+                      <Button onClick={() => window.location.reload()} className="w-full">
+                          Try with Another ID
+                      </Button>
+                  </div>
+                ) : !showRefundForm ? (
+                  <form action={checkFormAction} className="space-y-4 pt-4">
+                      <input type="hidden" name="context" value="refund" />
+                      <div className="space-y-2">
+                          <Label htmlFor="checkPassIdMain">Your Unique Pass ID</Label>
+                          <Input id="checkPassIdMain" name="passId" required className="form-field" placeholder="e.g., F12345" />
+                          {checkState?.errors?.passId && <p className="text-xs text-destructive">{checkState.errors.passId[0]}</p>}
+                      </div>
+                      {checkState?.message && !checkState.user && !checkState.cooldown && (
+                          <Alert variant="destructive">{checkState.message}</Alert>
+                      )}
+                      <CheckStatusButton />
+                  </form>
+                ) : (
+                  <form action={requestFormAction} className="space-y-4 pt-4">
+                      <input type="hidden" name="passId" value={user.uniqueId} />
+                      <input type="hidden" name="eventId" value={selectedEventId} />
+                      <input type="hidden" name="fullName" value={user.name} />
+                      <input type="hidden" name="emailOrPhone" value={user.email || user.phoneNumber || ''} />
+                      <input type="hidden" name="transactionId" value={user.transactionId} />
+                      {selectedEvent && <input type="hidden" name="amountPaid" value={selectedEvent.eventFee} />}
+
+                      
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                            <Label>Full Name</Label>
+                            <Input value={user.name} disabled className="form-field" />
+                        </div>
+                        <div className="space-y-2">
+                            <Label>Registered Email / Mobile</Label>
+                            <Input value={user.email || user.phoneNumber} disabled className="form-field" />
+                        </div>
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label htmlFor="eventId">Event Name</Label>
+                        <Select name="eventId" value={selectedEventId} onValueChange={setSelectedEventId} required>
+                          <SelectTrigger className="form-field">
+                            <SelectValue placeholder="Select a paid event" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {events.map(event => (
+                              <SelectItem key={event.id} value={event.id}>
+                                {event.name} (Paid: ₹{event.eventFee})
+                              </SelectItem>
+                            ))}
+                            {events.length === 0 && <SelectItem value="no-events" disabled>No paid events found for this Pass ID</SelectItem>}
+                          </SelectContent>
+                        </Select>
+                        {requestState?.errors?.eventId && <p className="text-xs text-destructive">{requestState.errors.eventId[0]}</p>}
+                      </div>
+
+                      {refundDetails && (
+                          <Alert className="text-foreground bg-primary/10 border-primary/50">
+                              <ShieldCheck className="h-4 w-4" />
+                              <AlertTitle>Refund Calculation</AlertTitle>
+                              <AlertDescription>
+                                  A processing fee of **{refundDetails.percentage}%** (₹{refundDetails.charge}) will be deducted. You will receive **₹{refundDetails.finalAmount}**.
+                              </AlertDescription>
+                          </Alert>
+                      )}
+
+                      <div className="space-y-2">
+                          <Label>Payment Method</Label>
+                          <RadioGroup name="paymentMethod" className="grid grid-cols-2 sm:grid-cols-3 gap-2" required>
+                            <div className="flex items-center space-x-2"><RadioGroupItem value="GPay" id="gpay" /><Label htmlFor="gpay">GPay</Label></div>
+                            <div className="flex items-center space-x-2"><RadioGroupItem value="PhonePe" id="phonepe" /><Label htmlFor="phonepe">PhonePe</Label></div>
+                            <div className="flex items-center space-x-2"><RadioGroupItem value="Paytm" id="paytm" /><Label htmlFor="paytm">Paytm</Label></div>
+                          </RadioGroup>
+                          {requestState?.errors?.paymentMethod && <p className="text-xs text-destructive">{requestState.errors.paymentMethod[0]}</p>}
+                      </div>
+
+                      <div className="space-y-2">
+                          <Label htmlFor="upiIdOrAccount">UPI ID for Refund</Label>
+                          <Input id="upiIdOrAccount" name="upiIdOrAccount" required className="form-field" placeholder="your-upi-id@okhdfcbank" />
+                          {requestState?.errors?.upiIdOrAccount && <p className="text-xs text-destructive">{requestState.errors.upiIdOrAccount[0]}</p>}
+                      </div>
+
+                      <div className="space-y-2">
+                          <Label htmlFor="reason">Reason for Refund</Label>
+                          <Textarea id="reason" name="reason" required className="form-field" placeholder="Please provide a brief reason for your request." />
+                          {requestState?.errors?.reason && <p className="text-xs text-destructive">{requestState.errors.reason[0]}</p>}
+                      </div>
+
+                      <div className="flex items-center space-x-2">
+                        <Checkbox id="terms" checked={agreedToTerms} onCheckedChange={(checked) => setAgreedToTerms(Boolean(checked))} name="agreedToTerms"/>
+                        <label
+                          htmlFor="terms"
+                          className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                        >
+                          I have read and agree to the Terms &amp; Conditions.
+                        </label>
+                      </div>
+                      {requestState?.errors?.agreedToTerms && <p className="text-xs text-destructive">{requestState.errors.agreedToTerms[0]}</p>}
+                      
+                      <Separator className="bg-border/50"/>
+
+                      <div className="text-xs text-muted-foreground bg-muted/50 p-3 rounded-lg space-y-1">
+                        <p className="font-bold">Summary & T&C:</p>
+                        <ul className="list-disc list-inside pl-2">
+                          {selectedEventId && events.find(e => e.id === selectedEventId) && (
+                            <li>Event: **{events.find(e => e.id === selectedEventId)?.name}**</li>
+                          )}
+                          {refundDetails && (
+                              <>
+                                <li>Paid Amount: **₹{events.find(e => e.id === selectedEventId)?.eventFee}**</li>
+                                <li>Refund Charge ({refundDetails.percentage}%): **- ₹{refundDetails.charge}**</li>
+                                <li>Final Refundable Amount: **₹{refundDetails.finalAmount}**</li>
+                              </>
+                          )}
+                          <li>Refund will be processed to the original payment method.</li>
+                          <li>Processing may take 24-48 working hours after approval.</li>
+                        </ul>
+                      </div>
+
+                      {requestState && !requestState.success && requestState.message && (
+                          <Alert variant="destructive">{requestState.message}</Alert>
+                      )}
+
+                      <SubmitButton disabled={!agreedToTerms} />
+                  </form>
                 )}
-              </form>
-            </TabsContent>
-          </Tabs>
+              </TabsContent>
+              <TabsContent value="check-status">
+                <form action={checkFormAction} className="space-y-4 pt-4">
+                  <input type="hidden" name="context" value="status" />
+                  <div className="space-y-2">
+                      <Label htmlFor="checkPassId">Unique Pass ID</Label>
+                      <Input id="checkPassId" name="passId" required className="form-field" placeholder="e.g., F12345" />
+                      {checkState?.errors?.passId && <p className="text-xs text-destructive">{checkState.errors.passId[0]}</p>}
+                  </div>
+
+                  <CheckStatusButton />
+
+                  {checkState?.message && !checkState.cooldown && (
+                    <Alert variant={checkState.requests ? 'default' : 'destructive'} className="mt-4">
+                      <AlertTitle>{checkState.requests ? 'Results' : 'Error'}</AlertTitle>
+                      <AlertDescription>
+                        {checkState.message}
+                      </AlertDescription>
+                    </Alert>
+                  )}
+
+                  {checkState?.requests && checkState.requests.length > 0 && (
+                    <div className="space-y-2 pt-4">
+                      <h3 className="font-semibold">Your Refund Requests:</h3>
+                      {checkState.requests.map(req => (
+                        <div key={req.id} className="border rounded-md p-3 text-sm bg-background/20 space-y-2">
+                            <div className="flex justify-between items-start">
+                                <div>
+                                    <p className="font-semibold">{req.eventName}</p>
+                                    <p className="text-xs text-muted-foreground">Submitted: {new Date(req.requestedAt).toLocaleString()}</p>
+                                </div>
+                                <Badge variant={getStatusVariant(req.status)}>{req.status}</Badge>
+                            </div>
+                            <Separator className="bg-border/50" />
+                            <div className="space-y-1 text-xs">
+                              <p><span className="font-semibold">Refund Amount:</span> ₹{req.finalRefundAmount} (after ₹{req.refundCharge} charge)</p>
+                              {req.approvedAt && <p className="text-green-400"><span className="font-semibold">Approved:</span> {new Date(req.approvedAt).toLocaleString()}</p>}
+                              {req.paidAt && <p className="text-blue-400"><span className="font-semibold">Paid:</span> {new Date(req.paidAt).toLocaleString()}</p>}
+                              {req.rejectionReason && <p className="text-destructive"><span className="font-semibold">Reason:</span> {req.rejectionReason}</p>}
+                            </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </form>
+              </TabsContent>
+            </Tabs>
+          </fieldset>
         </CardContent>
       </Card>
     </div>

@@ -2,19 +2,40 @@
 'use client';
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { QrCode, Ticket, LogIn, UserPlus, CircleDollarSign, Phone } from 'lucide-react';
+import { QrCode, Ticket, LogIn, UserPlus, CircleDollarSign, Phone, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { RegisterDialog } from '@/components/user/register-dialog';
 import { GetPassDialog } from '@/components/user/get-pass-dialog';
 import { ContactDialog } from '@/components/user/contact-dialog';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 type DialogType = 'register' | 'getPass' | null;
 
 export default function Home() {
   const [activeDialog, setActiveDialog] = useState<DialogType>(null);
+  const [isLockdown, setIsLockdown] = useState(false);
+  const [disableRegistration, setDisableRegistration] = useState(false);
+
+  useEffect(() => {
+    const checkLockdownStatus = () => {
+      const lockdownActive = localStorage.getItem('systemLockdownActive') === 'true';
+      const registrationDisabled = localStorage.getItem('disableUserRegistration') === 'true';
+      setIsLockdown(lockdownActive);
+      setDisableRegistration(lockdownActive || registrationDisabled);
+    };
+
+    checkLockdownStatus();
+    // Listen for storage changes to update UI in real-time
+    window.addEventListener('storage', checkLockdownStatus);
+    return () => {
+      window.removeEventListener('storage', checkLockdownStatus);
+    };
+  }, []);
   
+  const isAnyButtonDisabled = isLockdown || disableRegistration;
+
   return (
     <main className="flex flex-col items-center justify-center min-h-screen w-full p-4">
 
@@ -27,15 +48,24 @@ export default function Home() {
           <CardDescription className="text-muted-foreground">Your one-stop solution for event management.</CardDescription>
         </CardHeader>
         <CardContent>
+            {isLockdown && (
+              <Alert variant="destructive" className="mb-4 animate-pulse">
+                <AlertTriangle className="h-4 w-4" />
+                <AlertTitle>System Temporarily Disabled</AlertTitle>
+                <AlertDescription>
+                  The system is currently under maintenance. Please try again later.
+                </AlertDescription>
+              </Alert>
+            )}
             <div className="flex flex-col gap-4">
-              <RegisterDialog open={activeDialog === 'register'} onOpenChange={(isOpen) => setActiveDialog(isOpen ? 'register' : null)}>
-                <Button onClick={() => setActiveDialog('register')} className="w-full btn-accent shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-green-500/50">
+              <RegisterDialog open={activeDialog === 'register'} onOpenChange={(isOpen) => !isAnyButtonDisabled && setActiveDialog(isOpen ? 'register' : null)}>
+                <Button disabled={isAnyButtonDisabled} onClick={() => setActiveDialog('register')} className="w-full btn-accent shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-green-500/50">
                     <UserPlus className="mr-2 h-4 w-4" />
                     Register for Event
                 </Button>
               </RegisterDialog>
-               <GetPassDialog open={activeDialog === 'getPass'} onOpenChange={(isOpen) => setActiveDialog(isOpen ? 'getPass' : null)}>
-                <Button onClick={() => setActiveDialog('getPass')} className="w-full btn-gradient shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-blue-500/50">
+               <GetPassDialog open={activeDialog === 'getPass'} onOpenChange={(isOpen) => !isAnyButtonDisabled && setActiveDialog(isOpen ? 'getPass' : null)}>
+                <Button disabled={isAnyButtonDisabled} onClick={() => setActiveDialog('getPass')} className="w-full btn-gradient shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-blue-500/50">
                     <Ticket className="mr-2 h-4 w-4"/>
                     Get Your Pass
                 </Button>
@@ -43,8 +73,8 @@ export default function Home() {
             </div>
            <Separator className="my-4 bg-border/50" />
             <div className="flex flex-col gap-4">
-                <Button asChild variant="outline" className="w-full bg-transparent border-yellow-400/50 text-yellow-500 dark:text-yellow-300 hover:bg-yellow-400/10 hover:text-yellow-400 dark:hover:text-white transition-all duration-300">
-                    <Link href="/refund">
+                <Button asChild variant="outline" className="w-full bg-transparent border-yellow-400/50 text-yellow-500 dark:text-yellow-300 hover:bg-yellow-400/10 hover:text-yellow-400 dark:hover:text-white transition-all duration-300" disabled={isAnyButtonDisabled}>
+                    <Link href={isAnyButtonDisabled ? '#' : '/refund'}>
                       <CircleDollarSign className="mr-2 h-4 w-4" />
                       Request Refund
                     </Link>
