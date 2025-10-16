@@ -1,5 +1,23 @@
 [
   {
+    "action": "UPDATE",
+    "entityType": "ADMIN",
+    "entityId": "956127493495",
+    "adminId": "956127493495",
+    "details": "Main admin credentials changed. New ID: 438408513357.",
+    "id": "audit-1760586297965",
+    "timestamp": "2025-10-16T03:44:57.965Z"
+  },
+  {
+    "action": "UPDATE",
+    "entityType": "ADMIN",
+    "entityId": "438408513357",
+    "adminId": "438408513357",
+    "details": "Main admin credentials changed. New ID: 956127493495.",
+    "id": "audit-1760586199140",
+    "timestamp": "2025-10-16T03:43:19.140Z"
+  },
+  {
     "action": "STATUS_CHANGE",
     "entityType": "USER",
     "entityId": "usr-1759841751123",

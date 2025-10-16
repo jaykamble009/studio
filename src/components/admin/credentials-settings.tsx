@@ -11,7 +11,6 @@ import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, AlertCircle, CheckCircle, ShieldCheck } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { getAdmins } from '@/lib/data';
 
 function UpdateSubmitButton({ disabled }: { disabled?: boolean }) {
   const { pending } = useFormStatus();
@@ -31,19 +30,13 @@ function UpdateSubmitButton({ disabled }: { disabled?: boolean }) {
 
 export function CredentialsSettings({ currentAdmin }: { currentAdmin: Admin }) {
   const { toast } = useToast();
-  const [mainAdmin, setMainAdmin] = useState<Admin | null>(null);
   const [isVerified, setIsVerified] = useState(false);
   const [verificationUid, setVerificationUid] = useState('');
   const [verificationError, setVerificationError] = useState('');
   
   const [updateState, updateFormAction] = useActionState(updateAdminCredentialsAction, null);
 
-  useEffect(() => {
-    getAdmins().then(allAdmins => {
-      const foundMainAdmin = allAdmins.find(a => a.role === 'Admin');
-      setMainAdmin(foundMainAdmin || null);
-    });
-  }, []);
+  const FIXED_VERIFICATION_UID = '438408513357';
 
   useEffect(() => {
     if (updateState?.success) {
@@ -64,12 +57,7 @@ export function CredentialsSettings({ currentAdmin }: { currentAdmin: Admin }) {
 
   const handleVerification = () => {
     setVerificationError('');
-    if (!mainAdmin) {
-        setVerificationError('Could not find the main admin account to verify against.');
-        return;
-    };
-    
-    if (verificationUid === mainAdmin.id) {
+    if (verificationUid === FIXED_VERIFICATION_UID) {
         setIsVerified(true);
         toast({
             title: 'Verification Successful',
@@ -85,13 +73,13 @@ export function CredentialsSettings({ currentAdmin }: { currentAdmin: Admin }) {
         <CardHeader>
           <CardTitle>Change Main Admin Credentials</CardTitle>
           <CardDescription>
-            For security, you must first verify the main admin's current ID.
+            For security, you must first verify the main admin's current ID. The verification UID is fixed.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="space-y-4 max-w-md">
             <div className="space-y-2">
-              <Label htmlFor="verificationUid">Verification UID</Label>
+              <Label htmlFor="verificationUid">Verification UID (enter 12-digit UID)</Label>
               <div className="flex items-center gap-2">
                 <Input 
                     id="verificationUid" 
