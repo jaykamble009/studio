@@ -16,16 +16,12 @@ export function SecuritySettings({ currentAdmin }: { currentAdmin: Admin }) {
   const [disableEventCreation, setDisableEventCreation] = useState(false);
   const [disableUserRegistration, setDisableUserRegistration] = useState(false);
   const [disablePassGeneration, setDisablePassGeneration] = useState(false);
-  const [showDevCredit, setShowDevCredit] = useState(true);
   
   useEffect(() => {
     setIsLockdown(localStorage.getItem('systemLockdownActive') === 'true');
     setDisableEventCreation(localStorage.getItem('disableEventCreation') === 'true');
     setDisableUserRegistration(localStorage.getItem('disableUserRegistration') === 'true');
     setDisablePassGeneration(localStorage.getItem('disablePassGeneration') === 'true');
-    
-    const devCredit = localStorage.getItem('showDevCredit');
-    setShowDevCredit(devCredit === null ? true : devCredit === 'true');
   }, []);
 
   const handleToggle = (setter: React.Dispatch<React.SetStateAction<boolean>>, key: string, checked: boolean, label: string) => {
@@ -89,18 +85,6 @@ export function SecuritySettings({ currentAdmin }: { currentAdmin: Admin }) {
                      id="disable-pass-generation"
                     checked={disablePassGeneration}
                     onCheckedChange={(checked) => handleToggle(setDisablePassGeneration, 'disablePassGeneration', checked, 'Pass Generation')}
-                />
-            </div>
-        </div>
-
-        <div className="space-y-4 pt-4 border-t border-muted-foreground/20">
-            <h3 className="text-md font-semibold text-muted-foreground">Visibility Controls</h3>
-            <div className="flex items-center justify-between">
-                <Label htmlFor="show-dev-credit">Show Developer Credit Footer</Label>
-                <Switch
-                    id="show-dev-credit"
-                    checked={showDevCredit}
-                    onCheckedChange={(checked) => handleToggle(setShowDevCredit, 'showDevCredit', checked, 'Developer Credit')}
                 />
             </div>
         </div>
