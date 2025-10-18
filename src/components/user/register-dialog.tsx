@@ -16,7 +16,7 @@ export function RegisterDialog({ children, open, onOpenChange }: { children: Rea
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogTrigger asChild>{children}</DialogTrigger>
-        <DialogContent className="sm:max-w-md glass-card text-foreground border-border/30">
+        <DialogContent className="sm:max-w-lg glass-card text-foreground border-border/30">
           <DialogHeader className="text-center items-center">
             <QrCode className="w-10 h-10 text-primary mb-2" />
             <DialogTitle className="text-2xl font-headline">Event Registration</DialogTitle>
